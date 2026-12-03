@@ -191,6 +191,14 @@ int AnimDurations::expressiveSlowSpatial() const {
     return m_tokens ? static_cast<int>(m_tokens->expressiveSlowSpatial() * m_scale) : 0;
 }
 
+int AnimDurations::bouncySpatial() const {
+    return m_tokens ? static_cast<int>(m_tokens->bouncySpatial() * m_scale) : 0;
+}
+
+int AnimDurations::emphasizedDecelLarge() const {
+    return m_tokens ? static_cast<int>(m_tokens->emphasizedDecelLarge() * m_scale) : 0;
+}
+
 int AnimDurations::expressiveFastEffects() const {
     return m_tokens ? static_cast<int>(m_tokens->expressiveFastEffects() * m_scale) : 0;
 }

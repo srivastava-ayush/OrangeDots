@@ -45,6 +45,10 @@ QEasingCurve AnimTokens::expressiveSlowSpatial() const {
     return m_expressiveSlowSpatial;
 }
 
+QEasingCurve AnimTokens::bouncySpatial() const {
+    return m_bouncySpatial;
+}
+
 QEasingCurve AnimTokens::expressiveFastEffects() const {
     return m_expressiveFastEffects;
 }
@@ -90,6 +94,7 @@ void AnimTokens::rebuildCurves() {
     m_expressiveFastSpatial = buildCurve(m_curves->expressiveFastSpatial());
     m_expressiveDefaultSpatial = buildCurve(m_curves->expressiveDefaultSpatial());
     m_expressiveSlowSpatial = buildCurve(m_curves->expressiveSlowSpatial());
+    m_bouncySpatial = buildCurve(m_curves->bouncySpatial());
     m_expressiveFastEffects = buildCurve(m_curves->expressiveFastEffects());
     m_expressiveDefaultEffects = buildCurve(m_curves->expressiveDefaultEffects());
     m_expressiveSlowEffects = buildCurve(m_curves->expressiveSlowEffects());
