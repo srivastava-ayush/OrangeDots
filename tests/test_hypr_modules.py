@@ -92,28 +92,35 @@ assert(curves.ayuLinear.points[1][1] == 0 and curves.ayuLinear.points[1][2] == 0
 assert(curves.ayuLinear.points[2][1] == 1 and curves.ayuLinear.points[2][2] == 1)
 assert(curves.ayuExit.points[1][1] == 0.30 and curves.ayuExit.points[1][2] == 0)
 assert(curves.ayuExit.points[2][1] == 1.00 and curves.ayuExit.points[2][2] == 1)
-assert(animations.workspacesIn.bezier == "ayuOpen" and animations.workspacesIn.speed == 3.5)
-assert(animations.workspacesOut.bezier == "ayuExit" and animations.workspacesOut.speed == 2.0)
+assert(curves.macOpen.points[1][1] == 0.16 and curves.macOpen.points[1][2] == 1.00)
+assert(curves.macOpen.points[2][1] == 0.30 and curves.macOpen.points[2][2] == 1.00)
+assert(curves.macMove.points[1][1] == 0.32 and curves.macMove.points[1][2] == 0.72)
+assert(curves.macMove.points[2][1] == 0.00 and curves.macMove.points[2][2] == 1.00)
+assert(curves.macFade.points[1][1] == 0.25 and curves.macFade.points[1][2] == 0.10)
+assert(curves.macFade.points[2][1] == 0.25 and curves.macFade.points[2][2] == 1.00)
+assert(animations.workspacesIn.bezier == "macMove" and animations.workspacesIn.speed == 4.5)
+assert(animations.workspacesOut.bezier == "ayuExit" and animations.workspacesOut.speed == 2.5)
 for _, leaf in ipairs({"workspacesIn", "workspacesOut"}) do
     assert(animations[leaf].style == "slidefadevert")
 end
-assert(animations.windowsIn.bezier == "ayuOpen" and animations.windowsIn.speed == 3.2)
-assert(animations.windowsIn.style == "popin 10%")
-assert(animations.windowsOut.bezier == "ayuClose" and animations.windowsOut.speed == 2.0)
-assert(animations.windowsOut.style == "popin 60%")
-assert(animations.windowsMove.bezier == "ayuMove" and animations.windowsMove.speed == 3.2)
-for _, leaf in ipairs({"fadeIn", "fadeOut"}) do
-    assert(animations[leaf].bezier == (leaf == "fadeIn" and "ayuOpen" or "ayuClose"))
-    assert(animations[leaf].speed == (leaf == "fadeIn" and 2.4 or 2.0))
+assert(animations.windowsIn.bezier == "macOpen" and animations.windowsIn.speed == 2.6)
+assert(animations.windowsIn.style == "popin 94%")
+assert(animations.windowsOut.bezier == "ayuExit" and animations.windowsOut.speed == 1.6)
+assert(animations.windowsOut.style == "popin 94%")
+assert(animations.windowsMove.bezier == "macMove" and animations.windowsMove.speed == 3.6)
+assert(animations.fadeIn.bezier == "macFade" and animations.fadeIn.speed == 1.8)
+assert(animations.fadeOut.bezier == "macFade" and animations.fadeOut.speed == 1.4)
+assert(animations.layersIn.bezier == "macOpen" and animations.layersIn.speed == 2.2)
+assert(animations.layersIn.style == "popin 95%")
+assert(animations.layersOut.bezier == "ayuExit" and animations.layersOut.speed == 1.5)
+assert(animations.layersOut.style == "popin 95%")
+assert(animations.border.bezier == "macFade" and animations.border.speed == 2.0)
+assert(animations.specialWorkspace.enabled == false)
+assert(animations.specialWorkspaceIn.bezier == "macMove" and animations.specialWorkspaceIn.speed == 3.6)
+assert(animations.specialWorkspaceOut.bezier == "ayuExit" and animations.specialWorkspaceOut.speed == 2.0)
+for _, leaf in ipairs({"specialWorkspaceIn", "specialWorkspaceOut"}) do
+    assert(animations[leaf].style == "slidefadevert")
 end
-for _, leaf in ipairs({"layersIn", "layersOut"}) do
-    assert(animations[leaf].bezier == (leaf == "layersIn" and "ayuOpen" or "ayuClose"))
-    assert(animations[leaf].speed == (leaf == "layersIn" and 2.6 or 1.8))
-    assert(animations[leaf].style == "slidefade")
-end
-assert(animations.border.bezier == "ayuLinear" and animations.border.speed == 3.2)
-assert(animations.specialWorkspace.bezier == "ayuOpen" and animations.specialWorkspace.speed == 3.6)
-assert(animations.specialWorkspace.style == "slidefadevert")
 '''
         subprocess.run(
             ["lua", "-", str(REPO / "hypr/modules/animations.lua")],
