@@ -103,7 +103,9 @@ PageBase {
                             opacity: device.textOpacity
 
                             Behavior on fill {
-                                Anim {}
+                                Anim {
+                                    type: Anim.FastEffects
+                                }
                             }
                         }
                     }

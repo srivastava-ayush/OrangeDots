@@ -114,7 +114,13 @@ Item {
 
         add: Transition {
             Anim {
-                properties: "opacity,scale"
+                type: Anim.DefaultEffects
+                property: "opacity"
+                from: 0
+                to: 1
+            }
+            Anim {
+                property: "scale"
                 from: 0
                 to: 1
             }

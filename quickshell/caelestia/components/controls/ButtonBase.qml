@@ -89,7 +89,7 @@ StyledRect {
 
     Behavior on shapeMorphExpansion {
         Anim {
-            type: Anim.FastSpatial
+            type: Anim.FastEffects
         }
     }
 }

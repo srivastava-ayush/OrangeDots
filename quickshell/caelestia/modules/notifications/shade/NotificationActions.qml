@@ -193,7 +193,7 @@ Item {
 
                     Behavior on radius {
                         Anim {
-                            type: Anim.FastSpatial
+                            type: Anim.FastEffects
                         }
                     }
                 }

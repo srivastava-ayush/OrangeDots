@@ -43,7 +43,11 @@ StyledRect {
 
     transitions: Transition {
         Anim {
-            properties: "margins,width,maximumLineCount"
+            properties: "margins,width"
+        }
+        Anim {
+            type: Anim.DefaultEffects
+            property: "maximumLineCount"
         }
     }
 
