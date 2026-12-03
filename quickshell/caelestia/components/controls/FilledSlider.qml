@@ -79,16 +79,16 @@ Slider {
                             target: icon
                             property: "scale"
                             to: 0.3
+                            type: Anim.StandardAccel
                             duration: Tokens.anim.durations.small / 2
-                            easing: Tokens.anim.standardAccel
                         }
                         PropertyAction {}
                         Anim {
                             target: icon
                             property: "scale"
                             to: 1
+                            type: Anim.StandardDecel
                             duration: Tokens.anim.durations.normal / 2
-                            easing: Tokens.anim.standardDecel
                         }
                     }
                 }

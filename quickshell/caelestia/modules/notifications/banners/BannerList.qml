@@ -185,8 +185,7 @@ Item {
                 target: notif
                 property: "x"
                 to: (notif.x >= 0 ? root.implicitWidth : -root.implicitWidth) * 2
-                duration: Tokens.anim.durations.normal
-                easing: Tokens.anim.emphasized
+                type: Anim.Emphasized
             }
             PropertyAction {
                 target: wrapper

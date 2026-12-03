@@ -28,9 +28,9 @@ PanelWindow {
     mask: Region { item: root.state.opened ? surface : null }
 
     Behavior on progress {
-        NumberAnimation {
+        Anim {
+            type: Anim.StandardDecel
             duration: 140
-            easing: Tokens.anim.standardDecel
         }
     }
 

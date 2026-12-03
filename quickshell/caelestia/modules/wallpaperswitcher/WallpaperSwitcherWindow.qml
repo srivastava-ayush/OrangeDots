@@ -87,8 +87,8 @@ PanelWindow {
     // together: ~360 ms in, ~290 ms out.
     Behavior on progress {
         Anim {
+            type: root.shouldBeActive ? Anim.StandardDecel : Anim.StandardAccel
             duration: Tokens.anim.durations.expressiveSlowSpatial * (root.shouldBeActive ? 0.55 : 0.45)
-            easing: root.shouldBeActive ? Tokens.anim.standardDecel : Tokens.anim.standardAccel
         }
     }
 

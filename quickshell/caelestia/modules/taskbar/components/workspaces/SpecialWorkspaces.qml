@@ -127,7 +127,7 @@ Item {
                 properties: "scale"
                 from: 0
                 to: 1
-                easing: Tokens.anim.standardDecel
+                type: Anim.StandardDecel
             }
         }
 
@@ -148,7 +148,7 @@ Item {
             Anim {
                 properties: "scale"
                 to: 1
-                easing: Tokens.anim.standardDecel
+                type: Anim.StandardDecel
             }
             Anim {
                 properties: "x,y"
@@ -159,7 +159,7 @@ Item {
             Anim {
                 properties: "scale"
                 to: 1
-                easing: Tokens.anim.standardDecel
+                type: Anim.StandardDecel
             }
             Anim {
                 properties: "x,y"
@@ -372,7 +372,7 @@ Item {
                         properties: "scale"
                         from: 0
                         to: 1
-                        easing: Tokens.anim.standardDecel
+                        type: Anim.StandardDecel
                     }
                 }
 
@@ -380,7 +380,7 @@ Item {
                     Anim {
                         properties: "scale"
                         to: 1
-                        easing: Tokens.anim.standardDecel
+                        type: Anim.StandardDecel
                     }
                     Anim {
                         properties: "x,y"

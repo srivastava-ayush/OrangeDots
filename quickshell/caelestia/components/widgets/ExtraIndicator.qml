@@ -40,8 +40,8 @@ StyledRect {
         Anim {
             // Opacity is an effects change, but it is timed with the scale
             // behaviour below so the badge fades and pops at the same speed.
+            type: Anim.DefaultEffects
             duration: Tokens.anim.durations.expressiveFastSpatial
-            easing: Tokens.anim.expressiveDefaultEffects
         }
     }
 

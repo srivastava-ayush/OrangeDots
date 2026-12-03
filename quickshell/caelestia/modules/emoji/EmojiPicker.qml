@@ -33,8 +33,8 @@ Item {
     // still applies.
     Behavior on revealProgress {
         Anim {
+            type: root.shouldBeActive ? Anim.StandardDecel : Anim.StandardAccel
             duration: root.shouldBeActive ? Tokens.anim.durations.expressiveFastSpatial * 0.5 : Tokens.anim.durations.expressiveFastSpatial * 0.35
-            easing: root.shouldBeActive ? Tokens.anim.standardDecel : Tokens.anim.standardAccel
         }
     }
 

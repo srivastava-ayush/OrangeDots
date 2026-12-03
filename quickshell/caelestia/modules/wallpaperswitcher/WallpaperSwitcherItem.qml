@@ -157,19 +157,19 @@ Item {
     ParallelAnimation {
         id: slideInAnimation
 
-        NumberAnimation {
+        Anim {
             target: root
             property: "entryOffsetX"
             to: 0
+            type: Anim.StandardDecel
             duration: Tokens.anim.durations.expressiveSlowSpatial * 0.55
-            easing: Tokens.anim.standardDecel
         }
-        NumberAnimation {
+        Anim {
             target: root
             property: "entryOffsetY"
             to: 0
+            type: Anim.StandardDecel
             duration: Tokens.anim.durations.expressiveSlowSpatial * 0.55
-            easing: Tokens.anim.standardDecel
         }
 
         onFinished: root.presenting = false
@@ -181,19 +181,19 @@ Item {
     ParallelAnimation {
         id: slideOutAnimation
 
-        NumberAnimation {
+        Anim {
             target: root
             property: "entryOffsetX"
             to: root.activeFromX
+            type: Anim.StandardAccel
             duration: Tokens.anim.durations.expressiveSlowSpatial * 0.45
-            easing: Tokens.anim.standardAccel
         }
-        NumberAnimation {
+        Anim {
             target: root
             property: "entryOffsetY"
             to: root.activeFromY
+            type: Anim.StandardAccel
             duration: Tokens.anim.durations.expressiveSlowSpatial * 0.45
-            easing: Tokens.anim.standardAccel
         }
     }
 
@@ -270,8 +270,8 @@ Item {
         property: "entrance"
         from: 0
         to: 1
+        type: Anim.StandardDecel
         duration: Tokens.anim.durations.expressiveSlowSpatial * 0.55
-        easing: Tokens.anim.standardDecel
     }
 
     Anim {
@@ -280,8 +280,8 @@ Item {
         target: root
         property: "entrance"
         to: 0
+        type: Anim.StandardAccel
         duration: Tokens.anim.durations.expressiveSlowSpatial * 0.45
-        easing: Tokens.anim.standardAccel
     }
 
     Item {

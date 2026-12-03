@@ -71,14 +71,14 @@ Item {
                     Anim {
                         from: 1
                         to: 0
+                        type: Anim.StandardAccel
                         duration: Tokens.anim.durations.large
-                        easing: Tokens.anim.standardAccel
                     }
                     Anim {
                         from: 0
                         to: 1
+                        type: Anim.StandardDecel
                         duration: Tokens.anim.durations.large
-                        easing: Tokens.anim.standardDecel
                     }
                 }
             }

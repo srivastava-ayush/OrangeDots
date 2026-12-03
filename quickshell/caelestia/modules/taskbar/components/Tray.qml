@@ -62,7 +62,7 @@ StyledRect {
                 properties: "scale"
                 from: 0
                 to: 1
-                easing: Tokens.anim.standardDecel
+                type: Anim.StandardDecel
             }
         }
 
@@ -70,7 +70,7 @@ StyledRect {
             Anim {
                 properties: "scale"
                 to: 1
-                easing: Tokens.anim.standardDecel
+                type: Anim.StandardDecel
             }
             // Let the positioner apply new coordinates immediately. Animating
             // old vertical positions into a horizontal row can cross/clip icons

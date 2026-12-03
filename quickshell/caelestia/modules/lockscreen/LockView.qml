@@ -66,8 +66,9 @@ FocusScope {
 
         target: root
         property: "progress"
+        type: Anim.StandardDecel
         duration: root.unlocking ? Tokens.anim.durations.expressiveFastSpatial : Tokens.anim.durations.expressiveSlowSpatial
-        easing: Tokens.anim.standardDecel
+    }
         onFinished: {
             if (root.unlocking)
                 root.exitFinished();

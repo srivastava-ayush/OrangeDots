@@ -64,8 +64,8 @@ BusyIndicator {
     transitions: Transition {
         Anim {
             properties: "opacity,internalStrokeWidth"
+            type: Anim.DefaultEffects
             duration: manager.completeEndDuration * Tokens.anim.durations.scale
-            easing: Tokens.anim.expressiveDefaultEffects
         }
     }
 

@@ -83,8 +83,7 @@ MouseArea {
         target: root
         property: "circleRadius"
         to: root.endRadius
-        easing: Tokens.anim.standard
-        duration: Tokens.anim.durations.expressiveSlowEffects * 2
+        type: Anim.StandardLarge
     }
 
     Anim {

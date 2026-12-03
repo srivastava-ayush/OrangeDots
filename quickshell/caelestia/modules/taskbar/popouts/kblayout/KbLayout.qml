@@ -46,37 +46,39 @@ ColumnLayout {
         spacing: Tokens.spacing.small
 
         add: Transition {
-            NumberAnimation {
+            Anim {
                 properties: "opacity"
                 from: 0
                 to: 1
+                type: Anim.DefaultEffects
                 duration: 140
             }
-            NumberAnimation {
+            Anim {
                 properties: "y"
+                type: Anim.StandardDecel
                 duration: 180
-                easing: Tokens.anim.standardDecel
             }
         }
         remove: Transition {
-            NumberAnimation {
+            Anim {
                 properties: "opacity"
                 to: 0
+                type: Anim.DefaultEffects
                 duration: 100
             }
         }
         move: Transition {
-            NumberAnimation {
+            Anim {
                 properties: "y"
+                type: Anim.StandardDecel
                 duration: 180
-                easing: Tokens.anim.standardDecel
             }
         }
         displaced: Transition {
-            NumberAnimation {
+            Anim {
                 properties: "y"
+                type: Anim.StandardDecel
                 duration: 180
-                easing: Tokens.anim.standardDecel
             }
         }
 
@@ -175,34 +177,36 @@ ColumnLayout {
             running: false
 
             ParallelAnimation {
-                NumberAnimation {
+                Anim {
                     target: activeRow
                     property: "opacity"
                     to: 0.0
+                    type: Anim.DefaultEffects
                     duration: 70
                 }
-                NumberAnimation {
+                Anim {
                     target: activeRow
                     property: "scale"
                     to: 0.92
+                    type: Anim.FastSpatial
                     duration: 70
                 }
             }
 
             ParallelAnimation {
-                NumberAnimation {
+                Anim {
                     target: activeRow
                     property: "opacity"
                     to: 1.0
+                    type: Anim.DefaultEffects
                     duration: 160
-                    easing: Tokens.anim.standardDecel
                 }
-                NumberAnimation {
+                Anim {
                     target: activeRow
                     property: "scale"
                     to: 1.0
+                    type: Anim.FastSpatial
                     duration: 220
-                    easing: Tokens.anim.expressiveFastSpatial
                 }
             }
         }

@@ -142,8 +142,7 @@ Item {
             Anim {
                 properties: "opacity,scale"
                 to: 1
-                duration: Tokens.anim.durations.expressiveDefaultEffects
-                easing: Tokens.anim.standardDecel
+                type: Anim.StandardDecel
             }
             Anim {
                 properties: "x,y"

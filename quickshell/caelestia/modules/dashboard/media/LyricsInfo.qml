@@ -72,7 +72,7 @@ Item {
             }
             Anim {
                 properties: "topMargin,implicitHeight"
-                easing: root.Tokens.anim.expressiveFastSpatial
+                type: Anim.FastSpatial
             }
             Anim {
                 property: "opacity"

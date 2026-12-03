@@ -36,7 +36,7 @@ StyledRect {
 
     Behavior on x {
         Anim {
-            easing: Tokens.anim.emphasizedDecel
+            type: Anim.EmphasizedDecel
         }
     }
 
@@ -215,7 +215,7 @@ StyledRect {
 
                         Behavior on sweepAngle {
                             Anim {
-                                easing: Tokens.anim.emphasizedDecel
+                                type: Anim.DefaultEffects
                             }
                         }
                     }
