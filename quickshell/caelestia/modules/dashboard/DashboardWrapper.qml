@@ -208,7 +208,7 @@ Item {
         transformOrigin: Item.Top
 
         opacity: root.contentStage
-        scale: 0.85 + 0.15 * root.contentStage
+        scale: 0.94 + 0.06 * root.contentStage
 
         Loader {
             id: content

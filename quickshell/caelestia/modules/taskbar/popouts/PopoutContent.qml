@@ -201,12 +201,11 @@ Item {
         anchors.left: parent.left
 
         // The menu's inner content is staged from one reversible spring: the
-        // card fades, lifts into place and settles while the shell morphs around
+        // card fades and scales up from its anchor while the shell morphs around
         // it. The outgoing card uses a stiffer tuning so it clears before the
         // incoming one arrives, and a fast sweep just retargets the same spring
         // instead of restarting separate timelines.
         property real revealStage: 0
-        property int slideDirection: 1
 
         Behavior on revealStage {
             SpringAnim {
@@ -220,7 +219,6 @@ Item {
             // Set the tuning before retargeting so the first frame keeps its
             // velocity instead of snapping (same pattern as the other panels).
             stageSpring.role = popout.shouldBeActive ? SpringAnim.Panel : SpringAnim.PanelClose;
-            popout.slideDirection = popout.shouldBeActive ? 1 : -1;
             if (popout.shouldBeActive && popout.warmable)
                 popout.warmed = true;
             popout.revealStage = popout.shouldBeActive ? 1 : 0;
@@ -239,10 +237,7 @@ Item {
         active: popout.warmed || popout.shouldBeActive || popout.opacity > 0
         visible: popout.shouldBeActive || popout.opacity > 0
         opacity: popout.revealStage
-        transform: Translate {
-            y: (1 - popout.revealStage) * popout.slideDirection * (popout.hangsFromBottom ? -12 : 12)
-        }
         transformOrigin: popout.hangsFromBottom ? Item.BottomLeft : Item.TopLeft
-        scale: 0.97 + 0.03 * popout.revealStage
+        scale: 0.94 + 0.06 * popout.revealStage
     }
 }

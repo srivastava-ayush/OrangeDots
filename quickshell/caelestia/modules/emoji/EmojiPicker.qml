@@ -26,7 +26,7 @@ Item {
     implicitHeight: Math.min(520, availableHeight - padding * 2)
     opacity: revealProgress
     // Fade-through style entrance: a short pop rather than a long travel.
-    scale: 0.97 + 0.03 * revealProgress
+    scale: 0.94 + 0.06 * revealProgress
 
     // Quick and snappy: ~175ms in, ~120ms out, no spring overshoot. Both are
     // scaled off the fast-spatial token so the shell's animation-speed setting

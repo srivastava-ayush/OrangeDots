@@ -114,6 +114,9 @@ Item {
         required property int order
         property color accent: Colours.palette.m3primary
         property real entrance: 0
+        // Separate from `entrance` so only the scale carries the small bounce;
+        // the fade stays monotonic.
+        property real pop: 0
         readonly property bool presented: root.screenState.session
         readonly property bool highlighted: activeFocus || hovered
         property real lift: highlighted ? 1 : 0
@@ -128,17 +131,8 @@ Item {
         activeOnColour: accent
         radius: pressed ? 20 : 26
         opacity: entrance
-        scale: (0.82 + entrance * 0.18) * (1 + lift * 0.025)
+        scale: (0.94 + pop * 0.06) * (1 + lift * 0.025)
         transformOrigin: Item.Bottom
-        transform: [
-            Translate { y: (1 - button.entrance) * 52 - button.lift * 7 },
-            Rotation {
-                origin.x: button.width / 2
-                origin.y: button.height
-                axis { x: 1; y: 0; z: 0 }
-                angle: (1 - button.entrance) * 18
-            }
-        ]
 
         Behavior on lift { Anim { type: Anim.FastSpatial } }
 
@@ -225,23 +219,41 @@ Item {
             // The card opens quickly, but the buttons keep a relaxed cadence so
             // the group still reads as a deliberate cascade rather than a pop.
             PauseAnimation { duration: button.order * Tokens.anim.durations.expressiveFastEffects * 0.4 }
+            ParallelAnimation {
+                Anim {
+                    target: button
+                    property: "entrance"
+                    from: 0
+                    to: 1
+                    type: Anim.StandardDecel
+                    duration: Tokens.anim.durations.expressiveFastSpatial * 0.8
+                }
+                Anim {
+                    target: button
+                    property: "pop"
+                    from: 0
+                    to: 1
+                    type: Anim.BouncySpatial
+                    duration: Tokens.anim.durations.expressiveFastSpatial * 0.8
+                }
+            }
+        }
+        ParallelAnimation {
+            id: exitAnimation
             Anim {
                 target: button
                 property: "entrance"
-                from: 0
-                to: 1
-                duration: Tokens.anim.durations.expressiveFastSpatial * 0.8
-                easing.type: Easing.OutBack
-                easing.overshoot: 0.65
+                to: 0
+                type: Anim.StandardAccel
+                duration: Tokens.anim.durations.expressiveFastEffects
             }
-        }
-        Anim {
-            id: exitAnimation
-            target: button
-            property: "entrance"
-            to: 0
-            duration: Tokens.anim.durations.expressiveFastEffects
-            easing: Tokens.anim.standardAccel
+            Anim {
+                target: button
+                property: "pop"
+                to: 0
+                type: Anim.StandardAccel
+                duration: Tokens.anim.durations.expressiveFastEffects
+            }
         }
 
         function exec(): void {

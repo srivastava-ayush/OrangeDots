@@ -88,9 +88,14 @@ MouseArea {
         implicitHeight: column.implicitHeight + column.anchors.margins * 2
 
         transform: Scale {
-            yScale: root.expanded ? 1 : 0.1
+            xScale: root.expanded ? 1 : 0.94
+            yScale: root.expanded ? 1 : 0.94
+            origin.x: root.thisSideX === Menu.Right ? menu.width : 0
             origin.y: root.thisSideY === Menu.Bottom ? menu.height : 0
 
+            Behavior on xScale {
+                Anim {}
+            }
             Behavior on yScale {
                 Anim {}
             }
