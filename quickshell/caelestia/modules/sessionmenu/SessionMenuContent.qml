@@ -134,7 +134,11 @@ Item {
         scale: (0.94 + pop * 0.06) * (1 + lift * 0.025)
         transformOrigin: Item.Bottom
 
-        Behavior on lift { Anim { type: Anim.FastSpatial } }
+        Behavior on lift {
+            SpringAnim {
+                role: SpringAnim.Critical
+            }
+        }
 
         Rectangle {
             anchors.fill: parent

@@ -88,7 +88,9 @@ ColumnLayout {
             }
 
             Behavior on scale {
-                Anim {}
+                SpringAnim {
+                    role: SpringAnim.Critical
+                }
             }
 
             MaterialIcon {
@@ -277,7 +279,9 @@ ColumnLayout {
             }
 
             Behavior on scale {
-                Anim {}
+                SpringAnim {
+                    role: SpringAnim.Critical
+                }
             }
 
             MaterialIcon {

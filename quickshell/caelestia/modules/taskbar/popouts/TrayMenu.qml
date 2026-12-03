@@ -63,7 +63,9 @@ StackView {
         }
 
         Behavior on scale {
-            Anim {}
+            SpringAnim {
+                role: SpringAnim.Critical
+            }
         }
 
         QsMenuOpener {

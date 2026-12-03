@@ -122,7 +122,9 @@ StyledClippingRect {
         }
 
         Behavior on scale {
-            Anim {}
+            SpringAnim {
+                role: SpringAnim.Critical
+            }
         }
 
         Behavior on opacity {
@@ -150,7 +152,9 @@ StyledClippingRect {
         }
 
         Behavior on scale {
-            Anim {}
+            SpringAnim {
+                role: SpringAnim.Critical
+            }
         }
 
         Behavior on opacity {

@@ -46,8 +46,8 @@ StyledRect {
     }
 
     Behavior on scale {
-        Anim {
-            type: Anim.FastSpatial
+        SpringAnim {
+            role: SpringAnim.Critical
         }
     }
 }

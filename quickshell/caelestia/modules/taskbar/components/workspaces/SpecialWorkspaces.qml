@@ -112,11 +112,15 @@ Item {
             implicitHeight: root.horizontal ? view.height : ((view.currentItem as SpecialWsDelegate)?.size ?? 0)
 
             Behavior on x {
-                Anim {}
+                SpringAnim {
+                    role: SpringAnim.Critical
+                }
             }
 
             Behavior on y {
-                Anim {}
+                SpringAnim {
+                    role: SpringAnim.Critical
+                }
             }
         }
 
@@ -196,14 +200,14 @@ Item {
                 }
 
                 Behavior on y {
-                    Anim {
-                        type: Anim.Emphasized
+                    SpringAnim {
+                        role: SpringAnim.Critical
                     }
                 }
 
                 Behavior on x {
-                    Anim {
-                        type: Anim.Emphasized
+                    SpringAnim {
+                        role: SpringAnim.Critical
                     }
                 }
 

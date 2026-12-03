@@ -104,8 +104,8 @@ Item {
         scale: root.pressZone >= 0 || root._centerPress ? 0.98 : 1
 
         Behavior on scale {
-            Anim {
-                type: Anim.FastSpatial
+            SpringAnim {
+                role: SpringAnim.Critical
             }
         }
 
@@ -194,8 +194,8 @@ Item {
             scale: root.pressZone === zone ? 1.25 : 1
 
             Behavior on scale {
-                Anim {
-                    type: Anim.FastSpatial
+                SpringAnim {
+                    role: SpringAnim.Critical
                 }
             }
 

@@ -143,7 +143,9 @@ ColumnLayout {
         }
 
         Behavior on scale {
-            Anim {}
+            SpringAnim {
+                role: SpringAnim.Critical
+            }
         }
 
         ParallelAnimation {
@@ -455,8 +457,8 @@ ColumnLayout {
                         }
 
                         Behavior on scale {
-                            Anim {
-                                type: Anim.FastSpatial
+                            SpringAnim {
+                                role: SpringAnim.Critical
                             }
                         }
                     }

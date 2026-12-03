@@ -39,7 +39,9 @@ GridLayout {
             }
 
             Behavior on scale {
-                Anim {}
+                SpringAnim {
+                    role: SpringAnim.Critical
+                }
             }
         }
     }
@@ -69,7 +71,9 @@ GridLayout {
             }
 
             Behavior on scale {
-                Anim {}
+                SpringAnim {
+                    role: SpringAnim.Critical
+                }
             }
         }
     }

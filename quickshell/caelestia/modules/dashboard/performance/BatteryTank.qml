@@ -125,8 +125,8 @@ StyledClippingRect {
                 opacity: contents.charging ? 1 : 0
 
                 Behavior on scale {
-                    Anim {
-                        type: Anim.FastSpatial
+                    SpringAnim {
+                        role: SpringAnim.Critical
                     }
                 }
 

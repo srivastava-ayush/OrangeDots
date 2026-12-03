@@ -146,14 +146,14 @@ Switch {
             }
 
             Behavior on x {
-                Anim {
-                    type: Anim.FastSpatial
+                SpringAnim {
+                    role: SpringAnim.Critical
                 }
             }
 
             Behavior on implicitWidth {
-                Anim {
-                    type: Anim.FastSpatial
+                SpringAnim {
+                    role: SpringAnim.Critical
                 }
             }
         }
