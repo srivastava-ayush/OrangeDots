@@ -22,12 +22,25 @@ AnchorAnimation {
         StandardAccel,
         StandardDecel,
         EmphasizedAccel,
-        EmphasizedDecel
+        EmphasizedDecel,
+        // macOS additions, appended for the same reason.
+        BouncySpatial,
+        EmphasizedDecelLarge
     }
 
     property int type: AnchorAnim.DefaultSpatial
 
+    // Reduced motion keeps layout transitions but removes travel and bounce:
+    // every spatial type falls back to the matching effects curve/duration.
+    readonly property bool reducedMotion: GlobalConfig.appearance.anim.reducedMotion
+
     duration: {
+        if (type === AnchorAnim.EmphasizedDecelLarge)
+            return Tokens.anim.durations.emphasizedDecelLarge;
+
+        if (type === AnchorAnim.BouncySpatial)
+            return reducedMotion ? Tokens.anim.durations.expressiveDefaultEffects : Tokens.anim.durations.bouncySpatial;
+
         if (type === AnchorAnim.StandardAccel || type === AnchorAnim.StandardDecel
             || type === AnchorAnim.EmphasizedAccel || type === AnchorAnim.EmphasizedDecel)
             return Tokens.anim.durations.small;
@@ -36,11 +49,11 @@ AnchorAnimation {
             return Tokens.anim.durations.normal;
 
         if (type === AnchorAnim.FastSpatial)
-            return Tokens.anim.durations.expressiveFastSpatial;
+            return reducedMotion ? Tokens.anim.durations.expressiveFastEffects : Tokens.anim.durations.expressiveFastSpatial;
         if (type === AnchorAnim.DefaultSpatial)
-            return Tokens.anim.durations.expressiveDefaultSpatial;
+            return reducedMotion ? Tokens.anim.durations.expressiveDefaultEffects : Tokens.anim.durations.expressiveDefaultSpatial;
         if (type === AnchorAnim.SlowSpatial)
-            return Tokens.anim.durations.expressiveSlowSpatial;
+            return reducedMotion ? Tokens.anim.durations.expressiveSlowEffects : Tokens.anim.durations.expressiveSlowSpatial;
         if (type === AnchorAnim.FastEffects)
             return Tokens.anim.durations.expressiveFastEffects;
         if (type === AnchorAnim.DefaultEffects)
@@ -54,6 +67,12 @@ AnchorAnimation {
         return Tokens.anim.durations[types[idx]];
     }
     easing: {
+        if (type === AnchorAnim.EmphasizedDecelLarge)
+            return Tokens.anim.emphasizedDecel;
+
+        if (type === AnchorAnim.BouncySpatial)
+            return reducedMotion ? Tokens.anim.expressiveDefaultEffects : Tokens.anim.bouncySpatial;
+
         if (type === AnchorAnim.StandardAccel)
             return Tokens.anim.standardAccel;
         if (type === AnchorAnim.StandardDecel)
@@ -64,11 +83,11 @@ AnchorAnimation {
             return Tokens.anim.emphasizedDecel;
 
         if (type === AnchorAnim.FastSpatial)
-            return Tokens.anim.expressiveFastSpatial;
+            return reducedMotion ? Tokens.anim.expressiveFastEffects : Tokens.anim.expressiveFastSpatial;
         if (type === AnchorAnim.DefaultSpatial)
-            return Tokens.anim.expressiveDefaultSpatial;
+            return reducedMotion ? Tokens.anim.expressiveDefaultEffects : Tokens.anim.expressiveDefaultSpatial;
         if (type === AnchorAnim.SlowSpatial)
-            return Tokens.anim.expressiveSlowSpatial;
+            return reducedMotion ? Tokens.anim.expressiveSlowEffects : Tokens.anim.expressiveSlowSpatial;
         if (type === AnchorAnim.FastEffects)
             return Tokens.anim.expressiveFastEffects;
         if (type === AnchorAnim.DefaultEffects)

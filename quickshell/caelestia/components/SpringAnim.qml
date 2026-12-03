@@ -18,10 +18,16 @@ SpringAnimation {
         Dismiss,       // Stiff, no visible bounce: island and dashboard closing
         Reveal,        // Dashboard surface opening
         Card,          // Wallpaper strip card morph: stiff, deliberately no overshoot
-        Content        // Inner glyphs/labels settling inside an already-moving surface
+        Content,       // Inner glyphs/labels settling inside an already-moving surface
+        Critical       // Retargeted values (toggles, hovers): same tuning as Card
     }
 
     property int role: SpringAnim.Surface
+
+    // Reduced motion: retargeted values jump instead of travelling. Springs have
+    // no tween to shorten, so disabling is the honest fallback.
+    readonly property bool reducedMotion: GlobalConfig.appearance.anim.reducedMotion
+    enabled: !reducedMotion
 
     // Tween durations already scale with `anim.durations.scale` inside the
     // native token object. Springs have no duration to scale, so scale the
@@ -54,6 +60,7 @@ SpringAnimation {
         case SpringAnim.Reveal:
             return { spring: 3.8, damping: 0.30 };
         case SpringAnim.Card:
+        case SpringAnim.Critical:
             // Qt clamps damping above 1.0; 1.0 is the stiffest setting that
             // still settles without overshoot, which is the point of this role.
             return { spring: 14.0, damping: 1.00 };
