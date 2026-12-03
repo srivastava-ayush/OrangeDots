@@ -34,7 +34,7 @@ Item {
     Behavior on revealProgress {
         Anim {
             duration: root.shouldBeActive ? Tokens.anim.durations.expressiveFastSpatial * 0.5 : Tokens.anim.durations.expressiveFastSpatial * 0.35
-            easing.type: root.shouldBeActive ? Easing.OutCubic : Easing.InQuad
+            easing: root.shouldBeActive ? Tokens.anim.standardDecel : Tokens.anim.standardAccel
         }
     }
 

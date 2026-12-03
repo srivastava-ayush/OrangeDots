@@ -27,7 +27,7 @@ TextField {
     }
 
     Behavior on selectionColor {
-        CAnim {}
+        CAnim { type: CAnim.FastEffects }
     }
 
     StyledRect {

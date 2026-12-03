@@ -86,7 +86,7 @@ StyledRect {
                 }
 
                 Behavior on smoothMax {
-                    Anim {}
+                    Anim { type: Anim.DefaultEffects }
                 }
             }
 

@@ -139,7 +139,7 @@ MouseArea {
                         color: Qt.alpha(Colours.palette.m3tertiaryContainer, active ? 1 : 0)
 
                         Behavior on radius {
-                            Anim {}
+                            Anim { type: Anim.DefaultEffects }
                         }
 
                         StateLayer {

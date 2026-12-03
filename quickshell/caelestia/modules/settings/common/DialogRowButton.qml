@@ -47,7 +47,7 @@ Item {
         color: root.open ? Colours.palette.m3surfaceContainerHighest : Colours.tPalette.m3surfaceContainer
 
         Behavior on color {
-            CAnim {}
+            CAnim { type: CAnim.FastEffects }
         }
     }
 

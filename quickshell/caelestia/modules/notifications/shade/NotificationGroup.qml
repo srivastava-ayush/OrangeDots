@@ -161,7 +161,7 @@ StyledRect {
             spacing: root.expanded ? Math.round(Tokens.spacing.extraSmall) : 0
 
             Behavior on spacing {
-                Anim {}
+                Anim { type: Anim.DefaultEffects }
             }
 
             RowLayout {

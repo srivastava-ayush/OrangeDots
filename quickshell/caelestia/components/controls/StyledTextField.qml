@@ -266,11 +266,11 @@ TextFieldBase {
                 }
 
                 Behavior on strokeWidth {
-                    Anim {}
+                    Anim { type: Anim.FastEffects }
                 }
 
                 Behavior on strokeColor {
-                    CAnim {}
+                    CAnim { type: CAnim.FastEffects }
                 }
             }
         }

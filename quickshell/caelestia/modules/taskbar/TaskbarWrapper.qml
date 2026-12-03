@@ -119,6 +119,7 @@ Item {
             to: "visible"
 
             Anim {
+                type: Anim.DefaultEffects
                 target: root
                 property: "thickness"
             }

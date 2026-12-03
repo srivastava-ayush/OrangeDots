@@ -83,10 +83,10 @@ Item {
     }
 
     Behavior on offsetScale {
-        Anim { duration: Tokens.anim.durations.expressiveFastSpatial; easing.type: Easing.OutCubic }
+        Anim { duration: Tokens.anim.durations.expressiveFastSpatial; easing: Tokens.anim.standardDecel }
     }
     Behavior on preferredHeight {
-        Anim { duration: Tokens.anim.durations.expressiveFastSpatial; easing.type: Easing.OutCubic }
+        Anim { duration: Tokens.anim.durations.expressiveFastSpatial; easing: Tokens.anim.standardDecel }
     }
 
     SidebarModules {

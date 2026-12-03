@@ -188,6 +188,6 @@ Slider {
     Behavior on filledWidth {
         id: widthBehavior
 
-        Anim {}
+        Anim { type: Anim.FastEffects }
     }
 }

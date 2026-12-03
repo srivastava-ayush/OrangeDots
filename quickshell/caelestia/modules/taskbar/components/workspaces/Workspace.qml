@@ -60,7 +60,7 @@ Item {
         }
 
         Behavior on color {
-            CAnim {}
+            CAnim { type: CAnim.FastEffects }
         }
     }
 

@@ -143,7 +143,7 @@ FocusScope {
                 scale: field.length === 0 ? 1 : mouse.pressed ? 0.6 : mouse.containsMouse ? 0.8 : 0.7
 
                 Behavior on scale { Anim { type: Anim.FastSpatial } }
-                Behavior on color { CAnim {} }
+                Behavior on color { CAnim { type: CAnim.FastEffects } }
             }
 
             MaterialIcon {

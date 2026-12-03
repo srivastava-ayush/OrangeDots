@@ -87,7 +87,7 @@ StyledWindow {
     anchors.right: true
 
     Behavior on fsTransitionProg {
-        Anim {}
+        Anim { type: Anim.DefaultEffects }
     }
 
     Behavior on surfaceColour {
@@ -390,7 +390,7 @@ StyledWindow {
             }
 
             Behavior on extraSize {
-                Anim {}
+                Anim { type: Anim.DefaultEffects }
             }
         }
     }

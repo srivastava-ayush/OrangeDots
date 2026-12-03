@@ -162,14 +162,14 @@ Item {
             property: "entryOffsetX"
             to: 0
             duration: Tokens.anim.durations.expressiveSlowSpatial * 0.55
-            easing.type: Easing.OutCubic
+            easing: Tokens.anim.standardDecel
         }
         NumberAnimation {
             target: root
             property: "entryOffsetY"
             to: 0
             duration: Tokens.anim.durations.expressiveSlowSpatial * 0.55
-            easing.type: Easing.OutCubic
+            easing: Tokens.anim.standardDecel
         }
 
         onFinished: root.presenting = false
@@ -186,14 +186,14 @@ Item {
             property: "entryOffsetX"
             to: root.activeFromX
             duration: Tokens.anim.durations.expressiveSlowSpatial * 0.45
-            easing.type: Easing.InCubic
+            easing: Tokens.anim.standardAccel
         }
         NumberAnimation {
             target: root
             property: "entryOffsetY"
             to: root.activeFromY
             duration: Tokens.anim.durations.expressiveSlowSpatial * 0.45
-            easing.type: Easing.InCubic
+            easing: Tokens.anim.standardAccel
         }
     }
 
@@ -271,7 +271,7 @@ Item {
         from: 0
         to: 1
         duration: Tokens.anim.durations.expressiveSlowSpatial * 0.55
-        easing.type: Easing.OutCubic
+        easing: Tokens.anim.standardDecel
     }
 
     Anim {
@@ -281,7 +281,7 @@ Item {
         property: "entrance"
         to: 0
         duration: Tokens.anim.durations.expressiveSlowSpatial * 0.45
-        easing.type: Easing.InCubic
+        easing: Tokens.anim.standardAccel
     }
 
     Item {

@@ -127,7 +127,7 @@ Switch {
                     }
 
                     Behavior on strokeColor {
-                        CAnim {}
+                        CAnim { type: CAnim.FastEffects }
                     }
                 }
 

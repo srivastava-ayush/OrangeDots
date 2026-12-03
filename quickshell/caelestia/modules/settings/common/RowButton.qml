@@ -42,7 +42,7 @@ ConnectedRect {
         opacity: root.disabled ? 0.5 : 1
 
         Behavior on opacity {
-            Anim {}
+            Anim { type: Anim.DefaultEffects }
         }
 
         MaterialIcon {

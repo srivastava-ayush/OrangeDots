@@ -351,15 +351,15 @@ ColumnLayout {
                     }
 
                     Behavior on border.color {
-                        CAnim {}
+                        CAnim { type: CAnim.FastEffects }
                     }
 
                     Behavior on border.width {
-                        CAnim {}
+                        Anim { type: Anim.DefaultEffects }
                     }
 
                     Behavior on color {
-                        CAnim {}
+                        CAnim { type: CAnim.FastEffects }
                     }
                 }
 

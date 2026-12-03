@@ -25,13 +25,20 @@ return function(settings)
         points = { { 0.00, 0.00 }, { 1.00, 1.00 } },
     })
 
+    -- Exit curve: accelerates into the end (M3 standard accelerating) so
+    -- dismissals feel crisp. ayuClose decelerates, which reads as floaty.
+    hl.curve("ayuExit", {
+        type = "bezier",
+        points = { { 0.30, 0.00 }, { 1.00, 1.00 } },
+    })
+
     -----------------------------------------------------------------------
     -- ANIMATIONS
     -----------------------------------------------------------------------
 
     -- Workspaces
 hl.animation({ leaf = "workspacesIn",  enabled = true, speed = 3.5, bezier = "ayuOpen", style = "slidefadevert" })
-hl.animation({ leaf = "workspacesOut", enabled = true, speed = 3.5, bezier = "ayuClose", style = "slidefadevert" })
+hl.animation({ leaf = "workspacesOut", enabled = true, speed = 2.0, bezier = "ayuExit", style = "slidefadevert" })
 
     -- Windows
     hl.animation({

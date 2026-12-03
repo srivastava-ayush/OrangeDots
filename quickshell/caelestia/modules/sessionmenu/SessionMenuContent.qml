@@ -241,7 +241,7 @@ Item {
             property: "entrance"
             to: 0
             duration: Tokens.anim.durations.expressiveFastEffects
-            easing.type: Easing.InCubic
+            easing: Tokens.anim.standardAccel
         }
 
         function exec(): void {

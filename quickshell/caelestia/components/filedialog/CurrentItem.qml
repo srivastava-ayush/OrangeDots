@@ -62,7 +62,7 @@ Item {
             }
 
             Behavior on fillColor {
-                CAnim {}
+                CAnim { type: CAnim.FastEffects }
             }
         }
     }

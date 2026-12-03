@@ -18,7 +18,7 @@ StyledClippingRect {
     implicitHeight: Tokens.sizes.dashboard.perfBattHeight
 
     Behavior on animPerc {
-        Anim {}
+        Anim { type: Anim.DefaultEffects }
     }
 
     Contents {

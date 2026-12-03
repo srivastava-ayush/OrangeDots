@@ -46,7 +46,7 @@ StyledRect {
                 sweepAngle: 270
 
                 Behavior on clampedVal {
-                    Anim {}
+                    Anim { type: Anim.DefaultEffects }
                 }
 
                 ColumnLayout {

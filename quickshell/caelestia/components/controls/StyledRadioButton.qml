@@ -40,7 +40,7 @@ RadioButton {
         }
 
         Behavior on border.color {
-            CAnim {}
+            CAnim { type: CAnim.FastEffects }
         }
     }
 

@@ -16,12 +16,22 @@ AnchorAnimation {
         SlowSpatial,
         FastEffects,
         DefaultEffects,
-        SlowEffects
+        SlowEffects,
+        // Asymmetric M3 variants: exits accelerate, entrances decelerate.
+        // Appended so the existing numeric values stay stable.
+        StandardAccel,
+        StandardDecel,
+        EmphasizedAccel,
+        EmphasizedDecel
     }
 
     property int type: AnchorAnim.DefaultSpatial
 
     duration: {
+        if (type === AnchorAnim.StandardAccel || type === AnchorAnim.StandardDecel
+            || type === AnchorAnim.EmphasizedAccel || type === AnchorAnim.EmphasizedDecel)
+            return Tokens.anim.durations.small;
+
         if (type < AnchorAnim.StandardSmall || type > AnchorAnim.SlowEffects)
             return Tokens.anim.durations.normal;
 
@@ -44,6 +54,15 @@ AnchorAnimation {
         return Tokens.anim.durations[types[idx]];
     }
     easing: {
+        if (type === AnchorAnim.StandardAccel)
+            return Tokens.anim.standardAccel;
+        if (type === AnchorAnim.StandardDecel)
+            return Tokens.anim.standardDecel;
+        if (type === AnchorAnim.EmphasizedAccel)
+            return Tokens.anim.emphasizedAccel;
+        if (type === AnchorAnim.EmphasizedDecel)
+            return Tokens.anim.emphasizedDecel;
+
         if (type === AnchorAnim.FastSpatial)
             return Tokens.anim.expressiveFastSpatial;
         if (type === AnchorAnim.DefaultSpatial)

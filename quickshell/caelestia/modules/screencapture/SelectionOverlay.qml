@@ -174,11 +174,13 @@ MouseArea {
                 to: 0
             }
             Anim {
+                type: Anim.FastEffects
                 target: root
                 property: "sw"
                 to: root.screen.width
             }
             Anim {
+                type: Anim.FastEffects
                 target: root
                 property: "sh"
                 to: root.screen.height
@@ -281,24 +283,24 @@ MouseArea {
     Behavior on rsx {
         enabled: !root.pressed
 
-        Anim {}
+        Anim { type: Anim.FastEffects }
     }
 
     Behavior on rsy {
         enabled: !root.pressed
 
-        Anim {}
+        Anim { type: Anim.FastEffects }
     }
 
     Behavior on sw {
         enabled: !root.pressed
 
-        Anim {}
+        Anim { type: Anim.FastEffects }
     }
 
     Behavior on sh {
         enabled: !root.pressed
 
-        Anim {}
+        Anim { type: Anim.FastEffects }
     }
 }

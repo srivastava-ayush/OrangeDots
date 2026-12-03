@@ -30,7 +30,7 @@ PanelWindow {
     Behavior on progress {
         NumberAnimation {
             duration: 140
-            easing.type: Easing.OutCubic
+            easing: Tokens.anim.standardDecel
         }
     }
 

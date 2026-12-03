@@ -55,7 +55,7 @@ StyledRect {
             value: Memory.percentage
 
             Behavior on clampedVal {
-                Anim {}
+                Anim { type: Anim.DefaultEffects }
             }
 
             ColumnLayout {

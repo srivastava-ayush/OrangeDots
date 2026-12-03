@@ -90,8 +90,10 @@ assert(curves.ayuMove.points[1][1] == 0.25 and curves.ayuMove.points[1][2] == 0.
 assert(curves.ayuMove.points[2][1] == 0.25 and curves.ayuMove.points[2][2] == 1)
 assert(curves.ayuLinear.points[1][1] == 0 and curves.ayuLinear.points[1][2] == 0)
 assert(curves.ayuLinear.points[2][1] == 1 and curves.ayuLinear.points[2][2] == 1)
+assert(curves.ayuExit.points[1][1] == 0.30 and curves.ayuExit.points[1][2] == 0)
+assert(curves.ayuExit.points[2][1] == 1.00 and curves.ayuExit.points[2][2] == 1)
 assert(animations.workspacesIn.bezier == "ayuOpen" and animations.workspacesIn.speed == 3.5)
-assert(animations.workspacesOut.bezier == "ayuClose" and animations.workspacesOut.speed == 3.5)
+assert(animations.workspacesOut.bezier == "ayuExit" and animations.workspacesOut.speed == 2.0)
 for _, leaf in ipairs({"workspacesIn", "workspacesOut"}) do
     assert(animations[leaf].style == "slidefadevert")
 end

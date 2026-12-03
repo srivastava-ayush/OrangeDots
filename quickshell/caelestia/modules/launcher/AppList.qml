@@ -137,16 +137,14 @@ StyledListView {
                     property: "opacity"
                     from: 1
                     to: 0
-                    duration: Tokens.anim.durations.small
-                    easing: Tokens.anim.standardAccel
+                    type: Anim.StandardAccel
                 }
                 Anim {
                     target: root
                     property: "scale"
                     from: 1
                     to: 0.9
-                    duration: Tokens.anim.durations.small
-                    easing: Tokens.anim.standardAccel
+                    type: Anim.StandardAccel
                 }
             }
             PropertyAction {
@@ -167,16 +165,14 @@ StyledListView {
                     property: "opacity"
                     from: 0
                     to: 1
-                    duration: Tokens.anim.durations.small
-                    easing: Tokens.anim.standardDecel
+                    type: Anim.StandardDecel
                 }
                 Anim {
                     target: root
                     property: "scale"
                     from: 0.9
                     to: 1
-                    duration: Tokens.anim.durations.small
-                    easing: Tokens.anim.standardDecel
+                    type: Anim.StandardDecel
                 }
             }
             PropertyAction {

@@ -187,6 +187,6 @@ ScrollBar {
     Behavior on position {
         enabled: !fullMouse.pressed
 
-        Anim {}
+        Anim { type: Anim.FastEffects }
     }
 }

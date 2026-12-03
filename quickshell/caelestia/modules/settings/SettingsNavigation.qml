@@ -31,7 +31,7 @@ ColumnLayout {
         clearIcon.padding: Tokens.padding.extraSmall
 
         Behavior on bg.border.color {
-            CAnim {}
+            CAnim { type: CAnim.FastEffects }
         }
 
         Binding {

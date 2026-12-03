@@ -288,13 +288,14 @@ StyledRect {
                         property: "maximumLineCount"
                     }
                     Anim {
+                        type: Anim.DefaultEffects
                         property: "topMargin"
                     }
                     AnchorAnim {}
                 }
 
                 Behavior on height {
-                    Anim {}
+                    Anim { type: Anim.DefaultEffects }
                 }
             }
 

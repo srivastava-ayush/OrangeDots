@@ -190,7 +190,7 @@ PageBase {
             }
 
             Behavior on opacity {
-                Anim {}
+                Anim { type: Anim.DefaultEffects }
             }
         }
 
@@ -206,7 +206,7 @@ PageBase {
             }
 
             Behavior on opacity {
-                Anim {}
+                Anim { type: Anim.DefaultEffects }
             }
         }
     }

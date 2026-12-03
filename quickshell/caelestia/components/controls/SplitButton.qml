@@ -136,7 +136,7 @@ Row {
         }
 
         Behavior on rad {
-            Anim {}
+            Anim { type: Anim.DefaultEffects }
         }
     }
 

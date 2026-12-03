@@ -55,7 +55,7 @@ ColumnLayout {
             NumberAnimation {
                 properties: "y"
                 duration: 180
-                easing.type: Easing.OutCubic
+                easing: Tokens.anim.standardDecel
             }
         }
         remove: Transition {
@@ -69,14 +69,14 @@ ColumnLayout {
             NumberAnimation {
                 properties: "y"
                 duration: 180
-                easing.type: Easing.OutCubic
+                easing: Tokens.anim.standardDecel
             }
         }
         displaced: Transition {
             NumberAnimation {
                 properties: "y"
                 duration: 180
-                easing.type: Easing.OutCubic
+                easing: Tokens.anim.standardDecel
             }
         }
 
@@ -195,14 +195,14 @@ ColumnLayout {
                     property: "opacity"
                     to: 1.0
                     duration: 160
-                    easing.type: Easing.OutCubic
+                    easing: Tokens.anim.standardDecel
                 }
                 NumberAnimation {
                     target: activeRow
                     property: "scale"
                     to: 1.0
                     duration: 220
-                    easing.type: Easing.OutBack
+                    easing: Tokens.anim.expressiveFastSpatial
                 }
             }
         }

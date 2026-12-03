@@ -88,7 +88,7 @@ PanelWindow {
     Behavior on progress {
         Anim {
             duration: Tokens.anim.durations.expressiveSlowSpatial * (root.shouldBeActive ? 0.55 : 0.45)
-            easing.type: root.shouldBeActive ? Easing.OutQuint : Easing.InCubic
+            easing: root.shouldBeActive ? Tokens.anim.standardDecel : Tokens.anim.standardAccel
         }
     }
 

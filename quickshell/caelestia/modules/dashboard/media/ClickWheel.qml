@@ -82,10 +82,10 @@ Item {
         bgColour: Qt.alpha(Colours.palette.m3outlineVariant, 0.6)
 
         Behavior on fgColour {
-            CAnim {}
+            CAnim { type: CAnim.FastEffects }
         }
         Behavior on bgColour {
-            CAnim {}
+            CAnim { type: CAnim.FastEffects }
         }
     }
 
@@ -151,7 +151,7 @@ Item {
                 }
 
                 Behavior on strokeColor {
-                    CAnim {}
+                    CAnim { type: CAnim.FastEffects }
                 }
             }
         }

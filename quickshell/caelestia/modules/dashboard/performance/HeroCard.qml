@@ -37,7 +37,7 @@ StyledRect {
         value: root.usage
 
         Behavior on clampedVal {
-            Anim {}
+            Anim { type: Anim.DefaultEffects }
         }
 
         MaterialIcon {
