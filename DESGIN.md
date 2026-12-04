@@ -35,7 +35,7 @@ different vocabularies:
 
 | Layer | Lives in | Animates | Vocabulary |
 |---|---|---|---|
-| **Compositor** | `hypr/modules/animations.lua` | Workspaces, windows, layers, borders, scratchpads | Named `ayu*`/`mac*` cubic-béziers + Hyprland `speed`/`style` |
+| **Compositor** | `hypr/modules/animations.lua` | Workspaces, windows, layers, borders, scratchpads | Named `ayu*` cubic-béziers + Hyprland `speed`/`style` |
 | **Shell UI** | `quickshell/caelestia/` (C++ tokens + QML components) | Panels, popouts, cards, lock screen, wallpaper strip, colours | Semantic curve/duration tokens (`standard`, `emphasized`, `expressive*`, `bouncySpatial`, `emphasizedDecelLarge`) |
 
 The compositor layer describes *objects arriving and leaving the screen*. The
@@ -56,48 +56,41 @@ The config is Lua (`hl.curve`, `hl.animation`), not classic `.conf` syntax.
 
 ### Curve families
 
-Motion uses two named families. `mac*` are the non-overshooting spatial curves
-introduced with the macOS pass; `ayu*` are the older names, still declared so
-tests and saved overrides keep resolving. `ayuOpen`/`ayuClose` remain in
-active use for window open/close (kept by choice), `ayuExit` drives every other
-exit, and `ayuMove`/`ayuLinear` are declared only.
+Motion uses the original `ayu*` family: `ayuOpen` for entrances, `ayuClose` for
+exits, `ayuMove` for window travel, and `ayuLinear` for the border. The macOS
+`mac*` curves were removed from the compositor — that pass now lives only in
+the shell (see [Layer 2](#layer-2-the-shells-token-system)).
 
 | Curve | Control points `(c1, c2)` | Character |
 |---|---|---|
-| `macOpen` | `(0.16, 1.00)`, `(0.30, 1.00)` | Snappy ease-out for anything entering. |
-| `macMove` | `(0.32, 0.72)`, `(0.00, 1.00)` | Standard spatial curve: strong deceleration, no overshoot. |
-| `macFade` | `(0.25, 0.10)`, `(0.25, 1.00)` | Near-linear crossfade for fades and the border. |
-| `ayuExit` | `(0.30, 0.00)`, `(1.00, 1.00)` | Accelerating exit: dismissals leave quickly instead of settling. |
-| `ayuOpen` | `(0.22, 1.00)`, `(0.36, 1.00)` | Window entrance: open pop-in, referenced by `windowsIn`. |
-| `ayuClose` | `(0.25, 0.00)`, `(0.35, 1.00)` | Window exit: referenced by `windowsOut`. |
-| `ayuMove` | `(0.25, 0.10)`, `(0.25, 1.00)` | Legacy weighted travel; declared, no active leaf. |
-| `ayuLinear` | `(0.00, 0.00)`, `(1.00, 1.00)` | True linear; reserved for a value that must track its target 1:1. |
+| `ayuOpen` | `(0.22, 1.00)`, `(0.36, 1.00)` | Entrance ease: quick start, long flat settle. |
+| `ayuClose` | `(0.25, 0.00)`, `(0.35, 1.00)` | Exit ease: decelerates into place. |
+| `ayuMove` | `(0.25, 0.10)`, `(0.25, 1.00)` | Weighted travel for window repositioning. |
+| `ayuLinear` | `(0.00, 0.00)`, `(1.00, 1.00)` | True linear; the border tracks its target 1:1. |
 
 ### Animation leaves
 
 | Leaf | Speed | Curve | Style | Purpose |
 |---|---|---|---|---|
-| `workspacesIn` / `workspacesOut` | 4.5 / 2.5 | `macMove` / `ayuExit` | `slidevert` | Plain vertical workspace slide; no opacity crossfade. |
-| `windowsIn` / `windowsOut` | 3.2 / 2.0 | `ayuOpen` / `ayuClose` | `popin 10%` / `popin 60%` | The original ayu pop: opens from 10% of the window size, closes shrinking to 60%. |
-| `windowsMove` | 3.6 | `macMove` | — | Continuous repositioning. |
-| `fadeIn` / `fadeOut` | 1.8 / 1.4 | `macFade` | — | Appearing/disappearing content. |
-| `layersIn` / `layersOut` | 2.2 / 1.5 | `macOpen` / `ayuExit` | `popin 95%` | Shell/overlay surfaces arriving and leaving. |
-| `border` | 2.0 | `macFade` | — | Active-window border colour changes. |
-| `specialWorkspaceIn` / `Out` | 3.6 / 2.0 | `macMove` / `ayuExit` | `slidefadevert` | Scratchpad (`special:magic`, `special:misc`). |
+| `workspacesIn` / `workspacesOut` | 4 / 4 | `ayuOpen` / `ayuClose` | `slidefadevert` | Vertical workspace change with fade. |
+| `windowsIn` / `windowsOut` | 3.2 / 2.0 | `ayuOpen` / `ayuClose` | `popin 10%` / `popin 60%` | Window opens from 10% of its size, closes shrinking to 60%. |
+| `windowsMove` | 3.2 | `ayuMove` | — | Continuous repositioning. |
+| `fadeIn` / `fadeOut` | 2.4 / 2.0 | `ayuOpen` / `ayuClose` | — | Appearing/disappearing content. |
+| `layersIn` / `layersOut` | 2.6 / 1.8 | `ayuOpen` / `ayuClose` | `slidefade` | Shell/overlay surfaces arriving and leaving. |
+| `border` | 3.2 | `ayuLinear` | — | Active-window border colour changes. |
+| `specialWorkspace` | 3.6 | `ayuOpen` | `slidefadevert` | Scratchpad (`special:magic`, `special:misc`). |
 
-`speed` is a duration in deciseconds (100 ms each), so 4.5 is 450 ms. The
-generic `specialWorkspace` leaf is disabled so it cannot override the
-directional pair.
+`speed` is a duration in deciseconds (100 ms each), so 4 is 400 ms. Only the
+generic `specialWorkspace` leaf is set; there are no directional
+`specialWorkspaceIn`/`specialWorkspaceOut` overrides.
 
 Two rules hold the table together:
 
-- **Exits get out of the way.** Every `Out` leaf except `windowsOut` uses
-  `ayuExit` and a shorter duration than its `In` counterpart (layers 220 → 150
-  ms, workspaces 450 → 250 ms). Windows keep their ayu pair: 320 ms in, 200 ms
-  out.
-- **Entrances differ by surface.** Layers grow from `popin 95%`, a 5%
-  macOS-style pop. Windows keep the deliberate ayu pop from 10% of their size —
-  the one compositor motion that is a full zoom rather than a nudge.
+- **Exits are shorter than entrances.** Windows 320 → 200 ms, layers 260 → 180
+  ms. Workspaces are symmetric at 400 ms each way, because a workspace slide
+  has no single "arrival" — both sides travel.
+- **Everything is ayu.** Entrances use `ayuOpen`, exits `ayuClose`, movement
+  `ayuMove`, and the border `ayuLinear`.
 
 ## Layer 2: the shell's token system
 
@@ -251,9 +244,9 @@ always replays from a clean state.
 
 Motion carries information about *where something came from*:
 
-- Compositor `slidevert` for workspaces (no fade), `popin 10%`/`60%` for window
-  open/close (`ayuOpen`/`ayuClose`), and `popin 95%` for layers; other
-  entrances use `macOpen`/`macMove`, exits `ayuExit`.
+- Compositor `slidefadevert` for workspaces and scratchpads, `popin
+  10%`/`60%` for window open/close, and `slidefade` for layers; entrances use
+  `ayuOpen`, exits `ayuClose`, travel `ayuMove`, borders `ayuLinear`.
 - The wallpaper strip's highlighted card drops in from above while its
   neighbours sweep in from their own edge of the strip; the exit runs the same
   motion backwards, rebuilt from the strip's *current* state so a changed
@@ -302,7 +295,8 @@ all to the final frame for repeat visits.
 The motion rules above follow a few consistent beliefs:
 
 1. **Name motion by role, not by number.** `FastEffects`, `DefaultSpatial`,
-   `BouncySpatial`, `emphasized`, `macOpen`, `SpringAnim.Card` describe intent.
+   `BouncySpatial`, `emphasized`, `SlowSpatial`, `SpringAnim.Card` describe
+   intent.
    A component says what kind of change it is; the shared layer decides the
    timing. This makes the desktop change tempo coherently and gives users one
    supported global control for animation speed (`anim.durations.scale`), which
@@ -336,13 +330,13 @@ The motion rules above follow a few consistent beliefs:
    morphs, lazy/visibility-gated loaders, rest epsilons, and separation of
    live preview from committed state all exist to keep the motion smooth on a
    real desktop with real services running.
-9. **macOS informs motion; Material 3 informs colour.** The shell moved away
-   from Material's springy spatial curves: entrances are non-overshooting
+9. **macOS informs shell motion; Material 3 informs colour.** The shell moved
+   away from Material's springy spatial curves: entrances are non-overshooting
    ease-outs with a subtle 6% scale popin, exits accelerate, and panels grow out
-   of the element that owns them. The compositor's window open/close is the one
-   hold-out — it keeps the original ayu pop — while workspaces, layers, fades
-   and the border follow the same macOS logic. Palettes, typography and shape
-   still come from the Material 3 scheme loaded at runtime from `scheme.json`.
+   of the element that owns them. The compositor is deliberately not part of
+   that pass — Hyprland keeps its original `ayu*` curves and big window popin.
+   Palettes, typography and shape still come from the Material 3 scheme loaded
+   at runtime from `scheme.json`.
 
 ## Standardization status
 
@@ -392,9 +386,9 @@ Rules that now hold across the shell:
   substitutes effects curves/durations for spatial types and collapses springs
   to velocity mode, so travel disappears while fades remain. It is shell-only;
   the compositor has no reduced-motion toggle in this pass.
-- **Compositor direction convention.** Entrances use `macOpen`/`macMove`, exits
-  use `ayuExit` — including `workspacesOut`, so nothing decelerates into place
-  on the way out.
+- **Compositor direction convention.** Entrances use `ayuOpen`, exits
+  `ayuClose`, window movement `ayuMove`, and the border `ayuLinear`. Workspace
+  slides run the same 400 ms in both directions.
 
 ### Deliberate exceptions
 
@@ -461,7 +455,7 @@ the motion from the rules above, do not invent new values.
 | What changes | Use |
 |---|---|
 | Opacity or colour | `Anim.FastEffects` / `DefaultEffects` / `SlowEffects`; colour inside a `Behavior on color` uses `CAnim` (and `StyledRect`/`StyledText` already do) |
-| Position or size on a predictable timeline | `Anim.Standard*`, `Emphasized*` or `Fast/Default/SlowSpatial`. Use `*Decel`/`macOpen` when arriving, `*Accel`/`ayuExit` when leaving |
+| Position or size on a predictable timeline | `Anim.Standard*`, `Emphasized*` or `Fast/Default/SlowSpatial`. Use `*Decel` when arriving, `*Accel` when leaving |
 | A panel or menu that should feel attached to its trigger | Scale it `0.94 + 0.06 * stage` with `transformOrigin` on the trigger edge, and drive `stage` with a `SpringAnim` role |
 | A surface whose target can change mid-flight | `SpringAnim` with an existing role; add a role only if no current feel fits, and say why |
 | A deliberate flourish | `Anim.BouncySpatial` (the only overshooting token), and only where documented |
@@ -567,15 +561,15 @@ python3 quickshell/caelestia/tests/integration.py   # requires Wayland/native mo
 ```
 
 The Lua animation assertions live in `tests/test_hypr_modules.py` and check the
-declared `ayu*`/`ayuExit`/`mac*` curve points and every leaf setting directly.
+declared `ayu*` curve points and every leaf setting directly.
 
 ## Verification note
 
 Earlier audit notes (`AUDIT.md`, `REPORT.md`) claim the active config defines
 `MacOpen`/`MacClose` curves and that a test expects `ShellPanel` curves. Both
-statements are stale, but the config has since grown a lowercase `mac*` family:
-`hypr/modules/animations.lua` now defines `ayuOpen`, `ayuClose`, `ayuMove`,
-`ayuLinear`, `ayuExit`, `macOpen`, `macMove` and `macFade`. There is no
-`MacClose` curve — exits use `ayuExit` — and the tests assert the lower-case
-names and exact leaf values listed above. The document follows the current
-source.
+statements are stale: `hypr/modules/animations.lua` defines only the `ayu*`
+family — `ayuOpen`, `ayuClose`, `ayuMove`, `ayuLinear` — and there is no
+`Mac*` curve in the compositor at all. The macOS curve family lives in the
+shell's C++ tokens (`Tokens.anim`), not in Hyprland. The tests assert the
+lower-case `ayu*` names and the exact leaf values listed above, so this document
+follows the current source.

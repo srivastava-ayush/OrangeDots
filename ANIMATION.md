@@ -180,27 +180,23 @@ Defined in `hypr/modules/animations.lua` and used by window/workspace animations
 | `ayuOpen` | (0.22, 1.00)(0.36, 1.00) |
 | `ayuClose` | (0.25, 0.00)(0.35, 1.00) |
 | `ayuMove` | (0.25, 0.10)(0.25, 1.00) |
-| `ayuExit` | (0.30, 0.00)(1.00, 1.00) |
 | `ayuLinear` | (0.00, 0.00)(1.00, 1.00) |
-| `macOpen` | (0.16, 1.00)(0.30, 1.00) |
-| `macMove` | (0.32, 0.72)(0.00, 1.00) |
-| `macFade` | (0.25, 0.10)(0.25, 1.00) |
 
-`macOpen` is a snappy ease-out for entrances, `macMove` the standard non-overshooting spatial curve, and `macFade` a near-linear crossfade for fades and borders. `ayuExit` is the M3 standard-accelerating shape used for dismissals so closes don't decelerate into place. `ayuOpen`/`ayuClose` are back on window open/close by choice — that pair gives a much bigger pop than the macOS curves.
+The compositor uses the original ayu family only: `ayuOpen` for entrances, `ayuClose` for exits, `ayuMove` for window travel, and `ayuLinear` for the border. There is no separate exit-acceleration curve — closes use `ayuClose`, which decelerates into place.
 
 Hyprland `speed` is deciseconds (1 = 100 ms), so the current durations are:
 
 | Animation | Curve | Duration | Style |
 |---|---|---|---|
-| workspacesIn / Out | `macMove` / `ayuExit` | 450 / 250 ms | `slidevert` |
+| workspacesIn / Out | `ayuOpen` / `ayuClose` | 400 / 400 ms | `slidefadevert` |
 | windowsIn / Out | `ayuOpen` / `ayuClose` | 320 / 200 ms | `popin 10%` / `popin 60%` |
-| windowsMove | `macMove` | 360 ms | — |
-| fadeIn / Out | `macFade` / `macFade` | 180 / 140 ms | — |
-| layersIn / Out | `macOpen` / `ayuExit` | 220 / 150 ms | `popin 95%` |
-| border | `macFade` | 200 ms | — |
-| specialWorkspaceIn / Out | `macMove` / `ayuExit` | 360 / 200 ms | `slidefadevert` |
+| windowsMove | `ayuMove` | 320 ms | — |
+| fadeIn / Out | `ayuOpen` / `ayuClose` | 240 / 200 ms | — |
+| layersIn / Out | `ayuOpen` / `ayuClose` | 260 / 180 ms | `slidefade` |
+| border | `ayuLinear` | 320 ms | — |
+| specialWorkspace | `ayuOpen` | 360 ms | `slidefadevert` |
 
-The generic `specialWorkspace` leaf is disabled so the directional `specialWorkspaceIn`/`specialWorkspaceOut` values are the ones that apply. Bezier curves are used throughout; Hyprland 0.57 also supports spring curves, but they are intentionally not used yet.
+The generic `specialWorkspace` leaf is the one that applies — there are no directional `specialWorkspaceIn`/`specialWorkspaceOut` overrides. Bezier curves are used throughout; Hyprland 0.57 also supports spring curves, but they are not used.
 
 ---
 
