@@ -231,9 +231,10 @@ saves changes.
 - Profile/clock/password UI, keyboard-lock state feedback, authentication messages, and animated lock/unlock transitions.
 - Wallpaper or captured-desktop background, blur, and dimming.
 - PAM password authentication; optional fingerprint authentication through fprintd and face authentication through Howdy, with availability detection, retry limits, and configurable wake behaviour.
+- Two-layer content when the session locks during playback: a full-screen player (blurred album backdrop, cover, title/artist/album, seek bar, shuffle/repeat, previous/play-next) that reveals the clock and password layer on swipe up, wheel up, or Up/Enter/Space. Swipe down, Escape, or wheel down returns to the player. No player means the original single clock/password layer.
 - Sleep/resume integration that settles lock geometry without replaying an entrance animation during suspend/resume.
 - IPC/global-shortcut lock control and automatic locking through idle or system sleep events.
-- The current lock content is centre-only; the additional media/notification source components are not placed in that layout.
+- Notification lock content remains an unplaced retained source component.
 
 ### Screenshots and recording
 
@@ -356,7 +357,7 @@ All paths below are relative to **`quickshell/caelestia/`**. Every QML file unde
 | `modules/launcher/` | `AppList.qml`, `ContentList.qml`, `LauncherContent.qml`, `LauncherWrapper.qml`, `WallpaperList.qml` | Search input, result lists, wallpaper browser, and launcher panel. |
 | `modules/launcher/items/` | `ActionItem.qml`, `AppItem.qml`, `CalcItem.qml`, `SchemeItem.qml`, `VariantItem.qml`, `WallpaperItem.qml` | Launcher result delegates. |
 | `modules/launcher/services/` | `Actions.qml`, `Apps.qml`, `M3Variants.qml`, `Schemes.qml` | Launcher-specific search providers and action/app launching. |
-| `modules/lockscreen/` | `Center.qml`, `LockScreen.qml`, `LockSurface.qml`, `LockView.qml`, `Media.qml`, `NotifGroup.qml`, `Pam.qml`, `WakeTrace.qml` | Session-lock lifecycle, authentication, surfaces, centre UI, and retained media/notification pieces. |
+| `modules/lockscreen/` | `Center.qml`, `LockScreen.qml`, `LockSurface.qml`, `LockView.qml`, `Media.qml`, `NotifGroup.qml`, `Pam.qml`, `WakeTrace.qml` | Session-lock lifecycle, authentication, surfaces, centre UI, the two-layer media player, and a retained notification piece. |
 | `modules/lockscreen/center/` | `Clock.qml`, `InputField.qml`, `PasswordInput.qml`, `ProfilePic.qml`, `StateMessage.qml` | Lock-screen clock, profile, credential input, and state feedback. |
 | `modules/settings/` | `PageComponents.qml`, `PageRegistry.qml`, `SettingsNavigation.qml`, `SettingsPages.qml`, `SettingsState.qml`, `SettingsView.qml`, `SettingsWindows.qml` | In-shell Nexus overlay, navigation, page routing, and shared view state. SettingsWindows is the compatibility-named router, not a floating-window factory. |
 | `modules/settings/common/` | `AnimatedLogo.qml`, `AudioDeviceList.qml`, `BlobPopup.qml`, `ConnectedRect.qml`, `DialogRowButton.qml`, `DialogSelectButton.qml`, `EthernetSection.qml`, `InfoRow.qml`, `ItemList.qml`, `ListEditor.qml`, `NavRow.qml`, `NetworkList.qml`, `PageBase.qml`, `PopupRow.qml`, `RowButton.qml`, `SectionHeader.qml`, `SelectRow.qml`, `SliderRow.qml`, `StackPage.qml`, `StepperRow.qml`, `TextFieldRow.qml`, `ToggleRow.qml`, `WallItem.qml` | Settings-local reusable rows, lists, page containers, popups, device/network widgets, and wallpaper tiles. |
@@ -566,7 +567,7 @@ External integrations need their own installation, permissions, hardware support
 - **Nexus Display page:** only a commented-out registry idea; no implemented display-settings page is registered.
 - **Inherited utilities settings:** settings/schema still describe a separate utilities panel and configurable quick-toggle grid for Wi-Fi/Bluetooth/microphone/settings/Game mode/DND/VPN. The current drawer tree does not instantiate that old grid. Caffeine/Blackout/Game mode and recording are composed directly in `Dash.qml`; the Game mode and Blackout cards are unconditional there.
 - **Taskbar `Power.qml`:** source and a preset `power` entry remain, but `Bar.qml` has no matching `power` delegate. Use the implemented dashboard/session power controls rather than assuming that entry renders.
-- **Lock-screen `Media.qml` / `NotifGroup.qml`:** retained source components, not displayed by the current centre-only `lock/Content.qml`.
+- **Lock-screen `NotifGroup.qml`:** retained source component, not displayed by the current lock layout. `Media.qml` is now the first layer of the player-aware lock screen.
 - **Dashboard utility `Props.qml`:** retained helper; the current dashboard owns recorder expansion/deletion state itself.
 - **Recording deletion:** the history delete button sets `recordingConfirmDelete`, but the current dashboard has no confirmation/deletion handler consuming that state. It is not a completed delete feature.
 - **Notification tab:** notifications are a separate shade, not a dashboard tab. `drawers setTab` currently accepts only `media`, `dashboard`, `performance`, and `phone`.

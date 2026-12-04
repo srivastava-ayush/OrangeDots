@@ -13,7 +13,7 @@ return function(settings)
     local mainMod = "SUPER"
 
     -- Overview / shell toggles
-    hl.bind(mainMod .. " + Escape", hl.plugin.scrolloverview.overview("toggle all"))
+    -- hl.bind(mainMod .. " + Escape", hl.plugin.scrolloverview.overview("toggle all"))
     hl.bind(mainMod .. " + Delete", hl.dsp.exec_cmd(hyprScript("toggle-shell.sh")))
     -- Use the shell's registered global shortcut instead of spawning the
     -- orangeos CLI; Python startup would add ~200ms before the lock animates.

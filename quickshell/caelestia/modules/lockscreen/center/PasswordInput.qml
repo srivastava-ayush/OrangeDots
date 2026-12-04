@@ -29,8 +29,12 @@ FocusScope {
     implicitHeight: controlSize + Tokens.padding.extraSmall * 2
 
     function activateInput(): void {
-        if (visible && !lock.unlocking)
+        if (visible && lock.vanillaActive && !lock.unlocking)
             field.forceActiveFocus(Qt.OtherFocusReason);
+    }
+
+    function deactivateInput(): void {
+        field.focus = false;
     }
 
     function submitPassword(): void {
@@ -119,8 +123,11 @@ FocusScope {
             Layout.fillHeight: true
             centerScale: root.centerScale
             wakeTracing: root.lock.wakeTracing
+            // The player layer must never receive keystrokes; only the revealed
+            // clock/password layer owns focus.
+            focus: root.lock.vanillaActive
             onPointerPressed: root.pointerPressed()
-            readOnly: !root.editable
+            readOnly: !root.editable || !root.lock.vanillaActive
             placeholderText: root.lock.pam.passwd.active ? qsTr("Loading…") : root.lock.pam.howdy.active ? qsTr("Scanning face…") : root.lock.pam.state === Pam.MaxTries ? qsTr("Max tries reached") : qsTr("Enter your password")
             onAccepted: root.submitPassword()
             onTextEdited: {

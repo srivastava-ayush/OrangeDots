@@ -74,6 +74,7 @@ WlSessionLockSurface {
         pam: root.pam
         animateEntrance: root.animateEntrance
         wakeTracing: root.wakeTracing
+        mediaEnabled: true
         onExitFinished: root.lock.locked = false
     }
 

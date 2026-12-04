@@ -11,18 +11,18 @@ return function(settings)
 
 
 
-   hl.config({
-   plugin = {
-       scrolloverview = {
-           gesture_distance = 1,
-           scale = .3,
-           workspace_gap = 10,
-           layout = "vertical",
-           wallpaper = 0,
-           blur = false,
-       },
-   },
-})
+--    hl.config({
+--    plugin = {
+--        scrolloverview = {
+--            gesture_distance = 1,
+--            scale = .3,
+--            workspace_gap = 10,
+--            layout = "vertical",
+--            wallpaper = 0,
+--            blur = false,
+--        },
+--    },
+-- })
 
 
     if hl.plugin.hyprglass then

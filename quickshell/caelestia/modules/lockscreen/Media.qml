@@ -1,111 +1,358 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Services.Mpris
 import Caelestia.Components
 import Caelestia.Config
 import qs.components
 import qs.components.controls
+import qs.components.effects
 import qs.components.images
 import qs.services
 
-StyledClippingRect {
+// Layer one of the two-stage lock screen: a full-bloom player. The clock and
+// password live underneath it (see LockView.qml) and are reached by swiping up.
+// Only shown when the session locked while media was actually playing.
+Item {
     id: root
 
-    required property var lock
+    required property var player
+    // 0 = player fully shown, 1 = clock/password layer. `entrance` is the lock
+    // view's content progress so the same travel also plays on lock/unlock.
+    property real reveal: 0
+    property real entrance: 1
 
-    implicitHeight: layout.implicitHeight + layout.anchors.margins * 2
-    radius: Tokens.rounding.extraLarge
-    color: Colours.tPalette.m3surfaceContainer
+    readonly property real uiScale: Math.max(0.72, Math.min(1, height / 1440))
+    // One reversible stage shared by entrance, exit, and layer swipes. Taking
+    // the larger of the two avoids doubling the travel mid-swipe during lock.
+    readonly property real travel: Math.max(0, Math.min(1, Math.max(1 - entrance, reveal)))
+    readonly property real timeTravel: height * 0.34
+    readonly property real contentTravel: height * 0.06
+    readonly property real artTravel: height * 0.4
+    readonly property bool hasDuration: Number.isFinite(player?.length) && (player?.length ?? 0) > 0 && player.length <= 2147483647
+    readonly property real duration: hasDuration ? player.length : 0
+    readonly property real position: Math.max(0, Math.min(player?.position ?? 0, duration))
+    readonly property real artSize: Math.max(140, Math.min(width * 0.34, height * 0.38, 420))
 
-    FadeImage {
+    function formatTime(seconds: real): string {
+        if (!Number.isFinite(seconds) || seconds < 0)
+            return "--:--";
+        const total = Math.floor(seconds);
+        const hours = Math.floor(total / 3600);
+        const mins = Math.floor((total % 3600) / 60);
+        const secs = (total % 60).toString().padStart(2, "0");
+        return hours > 0 ? `${hours}:${mins.toString().padStart(2, "0")}:${secs}` : `${mins}:${secs}`;
+    }
+
+    Timer {
+        // The lock surface owns no player events of its own, so poll the position
+        // while a track is playing (same cadence as the dashboard player).
+        running: root.visible && (root.player?.isPlaying ?? false) && (root.player?.positionSupported ?? false)
+        interval: GlobalConfig.dashboard.mediaUpdateInterval
+        triggeredOnStart: true
+        repeat: true
+        onTriggered: root.player?.positionChanged()
+    }
+
+    // Blurred cover as ambient light behind the player.
+    Item {
+        id: backdrop
+
         anchors.fill: parent
-        source: Players.getArtUrl(Players.active)
 
-        asynchronous: true
-        fillMode: Image.PreserveAspectCrop
-        sourceSize: {
-            const dpr = (QsWindow.window as QsWindow)?.devicePixelRatio ?? 1;
-            return Qt.size(width * dpr, height * dpr);
-        }
-
-        layer.enabled: true
-        opacity: status === Image.Ready ? 1 : 0
-
-        StyledRect {
+        FadeImage {
             anchors.fill: parent
-            color: Colours.palette.m3surface
-            opacity: 0.7
+            source: Players.getArtUrl(root.player)
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
         }
+    }
 
-        Behavior on opacity {
-            Anim {
-                type: Anim.StandardExtraLarge
+    MultiEffect {
+        anchors.fill: parent
+        source: backdrop
+        autoPaddingEnabled: false
+        blurEnabled: true
+        blur: 1
+        blurMax: 64
+        blurMultiplier: 4
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        gradient: Gradient {
+            GradientStop {
+                position: 0.0
+                color: "#99000000"
+            }
+            GradientStop {
+                position: 0.4
+                color: "#4d000000"
+            }
+            GradientStop {
+                position: 1.0
+                color: "#cc000000"
             }
         }
     }
 
-    ColumnLayout {
-        id: layout
+    // Clock stays visible on this layer too, like a phone lock screen. It enters
+    // from above on unlock and slides back up as the password layer takes over.
+    Column {
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.topMargin: root.height * 0.055
+        spacing: Tokens.spacing.extraSmall
+        transform: Translate {
+            y: -root.timeTravel * root.travel
+        }
 
-        anchors.left: parent.left
-        anchors.right: parent.right
+        StyledText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.formatDateTime(Time.date, "dddd, d MMMM")
+            color: Qt.rgba(1, 1, 1, 0.7)
+            font: Tokens.font.label.builders.medium.scale(root.uiScale).build()
+        }
+
+        StyledText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: GlobalConfig.services.useTwelveHourClock ? Qt.formatDateTime(Time.date, "h:mm AP") : Qt.formatDateTime(Time.date, "HH:mm")
+            color: "#ffffff"
+            font: Tokens.font.headline.builders.medium.scale(2.4 * root.uiScale).width(30).build()
+        }
+    }
+
+    ColumnLayout {
+        id: content
+
+        anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
-        anchors.margins: Tokens.padding.extraLarge
+        anchors.verticalCenterOffset: root.height * 0.02
+        width: Math.min(parent.width - Tokens.padding.extraLarge * 2, Math.max(root.artSize, 520 * root.uiScale))
+        spacing: Tokens.spacing.small * root.uiScale
+        transform: Translate {
+            y: root.contentTravel * root.travel
+        }
+
+        Item {
+            Layout.alignment: Qt.AlignHCenter
+            implicitWidth: root.artSize
+            implicitHeight: root.artSize
+            // The cover leads the rise from the bottom; the text and controls
+            // trail it with the smaller content travel above.
+            transform: Translate {
+                y: root.artTravel * root.travel
+            }
+
+            Elevation {
+                anchors.fill: artClip
+                radius: artClip.radius
+                level: 4
+            }
+
+            StyledClippingRect {
+                id: artClip
+
+                anchors.fill: parent
+                radius: Tokens.rounding.extraLarge
+                color: Colours.tPalette.m3surfaceContainerHighest
+
+                MaterialIcon {
+                    anchors.centerIn: parent
+                    text: "music_note"
+                    color: Qt.rgba(1, 1, 1, 0.55)
+                    fontStyle: Tokens.font.icon.size(Math.round(root.artSize * 0.22)).build()
+                    opacity: art.status === Image.Ready ? 0 : 1
+                }
+
+                FadeImage {
+                    id: art
+
+                    anchors.fill: parent
+                    source: Players.getArtUrl(root.player)
+                    fillMode: Image.PreserveAspectCrop
+                }
+            }
+        }
+
+        Item {
+            Layout.preferredHeight: Tokens.spacing.large * root.uiScale
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            animate: true
+            text: (root.player?.trackTitle ?? qsTr("Nothing playing")) || qsTr("Unknown track")
+            color: "#ffffff"
+            horizontalAlignment: Text.AlignHCenter
+            font: Tokens.font.title.builders.large.scale(1.1 * root.uiScale).build()
+            elide: Text.ElideRight
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            animate: true
+            text: (root.player?.trackArtist ?? "") || qsTr("Unknown artist")
+            color: Qt.rgba(1, 1, 1, 0.72)
+            horizontalAlignment: Text.AlignHCenter
+            font: Tokens.font.body.builders.medium.scale(root.uiScale).build()
+            elide: Text.ElideRight
+        }
+
+        StyledText {
+            Layout.fillWidth: true
+            animate: true
+            visible: text.length > 0
+            text: root.player?.trackAlbum ?? ""
+            color: Qt.rgba(1, 1, 1, 0.5)
+            horizontalAlignment: Text.AlignHCenter
+            font: Tokens.font.label.builders.medium.scale(root.uiScale).build()
+            elide: Text.ElideRight
+        }
+
+        Item {
+            Layout.preferredHeight: Tokens.spacing.medium * root.uiScale
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.small
+
+            StyledText {
+                Layout.preferredWidth: elapsedMetrics.width
+                text: root.formatTime(progress.dragging ? progress.pos * root.duration : root.position)
+                color: Qt.rgba(1, 1, 1, 0.65)
+                font: Tokens.font.mono.builders.small.weight(Font.Medium).build()
+                horizontalAlignment: Text.AlignHCenter
+            }
+
+            TextMetrics {
+                id: elapsedMetrics
+
+                text: root.hasDuration ? root.formatTime(root.duration) : "00:00"
+                font: Tokens.font.mono.builders.small.weight(Font.Medium).build()
+            }
+
+            StyledSlider {
+                id: progress
+
+                Layout.fillWidth: true
+                value: root.duration > 0 ? root.position / root.duration : 0
+                enabled: root.hasDuration && (root.player?.canSeek ?? false) && (root.player?.positionSupported ?? false)
+                wavy: false
+                interactionOnMove: false
+                fgColour: Colours.palette.m3primary
+                bgColour: Qt.rgba(1, 1, 1, 0.25)
+                onInteraction: value => {
+                    if (enabled)
+                        root.player.position = Math.max(0, Math.min(1, value)) * root.duration;
+                }
+            }
+
+            StyledText {
+                Layout.preferredWidth: elapsedMetrics.width
+                text: root.hasDuration ? root.formatTime(root.duration) : "--:--"
+                color: Qt.rgba(1, 1, 1, 0.65)
+                font: Tokens.font.mono.builders.small.weight(Font.Medium).build()
+                horizontalAlignment: Text.AlignHCenter
+            }
+        }
+
+        Item {
+            Layout.preferredHeight: Tokens.spacing.medium * root.uiScale
+        }
+
+        RowLayout {
+            Layout.alignment: Qt.AlignHCenter
+            spacing: Tokens.spacing.large * root.uiScale
+
+            IconButton {
+                type: IconButton.Text
+                icon: "shuffle"
+                checked: root.player?.shuffle ?? false
+                disabled: !(root.player?.shuffleSupported ?? false)
+                font: Tokens.font.icon.builders.medium.scale(1.15 * root.uiScale).build()
+                inactiveOnColour: Qt.rgba(1, 1, 1, 0.75)
+                activeOnColour: Colours.palette.m3primary
+                onClicked: {
+                    if (root.player)
+                        root.player.shuffle = !root.player.shuffle;
+                }
+            }
+
+            IconButton {
+                type: IconButton.Text
+                icon: "skip_previous"
+                disabled: !(root.player?.canGoPrevious ?? false)
+                font: Tokens.font.icon.builders.medium.scale(1.7 * root.uiScale).build()
+                inactiveOnColour: "#ffffff"
+                onClicked: root.player?.previous()
+            }
+
+            IconButton {
+                type: IconButton.Filled
+                icon: root.player?.isPlaying ? "pause" : "play_arrow"
+                disabled: !(root.player?.canTogglePlaying ?? false)
+                font: Tokens.font.icon.builders.medium.scale(2.2 * root.uiScale).build()
+                padding: Tokens.padding.medium * root.uiScale
+                onClicked: root.player?.togglePlaying()
+            }
+
+            IconButton {
+                type: IconButton.Text
+                icon: "skip_next"
+                disabled: !(root.player?.canGoNext ?? false)
+                font: Tokens.font.icon.builders.medium.scale(1.7 * root.uiScale).build()
+                inactiveOnColour: "#ffffff"
+                onClicked: root.player?.next()
+            }
+
+            IconButton {
+                type: IconButton.Text
+                icon: root.player?.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
+                checked: root.player?.loopState === MprisLoopState.Track || root.player?.loopState === MprisLoopState.Playlist
+                disabled: !(root.player?.loopSupported ?? false)
+                font: Tokens.font.icon.builders.medium.scale(1.15 * root.uiScale).build()
+                inactiveOnColour: Qt.rgba(1, 1, 1, 0.75)
+                activeOnColour: Colours.palette.m3primary
+                onClicked: {
+                    if (!root.player)
+                        return;
+                    const state = root.player.loopState;
+                    if (state === MprisLoopState.None)
+                        root.player.loopState = MprisLoopState.Track;
+                    else if (state === MprisLoopState.Track)
+                        root.player.loopState = MprisLoopState.Playlist;
+                    else
+                        root.player.loopState = MprisLoopState.None;
+                }
+            }
+        }
+    }
+
+    // Swipe affordance. The drag itself is owned by LockView so it can work
+    // anywhere on the surface, including over the empty artwork margins.
+    Column {
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottomMargin: root.height * 0.045
         spacing: Tokens.spacing.extraSmall
 
-        StyledText {
-            Layout.fillWidth: true
-            animate: true
-            text: (Players.active?.trackTitle ?? qsTr("Nothing playing")) || qsTr("Unknown track")
-            color: Colours.palette.m3primary
-            horizontalAlignment: Text.AlignHCenter
-            font: Tokens.font.title.medium
-            elide: Text.ElideRight
+        MaterialIcon {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: "keyboard_arrow_up"
+            color: Qt.rgba(1, 1, 1, 0.6)
+            fontStyle: Tokens.font.icon.builders.medium.scale(1.4 * root.uiScale).build()
         }
 
         StyledText {
-            Layout.fillWidth: true
-            animate: true
-            text: (Players.active?.trackArtist ?? qsTr("Try playing some music!")) || qsTr("Unknown artist")
-            color: Colours.palette.m3onSurfaceVariant
-            horizontalAlignment: Text.AlignHCenter
-            font: Tokens.font.body.small
-            elide: Text.ElideRight
-        }
-
-        ButtonRow {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.topMargin: Tokens.spacing.medium
-
-            spacing: Tokens.spacing.extraSmall
-
-            IconButton {
-                type: IconButton.Tonal
-                icon: "skip_previous"
-                isRound: true
-                shapeMorph: true
-                disabled: !Players.active?.canGoPrevious
-                onClicked: Players.active?.previous()
-            }
-
-            IconButton {
-                icon: Players.active?.isPlaying ? "pause" : "play_arrow"
-                isRound: true
-                shapeMorph: true
-                checked: Players.active?.isPlaying ?? false
-                disabled: !Players.active?.canTogglePlaying
-                onClicked: Players.active?.togglePlaying()
-                implicitWidth: implicitHeight + Tokens.padding.largeIncreased * 2
-            }
-
-            IconButton {
-                type: IconButton.Tonal
-                icon: "skip_next"
-                isRound: true
-                shapeMorph: true
-                disabled: !Players.active?.canGoNext
-                onClicked: Players.active?.next()
-            }
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: qsTr("Swipe up or press ↑ to unlock")
+            color: Qt.rgba(1, 1, 1, 0.5)
+            font: Tokens.font.label.builders.medium.scale(root.uiScale).build()
         }
     }
 }
