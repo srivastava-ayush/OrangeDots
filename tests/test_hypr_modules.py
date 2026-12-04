@@ -101,7 +101,7 @@ assert(curves.macFade.points[2][1] == 0.25 and curves.macFade.points[2][2] == 1.
 assert(animations.workspacesIn.bezier == "macMove" and animations.workspacesIn.speed == 4.5)
 assert(animations.workspacesOut.bezier == "ayuExit" and animations.workspacesOut.speed == 2.5)
 for _, leaf in ipairs({"workspacesIn", "workspacesOut"}) do
-    assert(animations[leaf].style == "slidefadevert")
+    assert(animations[leaf].style == "slidevert")
 end
 assert(animations.windowsIn.bezier == "ayuOpen" and animations.windowsIn.speed == 3.2)
 assert(animations.windowsIn.style == "popin 10%")

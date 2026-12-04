@@ -192,7 +192,7 @@ Hyprland `speed` is deciseconds (1 = 100 ms), so the current durations are:
 
 | Animation | Curve | Duration | Style |
 |---|---|---|---|
-| workspacesIn / Out | `macMove` / `ayuExit` | 450 / 250 ms | `slidefadevert` |
+| workspacesIn / Out | `macMove` / `ayuExit` | 450 / 250 ms | `slidevert` |
 | windowsIn / Out | `ayuOpen` / `ayuClose` | 320 / 200 ms | `popin 10%` / `popin 60%` |
 | windowsMove | `macMove` | 360 ms | — |
 | fadeIn / Out | `macFade` / `macFade` | 180 / 140 ms | — |

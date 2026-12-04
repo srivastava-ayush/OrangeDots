@@ -77,7 +77,7 @@ exit, and `ayuMove`/`ayuLinear` are declared only.
 
 | Leaf | Speed | Curve | Style | Purpose |
 |---|---|---|---|---|
-| `workspacesIn` / `workspacesOut` | 4.5 / 2.5 | `macMove` / `ayuExit` | `slidefadevert` | Vertical workspace changes with fade. |
+| `workspacesIn` / `workspacesOut` | 4.5 / 2.5 | `macMove` / `ayuExit` | `slidevert` | Plain vertical workspace slide; no opacity crossfade. |
 | `windowsIn` / `windowsOut` | 3.2 / 2.0 | `ayuOpen` / `ayuClose` | `popin 10%` / `popin 60%` | The original ayu pop: opens from 10% of the window size, closes shrinking to 60%. |
 | `windowsMove` | 3.6 | `macMove` | — | Continuous repositioning. |
 | `fadeIn` / `fadeOut` | 1.8 / 1.4 | `macFade` | — | Appearing/disappearing content. |
@@ -251,7 +251,7 @@ always replays from a clean state.
 
 Motion carries information about *where something came from*:
 
-- Compositor `slidefadevert` for workspaces, `popin 10%`/`60%` for window
+- Compositor `slidevert` for workspaces (no fade), `popin 10%`/`60%` for window
   open/close (`ayuOpen`/`ayuClose`), and `popin 95%` for layers; other
   entrances use `macOpen`/`macMove`, exits `ayuExit`.
 - The wallpaper strip's highlighted card drops in from above while its

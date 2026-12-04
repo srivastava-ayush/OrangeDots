@@ -54,10 +54,11 @@ return function(settings)
     -- ANIMATIONS
     -----------------------------------------------------------------------
 
-    -- Workspaces: 450 ms in / 250 ms out, vertical slide kept so stacked
-    -- workspaces do not read as a hard cut.
-    hl.animation({ leaf = "workspacesIn",  enabled = true, speed = 4.5, bezier = "macMove", style = "slidefadevert" })
-    hl.animation({ leaf = "workspacesOut", enabled = true, speed = 2.5, bezier = "ayuExit", style = "slidefadevert" })
+    -- Workspaces: a plain vertical slide, no opacity crossfade, 450 ms in /
+    -- 250 ms out. `slidevert` (not `slidefadevert`) so switching workspaces
+    -- does not flash every window through a fade.
+    hl.animation({ leaf = "workspacesIn",  enabled = true, speed = 4.5, bezier = "macMove", style = "slidevert" })
+    hl.animation({ leaf = "workspacesOut", enabled = true, speed = 2.5, bezier = "ayuExit", style = "slidevert" })
 
     -- Windows: kept on the original ayu entrance/exit by choice: a deliberate
     -- big pop on open (from 10% of the window size) and a shrink to 60% on
