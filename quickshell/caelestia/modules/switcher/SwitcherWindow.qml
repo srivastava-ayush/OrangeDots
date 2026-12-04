@@ -24,15 +24,12 @@ PanelWindow {
     WlrLayershell.namespace: "caelestia-switcher"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: state.opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    // The closing animation must not intercept clicks or keyboard input.
+    // Only the open surface takes input; while closed the layer is transparent.
     mask: Region { item: root.state.opened ? surface : null }
 
-    Behavior on progress {
-        Anim {
-            type: Anim.StandardDecel
-            duration: 140
-        }
-    }
+    // Intentionally un-animated: Alt+Tab must feel instant, and the closing
+    // animation used to delay the unmap that lets the selected window take
+    // focus (the focus request waits for this surface to become invisible).
 
     Item {
         id: surface
@@ -119,7 +116,7 @@ PanelWindow {
                     boundsBehavior: Flickable.StopAtBounds
                     model: root.state.entries
                     currentIndex: root.state.selectedIndex
-                    highlightMoveDuration: 120
+                    highlightMoveDuration: 0
                     highlightRangeMode: ListView.ApplyRange
                     preferredHighlightBegin: 0
                     preferredHighlightEnd: width

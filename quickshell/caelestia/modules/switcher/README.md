@@ -21,7 +21,9 @@ The current window is first, followed by compositor focus history. Opening or
 cycling does not focus windows. New windows appear on the next invocation;
 closed windows are pruned immediately without reordering the survivors. The
 keyboard layer unmaps before the final focus request so Hyprland cannot restore
-the old focus over the selected window. Locking cancels and blocks the switcher.
+the old focus over the selected window. The layer surface is deliberately
+un-animated (`no_anim` rule in `hypr/modules/rules.lua`) so opening, cycling and
+the focus handoff are instant. Locking cancels and blocks the switcher.
 
 IPC, useful for debugging:
 

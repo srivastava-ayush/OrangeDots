@@ -78,6 +78,15 @@ return function(settings)
     ---- LAYERS ----
     ------------------
 
+    -- The window switcher must map/unmap instantly: Alt+Tab is a fast, repeated
+    -- action, and a slide/fade also delays the unmap that hands focus to the
+    -- selected window.
+    hl.layer_rule({
+        name = "window-switcher-no-anim",
+        match = { namespace = "^caelestia-switcher$" },
+        no_anim = true,
+    })
+
     -- The wallpaper strip draws its own dim and curtain inside a full-screen
     -- surface. Hyprland's layersIn/Out "slidefade" would otherwise slide that
     -- whole surface in from the top before the QML animation can be seen.

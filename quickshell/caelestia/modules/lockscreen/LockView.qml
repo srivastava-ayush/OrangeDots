@@ -243,17 +243,6 @@ FocusScope {
         onCanceled: tracking = false
     }
 
-    WheelHandler {
-        enabled: root.mediaMode && !root.unlocking
-
-        onWheel: wheel => {
-            if (wheel.angleDelta.y > 0)
-                root.showVanilla();
-            else if (wheel.angleDelta.y < 0)
-                root.showMedia();
-        }
-    }
-
     MaterialIcon {
         anchors.centerIn: parent
         text: "lock"
@@ -272,6 +261,8 @@ FocusScope {
         // The layer only fades; the cover/time do the directional travelling
         // inside Media.qml so entrance, exit, and swipes share one motion.
         opacity: root.mediaOpacity
+        onSwipedUp: root.showVanilla()
+        onSwipedDown: root.showMedia()
     }
 
     // One clock serves both layers. It starts in the media layer's top slot and
@@ -329,10 +320,41 @@ FocusScope {
 
         StyledText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: qsTr("Swipe down for player")
+            text: qsTr("Swipe or scroll down for player")
             color: Colours.palette.m3onSurfaceVariant
             opacity: 0.6
             font: Tokens.font.label.medium
+        }
+    }
+
+    // Scroll or trackpad flips between the layers from anywhere, including on
+    // top of the player controls. It sits above both layers so nothing else can
+    // swallow the wheel, but `acceptedButtons: NoButton` lets clicks and drags
+    // fall through to the buttons, slider and password field underneath.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.NoButton
+        enabled: root.mediaMode && !root.unlocking
+
+        property real accumulatedY: 0
+
+        onWheel: wheel => {
+            const dy = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.pixelDelta.y;
+            if (dy === 0)
+                return;
+            // Reset on direction changes and wait for about half a notch so
+            // trackpad jitter cannot flip the layer on its own.
+            if (Math.sign(dy) !== Math.sign(accumulatedY))
+                accumulatedY = 0;
+            accumulatedY += dy;
+            wheel.accepted = true;
+            if (Math.abs(accumulatedY) < 60)
+                return;
+            if (accumulatedY > 0)
+                root.showVanilla();
+            else
+                root.showMedia();
+            accumulatedY = 0;
         }
     }
 }

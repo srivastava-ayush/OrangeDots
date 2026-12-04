@@ -231,7 +231,7 @@ saves changes.
 - Profile/clock/password UI, keyboard-lock state feedback, authentication messages, and animated lock/unlock transitions.
 - Wallpaper or captured-desktop background, blur, and dimming.
 - PAM password authentication; optional fingerprint authentication through fprintd and face authentication through Howdy, with availability detection, retry limits, and configurable wake behaviour.
-- Two-layer content when the session locks during playback: a full-screen player (blurred album backdrop, cover, title/artist/album, seek bar, shuffle/repeat, previous/play-next) that reveals the clock and password layer on swipe up, wheel up, or Up/Enter/Space. Swipe down, Escape, or wheel down returns to the player. No player means the original single clock/password layer.
+- Two-layer content when the session locks during playback: a full-screen player (blurred album backdrop, cover, title/artist/album, seek bar, shuffle/repeat, previous/play-next) that reveals the clock and password layer on swipe up, scroll/wheel up, or any key press — typed characters are inserted into the password field immediately so the first key is never lost during the slide. Swipe down, Escape, or scroll/wheel down returns to the player. When the track has lyrics, clicking the cover blurs it in place and shows the lyric lines scrolling in sync with playback; clicking the card or its top-right button returns to the artwork. No player means the original single clock/password layer.
 - Sleep/resume integration that settles lock geometry without replaying an entrance animation during suspend/resume.
 - IPC/global-shortcut lock control and automatic locking through idle or system sleep events.
 - Notification lock content remains an unplaced retained source component.
