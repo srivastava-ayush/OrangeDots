@@ -35,8 +35,8 @@ different vocabularies:
 
 | Layer | Lives in | Animates | Vocabulary |
 |---|---|---|---|
-| **Compositor** | `hypr/modules/animations.lua` | Workspaces, windows, layers, borders, scratchpads | Named `ayu*` cubic-bezier curves + Hyprland `speed`/`style` |
-| **Shell UI** | `quickshell/caelestia/` (C++ tokens + QML components) | Panels, popouts, cards, lock screen, wallpaper strip, colours | Semantic curve/duration tokens (`standard`, `emphasized`, `expressive*`) |
+| **Compositor** | `hypr/modules/animations.lua` | Workspaces, windows, layers, borders, scratchpads | Named `ayu*`/`mac*` cubic-béziers + Hyprland `speed`/`style` |
+| **Shell UI** | `quickshell/caelestia/` (C++ tokens + QML components) | Panels, popouts, cards, lock screen, wallpaper strip, colours | Semantic curve/duration tokens (`standard`, `emphasized`, `expressive*`, `bouncySpatial`, `emphasizedDecelLarge`) |
 
 The compositor layer describes *objects arriving and leaving the screen*. The
 shell layer describes *state changes inside a continuously present surface*.
@@ -54,42 +54,47 @@ tearing — but the shell's own token-driven transitions remain.
 Source: [`hypr/modules/animations.lua`](hypr/modules/animations.lua).
 The config is Lua (`hl.curve`, `hl.animation`), not classic `.conf` syntax.
 
-### The `ayu` curve family
+### Curve families
+
+Motion uses two named families. `mac*` are the non-overshooting spatial curves
+introduced with the macOS pass; `ayu*` are the older names, still declared so
+tests and saved overrides keep resolving, with `ayuExit` as the one actively
+used member.
 
 | Curve | Control points `(c1, c2)` | Character |
 |---|---|---|
-| `ayuOpen` | `(0.22, 1.00)`, `(0.36, 1.00)` | Strong deceleration: arrives fast, settles softly. Used for anything entering. |
-| `ayuClose` | `(0.25, 0.00)`, `(0.35, 1.00)` | Slow start, committed exit. Used for anything leaving. |
-| `ayuMove` | `(0.25, 0.10)`, `(0.25, 1.00)` | Smooth, weighted travel for objects that stay on screen while moving. |
-| `ayuLinear` | `(0.00, 0.00)`, `(1.00, 1.00)` | True linear, reserved for a value that must track its target 1:1. |
+| `macOpen` | `(0.16, 1.00)`, `(0.30, 1.00)` | Snappy ease-out for anything entering. |
+| `macMove` | `(0.32, 0.72)`, `(0.00, 1.00)` | Standard spatial curve: strong deceleration, no overshoot. |
+| `macFade` | `(0.25, 0.10)`, `(0.25, 1.00)` | Near-linear crossfade for fades and the border. |
+| `ayuExit` | `(0.30, 0.00)`, `(1.00, 1.00)` | Accelerating exit: dismissals leave quickly instead of settling. |
+| `ayuOpen` | `(0.22, 1.00)`, `(0.36, 1.00)` | Legacy entrance ease, referenced only by the disabled generic `specialWorkspace` leaf. |
+| `ayuClose` | `(0.25, 0.00)`, `(0.35, 1.00)` | Legacy close ease; declared, no active leaf. |
+| `ayuMove` | `(0.25, 0.10)`, `(0.25, 1.00)` | Legacy weighted travel; declared, no active leaf. |
+| `ayuLinear` | `(0.00, 0.00)`, `(1.00, 1.00)` | True linear; reserved for a value that must track its target 1:1. |
 
 ### Animation leaves
 
 | Leaf | Speed | Curve | Style | Purpose |
 |---|---|---|---|---|
-| `workspacesIn` / `workspacesOut` | 3.5 | `ayuOpen` | `slidefadevert` | Vertical workspace changes with fade. |
-| `windowsIn` | 3.2 | `ayuOpen` | `popin 10%` | Windows grow from slightly small. |
-| `windowsOut` | 2.0 | `ayuClose` | `popin 60%` | Windows collapse and disappear. |
-| `windowsMove` | 3.2 | `ayuMove` | — | Continuous repositioning. |
-| `fadeIn` | 2.4 | `ayuOpen` | — | Appearing content. |
-| `fadeOut` | 2.0 | `ayuClose` | — | Disappearing content. |
-| `layersIn` | 2.6 | `ayuOpen` | `slidefade` | Shell/overlay surfaces arriving. |
-| `layersOut` | 1.8 | `ayuClose` | `slidefade` | Shell/overlay surfaces leaving. |
-| `border` | 3.2 | `ayuLinear` | — | Active-window border colour changes. |
-| `specialWorkspace` | 3.6 | `ayuOpen` | `slidefadevert` | Scratchpad (`special:magic`, `special:misc`). |
+| `workspacesIn` / `workspacesOut` | 4.5 / 2.5 | `macMove` / `ayuExit` | `slidefadevert` | Vertical workspace changes with fade. |
+| `windowsIn` / `windowsOut` | 2.6 / 1.6 | `macOpen` / `ayuExit` | `popin 94%` | Subtle 6% grow in, same scale collapsing out. |
+| `windowsMove` | 3.6 | `macMove` | — | Continuous repositioning. |
+| `fadeIn` / `fadeOut` | 1.8 / 1.4 | `macFade` | — | Appearing/disappearing content. |
+| `layersIn` / `layersOut` | 2.2 / 1.5 | `macOpen` / `ayuExit` | `popin 95%` | Shell/overlay surfaces arriving and leaving. |
+| `border` | 2.0 | `macFade` | — | Active-window border colour changes. |
+| `specialWorkspaceIn` / `Out` | 3.6 / 2.0 | `macMove` / `ayuExit` | `slidefadevert` | Scratchpad (`special:magic`, `special:misc`). |
 
-In Hyprland's model a larger `speed` means a faster animation (a shorter
-duration). Two patterns are visible in the table:
+`speed` is a duration in deciseconds (100 ms each), so 4.5 is 450 ms. The
+generic `specialWorkspace` leaf is disabled so it cannot override the
+directional pair.
 
-- **Entrances resolve faster than exits.** Every `In`/`Out` pair gives the
-  incoming animation the higher speed (`windowsIn` 3.2 vs `windowsOut` 2.0,
-  `layersIn` 2.6 vs `layersOut` 1.8, `fadeIn` 2.4 vs `fadeOut` 2.0), and the
-  incoming window uses the gentler `popin 10%` while the outgoing one uses the
-  more pronounced `popin 60%`. Content arrives quickly and subtly; it leaves
-  with a slower, larger collapse and the matching `ayuClose` ease.
-- **`ayuLinear` only for the border.** Border colour must follow focus
-  continuously rather than ease into it, so the one non-eased curve in the
-  system is used exactly once.
+Two rules hold the table together:
+
+- **Exits get out of the way.** Every `Out` leaf uses `ayuExit` and a shorter
+  duration than its `In` counterpart (windows 260 → 160 ms, layers 220 →
+  150 ms, workspaces 450 → 250 ms).
+- **Entrances scale subtly.** Windows and layers grow from `popin 94%`/`95%`,
+  a 6%/5% macOS-style pop rather than a zoom from near-zero.
 
 ## Layer 2: the shell's token system
 
@@ -111,16 +116,19 @@ point changes.
 | `standardAccel` / `standardDecel` | `0.3,0, 1,1, 1,1` / `0,0, 0,1, 1,1` | Directional variants. |
 | `emphasized` | `0.05,0, 0.133,0.06, 0.167,0.4, 0.208,0.82, 0.25,1, 1,1` | Two-segment, attention-seeking curve. |
 | `emphasizedAccel` / `emphasizedDecel` | `0.3,0, 0.8,0.15, 1,1` / `0.05,0.7, 0.1,1, 1,1` | Directional variants. |
-| `expressiveFastSpatial` | `0.42,1.67, 0.21,0.9, 1,1` | Overshooting, springy object motion (fast). |
-| `expressiveDefaultSpatial` | `0.38,1.21, 0.22,1, 1,1` | Default object motion. |
-| `expressiveSlowSpatial` | `0.39,1.29, 0.35,0.98, 1,1` | Deliberate object motion. |
+| `expressiveFastSpatial` | `0.25,1.00, 0.50,1.00, 1,1` | Fast ease-out object motion. |
+| `expressiveDefaultSpatial` | `0.32,0.72, 0.00,1.00, 1,1` | Default object motion: strong deceleration. |
+| `expressiveSlowSpatial` | `0.16,1.00, 0.30,1.00, 1,1` | Long, deliberate ease-out. |
+| `bouncySpatial` | `0.34,1.30, 0.64,1.00, 1,1` | The only overshooting curve (+3.0%), opt-in. |
 | `expressiveFastEffects` | `0.31,0.94, 0.34,1, 1,1` | Smooth, non-bouncy opacity/colour change (fast). |
 | `expressiveDefaultEffects` | `0.34,0.8, 0.34,1, 1,1` | Default effects change. |
 | `expressiveSlowEffects` | `0.34,0.88, 0.34,1, 1,1` | Deliberate effects change. |
 
-The split between **spatial** and **effects** curves is the core idea: things
-that *move* may overshoot and carry momentum; things that *fade or recolour*
-must not bounce, because a bouncing opacity reads as a rendering glitch.
+The split between **spatial** and **effects** curves remains the core idea, but
+it is no longer a licence to bounce: the three spatial curves are 0% overshoot
+ease-outs. Overshoot is now a separate, explicitly named token
+(`bouncySpatial`, +3.0%) used in exactly one place. Effects curves stay
+monotonic because a bouncing opacity reads as a rendering glitch.
 
 ### Duration tokens
 
@@ -129,7 +137,8 @@ must not bounce, because a bouncing opacity reads as a rendering glitch.
 | Token family | Values |
 |---|---|
 | Graded | `small` 200, `normal` 400, `large` 600, `extraLarge` 1000 |
-| Expressive spatial | `expressiveFastSpatial` 350, `expressiveDefaultSpatial` 500, `expressiveSlowSpatial` 650 |
+| Expressive spatial | `expressiveFastSpatial` 300, `expressiveDefaultSpatial` 450, `expressiveSlowSpatial` 600 |
+| Special spatial | `bouncySpatial` 450, `emphasizedDecelLarge` 400 |
 | Expressive effects | `expressiveFastEffects` 150, `expressiveDefaultEffects` 200, `expressiveSlowEffects` 300 |
 
 `AppearanceConfig.anim.durations.scale` (default `1`) multiplies each base
@@ -164,10 +173,10 @@ All under `quickshell/caelestia/components/`.
 
 | Component | Wraps | Behaviour |
 |---|---|---|
-| `Anim.qml` | `NumberAnimation` | Token-driven presets selected by `type`. `Standard*`/`Emphasized*` map to graded durations (`type % 4` → small/normal/large/extraLarge); emphasized types use the `emphasized` curve, standard types use `standard`. Expressive types map to their own duration+curve pair. Defaults to `Anim.DefaultSpatial`. |
-| `AnchorAnim.qml` | `AnchorAnimation` | Same preset list as `Anim`, including the effects types, for properties that are positions rather than sizes. Defaults to `DefaultSpatial`. |
+| `Anim.qml` | `NumberAnimation` | Token-driven presets selected by `type` (20 types: 4 graded standard, 4 emphasized, 3 spatial + `BouncySpatial`, 3 effects, 4 asymmetric, `EmphasizedDecelLarge`). `Standard*`/`Emphasized*` map to graded durations (`type % 4` → small/normal/large/extraLarge); emphasized types use the `emphasized` curve, standard types use `standard`. Defaults to `Anim.DefaultSpatial`. With `reducedMotion`, every spatial type substitutes its matching effects curve and duration. |
+| `AnchorAnim.qml` | `AnchorAnimation` | Same 20 presets as `Anim`, for properties that are positions rather than sizes. Defaults to `DefaultSpatial`, with the same reduced-motion mapping. |
 | `CAnim.qml` | `ColorAnimation` | Colour transitions with `FastEffects` / `DefaultEffects` / `SlowEffects` (150/200/300 ms, non-bouncy). Defaults to `SlowEffects`. |
-| `SpringAnim.qml` | `SpringAnimation` | Named spring roles (`Surface`, `Anchor`, `Panel`, `PanelClose`, `Snap`, `Launcher`, `LauncherClose`, `Island`, `Dismiss`, `Reveal`, `Card`, `Content`) instead of per-site `spring`/`damping` numbers. `epsilon` stays at the call site because it is in the animated property's units. Time constant follows `anim.durations.scale`. |
+| `SpringAnim.qml` | `SpringAnimation` | Named spring roles (`Surface`, `Anchor`, `Panel`, `PanelClose`, `Snap`, `Launcher`, `LauncherClose`, `Island`, `Dismiss`, `Reveal`, `Card`, `Content`, `Critical`) instead of per-site `spring`/`damping` numbers. `Critical` aliases `Card` for retargeted values. `epsilon` stays at the call site because it is in the animated property's units. Time constant follows `anim.durations.scale`; `reducedMotion` switches to velocity mode so the value lands in the first frame. |
 | `AnimLoader.qml` | `Loader` | Cross-fade lifecycle: fade out with `FastEffects`, swap `sourceComponent`, fade in with `DefaultEffects`. Loading is asynchronous. |
 
 A typical usage is a `Behavior` on a property — e.g. `Behavior on
@@ -181,16 +190,26 @@ These are the concrete techniques that give the shell its feel.
 
 ### 1. One surface, retargetable springs
 
-Popouts, the media island and wallpaper tiles use a retargetable spring rather
-than a fixed-duration tween, because the target can change mid-flight. Each one
-names a role in `components/SpringAnim.qml` instead of carrying its own numbers:
+Popouts, panels, the media island and wallpaper tiles use a retargetable spring
+rather than a fixed-duration tween, because the target can change mid-flight.
+Each one names a role in `components/SpringAnim.qml` instead of carrying its own
+numbers:
 
-- **Popout surface** (`modules/taskbar/popouts/PopoutWrapper.qml`):
-  `Behavior on implicitWidth`/`implicitHeight` with `SpringAnim { role:
-  SpringAnim.Surface; epsilon: 1 }` (3.2 / 0.48). Sweeping across status icons
-  retargets the spring instead of restarting an animation, so the panel flows
-  from one menu size to the next. `epsilon: 1` stops sub-pixel updates once the
-  surface is visually at rest, waking the render loop less.
+- **Popout surface and anchor** (`modules/taskbar/popouts/PopoutWrapper.qml`,
+  `PopoutAnchor.qml`): `Behavior on implicitWidth`/`implicitHeight` uses
+  `SpringAnim.Surface` (6.0 / 0.60) and the anchor's `offsetScale`/`x`/`y` use
+  `SpringAnim.Anchor` (6.0 / 0.62), with `epsilon: 1` for pixels and `0.005`
+  for the normalized anchor scale. Sweeping across status icons retargets the
+  springs instead of restarting an animation, so panel and anchor flow from one
+  menu to the next. The pair was stiffened from 3.2/0.48 so a menu switch keeps
+  up with the 60 ms hover dwell instead of trailing the hover pill.
+- **Scale-from-anchor popins.** Popouts, launcher, dashboard, session menu and
+  emoji picker all render their surface at `0.94 + 0.06 * stage` with
+  `transformOrigin` pinned to the owning icon or card centre. A menu now grows
+  out of its taskbar icon rather than sliding in from above. Opening and closing
+  are separate roles switched *before* retargeting: `Panel` (6.0 / 0.62) →
+  `PanelClose` (8.0 / 0.75), `Launcher` (2.2 / 0.22) → `LauncherClose`
+  (5.4 / 0.50), `Reveal` → `Dismiss` on the dashboard.
 - **Media island** (`modules/desktop/MediaIsland.qml`): `role:
   SpringAnim.Island` (3.4 / 0.30) opening, `SpringAnim.Dismiss` (4.0 / 0.40)
   closing, `epsilon: 0.002`. Crucially, **one** `revealProgress` value owns the
@@ -203,15 +222,18 @@ names a role in `components/SpringAnim.qml` instead of carrying its own numbers:
   compensation. This is stiffer and deliberately non-bouncy: a card change is an
   immediate response to a selection, and an overshoot here would make the row
   wobble. `epsilon: 0.25` on the position spring matches the 1px gap check.
+  `SpringAnim.Critical` reuses the same tuning for other retargeted values —
+  switch thumbs, workspace highlights, hover scales and the session-menu lift.
 
 ### 2. Motion as state, not imperative sequences
 
 `modules/lockscreen/LockView.qml` states the principle directly: one
 `progress` value owns entrance, curtain and exit instead of imperative resets
-across several animations. `contentProgress` is derived from it; entrance takes
-the slow spatial token, unlock the fast one, both with a deliberate `OutCubic`
-for a curtain that never overshoots; the lock icon's rotation, scale and opacity
-are all pure functions of the progress. On sleep/resume the view can
+across several animations. `contentProgress` is derived from it; the transition
+is a single `Anim.StandardDecel` whose duration switches between
+`expressiveSlowSpatial` (entrance) and `expressiveFastSpatial` (unlock) — a
+decelerating curve that never overshoots; the lock icon's rotation, scale and
+opacity are all pure functions of the progress. On sleep/resume the view can
 `settle()` straight to the finished state without replaying its entrance.
 
 The same idea appears in the wallpaper strip: entry offsets live in a
@@ -222,26 +244,29 @@ always replays from a clean state.
 
 Motion carries information about *where something came from*:
 
-- Compositor `slidefadevert` for workspaces and `slidefade` for layers;
-  `popin` with different amounts for windows opening vs closing.
+- Compositor `slidefadevert` for workspaces and `popin 94%`/`95%` for windows
+  and layers; entrances use `macOpen`/`macMove`, exits `ayuExit`.
 - The wallpaper strip's highlighted card drops in from above while its
   neighbours sweep in from their own edge of the strip; the exit runs the same
   motion backwards, rebuilt from the strip's *current* state so a changed
   highlight cannot leave stale animation targets behind.
-- Popout hover uses an 80 ms dwell and a 180 ms close bridge. A quick sweep
-  across status icons resets the intent rather than flashing menus; keeping
-  the old surface alive until the new target is deliberate avoids a flicker.
+- Popout hover uses a 60 ms dwell — just above the hover pill's 60 ms release
+  grace — and a 180 ms close bridge. A quick sweep across status icons resets
+  the intent rather than flashing menus; keeping the old surface alive until the
+  new target is deliberate avoids a flicker.
 
 ### 4. Restraint, with room for one flourish
 
-Everyday motion avoids bounce: effects curves are smooth, card springs are
-critically damped, and transient loaders fade out faster than they fade in.
-The one explicit
-celebration is the Nexus `AnimatedLogo.qml` intro — a 750° spin with settle
-steps, `OutBack` overshoot at 1.05, and three stars that fade and bob in on
-staggered pauses. It is a one-shot brand moment, then the stars continue as a
-quiet infinite idle animation. `skipIntroAnimation` collapses it all to the
-final frame for repeat visits.
+Everyday motion avoids bounce: the spatial curves are 0% overshoot, card and
+critical springs are critically damped, and transient loaders fade out faster
+than they fade in. Overshoot is opt-in and confined to three places: the
+`Launcher`, `Island` and `Reveal` entrance springs (8.3%, 4.7% and 6.3% peak),
+the session-menu buttons' `BouncySpatial` pop (~3% scale overshoot, the one
+deliberate UI flourish), and the Nexus `AnimatedLogo.qml` intro — a 750° spin
+with settle steps, `OutBack` overshoot at 1.05, and three stars that fade and
+bob in on staggered pauses. The logo is a one-shot brand moment, then the stars
+continue as a quiet infinite idle animation. `skipIntroAnimation` collapses it
+all to the final frame for repeat visits.
 
 ### 5. Continuity through change
 
@@ -257,22 +282,23 @@ final frame for repeat visits.
   shimmer that would look like a stutter.
 - The taskbar notification shade opens in the toast column's top-right slot.
   Hiding a live toast the moment `notifShade` flips made the hand-off a hard
-  cut, so `BannerWrapper.shadeProgress` follows the shade's own reveal spring
-  and cross-fades the toast (and its shared blob background) out over the
-  incoming menu. The wrapper sits above the shade only while that fade runs,
-  so the card is visibly exchanged instead of being clipped away — one smooth
-  transition in either direction.
+  cut, so `modules/notifications/banners/BannerWrapper.qml` derives
+  `shadeProgress` from the shade's `offsetScale` anchor spring and cross-fades
+  the toast (and its shared blob background) out over the incoming menu. The
+  wrapper sits above the shade only while that fade runs, so the card is visibly
+  exchanged instead of being clipped away — one smooth transition in either
+  direction.
 
 ## Design philosophy
 
 The motion rules above follow a few consistent beliefs:
 
 1. **Name motion by role, not by number.** `FastEffects`, `DefaultSpatial`,
-   `emphasized`, `ayuOpen`, `SpringAnim.Card` describe intent. A component says
-   what kind of change it is; the shared layer decides the timing. This makes
-   the desktop change tempo coherently and gives users one supported global
-   control for animation speed (`anim.durations.scale`), which scales tween
-   durations and spring time constants alike.
+   `BouncySpatial`, `emphasized`, `macOpen`, `SpringAnim.Card` describe intent.
+   A component says what kind of change it is; the shared layer decides the
+   timing. This makes the desktop change tempo coherently and gives users one
+   supported global control for animation speed (`anim.durations.scale`), which
+   scales tween durations and spring time constants alike.
 2. **Motion is a projection of state.** Prefer one source value plus derived
    properties over several animations that must be kept in sync. This is what
    makes interruptions, reversals and reload-time settling safe.
@@ -281,12 +307,16 @@ The motion rules above follow a few consistent beliefs:
    is one continuous blob-backed surface with panels attached to its edges.
    Motion explains the change of state rather than decorating it.
 4. **Feedback is fast; context is slower.** Effects (opacity, colour, small
-   fades) resolve in 150–300 ms. Spatial changes take 350–650 ms. Graded
+   fades) resolve in 150–300 ms. Spatial changes take 300–600 ms. Graded
    standard durations top out at 1000 ms for large transitions. Nothing that
    sits under the user's cursor should feel like it is making them wait.
-5. **Physicality without toy-like bounce.** Overshoot is allowed for objects
-   travelling through space, never for fades, colour or layout gaps. Springs are
-   tuned per role in `SpringAnim` and stopped at a visible-rest epsilon.
+5. **Physicality without toy-like bounce.** The default is 0% overshoot:
+   spatial curves are ease-outs, and `Surface`, `Anchor`, `Panel`,
+   `PanelClose`, `Snap`, `LauncherClose`, `Card`, `Content` and `Critical`
+   springs never pass their target. Overshoot is an explicit choice reserved for
+   the launcher/island/dashboard entrance springs and `BouncySpatial`; it is
+   never applied to fades, colour or layout gaps. Every spring is stopped at a
+   visible-rest epsilon.
 6. **Direction is information.** Enter/exit, highlight movement and hover
    intent all have their own timing and travel so the eye can tell what is
    arriving, leaving, or merely being considered.
@@ -298,10 +328,11 @@ The motion rules above follow a few consistent beliefs:
    morphs, lazy/visibility-gated loaders, rest epsilons, and separation of
    live preview from committed state all exist to keep the motion smooth on a
    real desktop with real services running.
-9. **Material 3 is the visual grammar.** Motion curves mirror Material's
-   standard/emphasized and spatial/effects language; palettes come from
-   runtime `scheme.json` with translucent, luminance-aware surfaces, and
-   typography is tokenised in the same configuration object as animation.
+9. **macOS informs motion; Material 3 informs colour.** The shell moved away
+   from Material's springy spatial curves: entrances are non-overshooting
+   ease-outs with a subtle 6% scale popin, exits accelerate, and panels grow out
+   of the element that owns them. Palettes, typography and shape still come from
+   the Material 3 scheme loaded at runtime from `scheme.json`.
 
 ## Standardization status
 
@@ -316,7 +347,7 @@ numbers.
 |---|---|
 | Curves | `Tokens.anim.*` (`AnimCurves` in `plugin/src/Caelestia/Config/tokens.hpp`) |
 | Tween durations | `Tokens.anim.durations.*`, all multiplied by `anim.durations.scale` |
-| Springs | `components/SpringAnim.qml` roles: `Surface`, `Anchor`, `Panel`, `PanelClose`, `Snap`, `Launcher`, `LauncherClose`, `Island`, `Dismiss`, `Reveal`, `Card`, `Content` |
+| Springs | `components/SpringAnim.qml` roles: `Surface`, `Anchor`, `Panel`, `PanelClose`, `Snap`, `Launcher`, `LauncherClose`, `Island`, `Dismiss`, `Reveal`, `Card`, `Content`, `Critical` |
 | Colour transitions | `CAnim` with `FastEffects` / `DefaultEffects` / `SlowEffects` |
 | Compositor curves and leaves | `hypr/modules/animations.lua` |
 
@@ -327,11 +358,14 @@ Rules that now hold across the shell:
   `role` switch applied *before* the target moves, so reversal still keeps the
   spring's velocity. `epsilon` stays local because it is in the animated
   property's units.
-- **No animation declares a token `type` and then discards its timing.** Sites
-  that genuinely need a bespoke curve now state the duration and easing they
-  use (`duration: Tokens.anim.durations.expressiveSlowSpatial * 0.55;
-  easing.type: Easing.OutCubic`) instead of wearing a token label that the
-  overrides make meaningless. A full-shell scan confirms **zero** such sites.
+- **Bespoke timing is a short, documented list.** The former hand-rolled
+  `easing`/`duration` sites were migrated to named types; what remains is a
+  small set of deliberate scaled timings (the `SessionMenuContent` stagger,
+  `SidebarWrapper` tab crossfade, `KbLayout` popout steps, `FilledSlider`,
+  `BluetoothStatus`, `LockView`, `SwitcherWindow`, `WallpaperSwitcherItem`,
+  `ExtraIndicator`, `TextFieldBase` and `CircularIndicator`), each keeping a
+  token curve while multiplying its duration by a hand-picked factor. These are
+  listed under [Deliberate exceptions](#deliberate-exceptions).
 - **No imperative spring tuning.** No QML sets `spring`, `damping` or `mass`
   outside `SpringAnim.qml`, and there are no raw `SpringAnimation`,
   `ColorAnimation` or `AnchorAnimation` instances outside their wrappers.
@@ -344,8 +378,13 @@ Rules that now hold across the shell:
   below that; at a setting of 0 tweens are instant while springs run at their
   fastest stable speed, and `LauncherWrapper` additionally disables its spring
   at 0 so the launcher opens instantly.
-- **Compositor direction convention.** Entrances use `ayuOpen`, exits use
-  `ayuClose` — including `workspacesOut`, which previously reused `ayuOpen`.
+- **Reduced motion is one shell switch.** `appearance.anim.reducedMotion`
+  substitutes effects curves/durations for spatial types and collapses springs
+  to velocity mode, so travel disappears while fades remain. It is shell-only;
+  the compositor has no reduced-motion toggle in this pass.
+- **Compositor direction convention.** Entrances use `macOpen`/`macMove`, exits
+  use `ayuExit` — including `workspacesOut`, so nothing decelerates into place
+  on the way out.
 
 ### Deliberate exceptions
 
@@ -353,21 +392,22 @@ These are bespoke on purpose, not drift:
 
 | Site | Why |
 |---|---|
-| `modules/switcher/SwitcherWindow.qml`, Alt+Tab at 140 ms `OutCubic` | The window switcher must feel immediate; it keeps its own fast curve instead of a token or spring. |
+| `modules/switcher/SwitcherWindow.qml`, Alt+Tab pinned to 140 ms `Anim.StandardDecel` | The window switcher must feel immediate; it keeps its own fast duration instead of the spatial token's length. |
 | `modules/settings/common/AnimatedLogo.qml` | One-shot brand intro with an explicit storyboard (spin, settle steps, `OutBack` overshoot, staggered stars). |
 | `components/widgets/CoverArt.qml` rotation, `modules/desktop/MediaIslandEq.qml`, `components/controls/LoadingIndicator.qml`, `components/controls/CircularProgress.qml`, `modules/dashboard/media/ClickWheel.qml` | Functional loops: record rotation, audio visualiser, indeterminate progress, 33⅓ RPM platter. The duration *is* the behaviour. |
-| `components/controls/TextFieldBase.qml`, `bezierCurve: [0.2, 1, 0.21, 1, 1, 1]` | Damped variant of the fast spatial curve for caret travel. |
+| `components/controls/TextFieldBase.qml` | Caret travel uses `Anim.FastSpatial` with the 150 ms effects duration so it keeps up with typing instead of taking the spatial token's 300 ms. |
 | `modules/taskbar/popouts/TrayMenu.qml`, `component NoAnim` with `duration: 0` | Explicitly disables a stacking transition; zero is the intent. |
-| `EmojiPicker`, `SessionMenu*`, `WallpaperSwitcher*`, `Wallpaper` zoom, `SidebarWrapper`, `Clock`, `StateLayer`, `FilledSlider` | Token durations/easings multiplied by hand-picked factors, or a raw `Easing.*` where an exact curve matters. Motion still follows the global speed setting; only the factor is bespoke. |
+| `modules/sessionmenu/SessionMenuContent.qml` | Buttons cascade on a factored stagger and pop with `BouncySpatial` (~3%); entrance/exit still use named standard types. The bounce is the one intentional UI flourish. |
+| `EmojiPicker`, `WallpaperSwitcher*`, `Wallpaper` zoom, `SidebarWrapper`, `Clock`, `StateLayer`, `FilledSlider`, `KbLayout`, `LockView`, `BluetoothStatus`, `ExtraIndicator`, `CircularIndicator` | Token durations/easings multiplied by hand-picked factors, or a raw `Easing.*` where an exact curve matters. Motion still follows the global speed setting; only the factor is bespoke. |
 
 ### Remaining drift
 
-A scan of all 319 QML files found 601 animation objects: 417 `Anim`, 37 `CAnim`,
-13 `SpringAnim`, 5 `AnchorAnim`, 54 `NumberAnimation`, 47 `SequentialAnimation`,
-24 `ParallelAnimation`, one `PropertyAnimation`, and one each of the raw
-`SpringAnimation`/`ColorAnimation`/`AnchorAnimation` wrappers. So the shared
-primitives cover the overwhelming majority, but **the shell is not literally
-100% uniform**:
+A scan of all 324 QML files found ~609 animation objects: 415 `Anim`, 36
+`CAnim`, 36 `SpringAnim`, 5 `AnchorAnim`, 40 `NumberAnimation`, 47
+`SequentialAnimation`, 26 `ParallelAnimation`, one `PropertyAnimation`, and one
+each of the raw `SpringAnimation`/`ColorAnimation`/`AnchorAnimation` wrappers.
+So the shared primitives cover the overwhelming majority, but **the shell is
+not literally 100% uniform**:
 
 - **53 numeric `duration:` literals in 9 files.** Of these, 34 are the
   `AnimatedLogo` storyboard and 9 are `KbLayout`'s 70/100/140/160/180/220 ms
@@ -375,17 +415,14 @@ primitives cover the overwhelming majority, but **the shell is not literally
   `MediaIslandEq` visualiser staggers, `CoverArt` rotation,
   `LoadingIndicator`, `CircularProgress`, the `ClickWheel` platter,
   `SwitcherWindow` (Alt+Tab, deliberately fast) and `TrayMenu`'s `duration: 0`.
-- **69 `Easing.*` references in 20 files** (10 distinct easing types). Most are
-  inside `AnimatedLogo` and `KbLayout`; the rest are the bespoke interaction
+- **46 `Easing.*` references in 12 files.** Thirty are inside `AnimatedLogo` and
+  four are the `MediaIslandEq` keyframes; the rest are the bespoke interaction
   curves listed under exceptions.
-- **~30 primitive usages set `duration` or `easing` explicitly** rather than
-  using a `type` preset. Many still use tokens directly (`standardDecel`,
-  `emphasizedDecel`, `durations.small`), but roughly a dozen combine a token
-  with an ad-hoc factor (`* 0.55`, `* 0.46`, `/ 2`, `* 2`) or a raw `Easing.*`
-  — e.g. `EmojiPicker`, `SessionMenuWrapper`, `WallpaperSwitcher*`,
-  `SidebarWrapper`, `Clock`, `StateLayer`, `FilledSlider`.
-- **53 bare `NumberAnimation` objects** outside the primitives, almost all in
-  `AnimatedLogo` and `KbLayout`, plus a few functional loops.
+- **Roughly a dozen call sites in 11 files** pin a token `type` but scale its
+  `duration` (the exceptions above). They keep the token's curve and only the
+  factor is hand-picked.
+- **40 raw `NumberAnimation` objects** outside the primitives, almost all in
+  `AnimatedLogo` and functional loops.
 - Spring values live in QML rather than the C++ token system, so they cannot be
   overridden from `shell-tokens.json` yet; changing them means editing
   `SpringAnim.qml`.
@@ -414,8 +451,10 @@ the motion from the rules above, do not invent new values.
 | What changes | Use |
 |---|---|
 | Opacity or colour | `Anim.FastEffects` / `DefaultEffects` / `SlowEffects`; colour inside a `Behavior on color` uses `CAnim` (and `StyledRect`/`StyledText` already do) |
-| Position or size on a predictable timeline | `Anim.Standard*`, `Emphasized*` or `Fast/Default/SlowSpatial` |
+| Position or size on a predictable timeline | `Anim.Standard*`, `Emphasized*` or `Fast/Default/SlowSpatial`. Use `*Decel`/`macOpen` when arriving, `*Accel`/`ayuExit` when leaving |
+| A panel or menu that should feel attached to its trigger | Scale it `0.94 + 0.06 * stage` with `transformOrigin` on the trigger edge, and drive `stage` with a `SpringAnim` role |
 | A surface whose target can change mid-flight | `SpringAnim` with an existing role; add a role only if no current feel fits, and say why |
+| A deliberate flourish | `Anim.BouncySpatial` (the only overshooting token), and only where documented |
 | Anchors that move with layout | `AnchorAnim` (same type list as `Anim`) |
 | Loader content swap | `AnimLoader` |
 
@@ -423,8 +462,9 @@ Rules:
 
 1. No raw `duration:` or `easing.type:` for ordinary UI motion — those belong
    only to the [deliberate exceptions](#deliberate-exceptions).
-2. Never declare `type: Anim.X` and then override its `duration` or `easing`:
-   state the timing explicitly instead of hiding a bespoke curve behind a token.
+2. Never declare `type: Anim.X` and then override its `easing`; if a site must
+   scale its duration, keep the token curve and list the site under
+   [Deliberate exceptions](#deliberate-exceptions).
 3. Never set `spring` or `damping` outside `SpringAnim.qml`. For
    direction-specific feel, switch `role` **before** retargeting the value.
 4. Keep `epsilon` at the call site: ~0.25–1 for pixel properties, ~0.001–0.005
@@ -433,7 +473,9 @@ Rules:
    parallel animations that have to be kept in sync.
 6. Do not reimplement the speed setting — `Anim` and `SpringAnim` already honour
    `anim.durations.scale`.
-7. If a deviation is unavoidable, add it to
+7. Use `Anim`/`AnchorAnim` rather than raw animators so `reducedMotion` is
+   honoured automatically; a hand-rolled animation silently ignores it.
+8. If a deviation is unavoidable, add it to
    [Deliberate exceptions](#deliberate-exceptions) with a reason rather than
    leaving an unexplained literal.
 
@@ -492,6 +534,8 @@ not a reason to scatter literals.
 | Change compositor rounding, blur, gaps, shadows | `hypr/modules/appearance.lua` |
 | Change a default shell easing curve | `AnimCurves` in `quickshell/caelestia/plugin/src/Caelestia/Config/tokens.hpp` |
 | Change a default shell duration | `AnimDurationTokens` in the same file |
+| Change global motion speed | `appearance.anim.durations.scale` in `~/.config/caelestia/shell.json` |
+| Enable reduced motion | `appearance.anim.reducedMotion` in the same file |
 | Override tokens without code changes | `caelestia/shell-tokens.json` (first-install preset) or `~/.config/caelestia/shell-tokens.json` (live) |
 | Change timing of a generic QML transition | `components/Anim.qml`, `AnchorAnim.qml`, `CAnim.qml`, `AnimLoader.qml` |
 | Change how stiff/bouncy a surface spring is | `components/SpringAnim.qml` (the role table) |
@@ -513,13 +557,15 @@ python3 quickshell/caelestia/tests/integration.py   # requires Wayland/native mo
 ```
 
 The Lua animation assertions live in `tests/test_hypr_modules.py` and check the
-live `ayu*` curve points and leaf settings directly.
+declared `ayu*`/`ayuExit`/`mac*` curve points and every leaf setting directly.
 
 ## Verification note
 
 Earlier audit notes (`AUDIT.md`, `REPORT.md`) claim the active config defines
-`MacOpen`/`MacClose` curves and that a test expects `ShellPanel` curves. That is
-stale: the current `hypr/modules/animations.lua` defines `ayuOpen`,
-`ayuClose`, `ayuMove` and `ayuLinear` (last changed in commit `feb59a8`), and
-the current `tests/test_hypr_modules.py` asserts those same `ayu*` names and
-points. The document above follows the current source.
+`MacOpen`/`MacClose` curves and that a test expects `ShellPanel` curves. Both
+statements are stale, but the config has since grown a lowercase `mac*` family:
+`hypr/modules/animations.lua` now defines `ayuOpen`, `ayuClose`, `ayuMove`,
+`ayuLinear`, `ayuExit`, `macOpen`, `macMove` and `macFade`. There is no
+`MacClose` curve — exits use `ayuExit` — and the tests assert the lower-case
+names and exact leaf values listed above. The document follows the current
+source.
