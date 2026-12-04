@@ -24,10 +24,13 @@ SpringAnimation {
 
     property int role: SpringAnim.Surface
 
-    // Reduced motion: retargeted values jump instead of travelling. Springs have
-    // no tween to shorten, so disabling is the honest fallback.
+    // Reduced motion: springs have no tween to shorten, and `enabled` lives on
+    // Behavior rather than on the animation. A zero spring with a very high
+    // velocity switches Qt to velocity mode, where the duration is
+    // distance / speed; at 1e6 units/s it finishes inside the first 16 ms tick,
+    // which reads as a jump. (Zero spring with zero velocity would instead
+    // enter track mode and freeze the property.)
     readonly property bool reducedMotion: GlobalConfig.appearance.anim.reducedMotion
-    enabled: !reducedMotion
 
     // Tween durations already scale with `anim.durations.scale` inside the
     // native token object. Springs have no duration to scale, so scale the
@@ -74,7 +77,8 @@ SpringAnimation {
         }
     }
 
-    spring: tuning.spring / (timeScale * timeScale)
+    spring: reducedMotion ? 0 : tuning.spring / (timeScale * timeScale)
+    velocity: reducedMotion ? 1000000 : 0
     damping: tuning.damping / timeScale
     mass: 1
 }

@@ -300,7 +300,7 @@ ShellRoot {
         root.check(Math.abs(sample.contentScale - sample.dashboardScale) < 0.01, `${sample.phase}: content layout must use dashboardScale, not the reveal spring`);
         const expectedStage = Math.min(1, Math.max(0, (sample.p - sample.start) / Math.max(0.001, 1 - sample.start)));
         const expectedOpacity = sample.stage;
-        const expectedScale = 0.85 + 0.15 * sample.stage;
+        const expectedScale = 0.94 + 0.06 * sample.stage;
         root.check(Math.abs(sample.stage - expectedStage) < 0.001, `${sample.phase}: content stage must be a remap of the one spring`);
         root.check(Math.abs(sample.curtainOpacity - expectedOpacity) < 0.001 && Math.abs(sample.curtainScale - expectedScale) < 0.001, `${sample.phase}: content fade/scale must be derived from the spring`);
 
