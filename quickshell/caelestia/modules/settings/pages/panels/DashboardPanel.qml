@@ -120,6 +120,13 @@ PageBase {
         }
 
         ToggleRow {
+            text: qsTr("Switch on hover")
+            subtext: qsTr("Change tab when the pointer rests on it")
+            checked: Config.dashboard.hoverTabs
+            onToggled: GlobalConfig.dashboard.hoverTabs = checked
+        }
+
+        ToggleRow {
             text: qsTr("Media")
             checked: Config.dashboard.showMedia
             onToggled: GlobalConfig.dashboard.showMedia = checked

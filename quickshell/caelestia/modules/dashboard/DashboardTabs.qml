@@ -143,6 +143,33 @@ Item {
         implicitHeight: implicitContentHeight
         background: null
 
+        // Hover-to-switch: resting on a tab selects it after a short dwell, so
+        // a pointer merely crossing the strip on its way into the pane does not
+        // flip tabs. Clicking, the wheel and keyboard navigation still work.
+        // Can be turned off in Settings → Panels → Dashboard.
+        readonly property bool hoverSwitch: Config.dashboard.hoverTabs ?? true
+
+        // Use the control's own hover, which covers the whole tab width, rather
+        // than the icon/label mouse area inside it.
+        hoverEnabled: true
+
+        onHoveredChanged: {
+            if (hovered && hoverSwitch && !current)
+                hoverSwitchTimer.restart();
+            else if (!hovered)
+                hoverSwitchTimer.stop();
+        }
+
+        Timer {
+            id: hoverSwitchTimer
+            interval: 80
+
+            onTriggered: {
+                if (tab.hovered)
+                    root.screenState.dashboardTab = tab.TabBar.index;
+            }
+        }
+
         opacity: root.nestedStage(TabBar.index, Math.max(1, bar.count - 1))
         transform: Translate {
             y: (1 - root.nestedStage(TabBar.index, Math.max(1, bar.count - 1))) * 6
