@@ -103,10 +103,10 @@ assert(animations.workspacesOut.bezier == "ayuExit" and animations.workspacesOut
 for _, leaf in ipairs({"workspacesIn", "workspacesOut"}) do
     assert(animations[leaf].style == "slidefadevert")
 end
-assert(animations.windowsIn.bezier == "macOpen" and animations.windowsIn.speed == 2.6)
-assert(animations.windowsIn.style == "popin 94%")
-assert(animations.windowsOut.bezier == "ayuExit" and animations.windowsOut.speed == 1.6)
-assert(animations.windowsOut.style == "popin 94%")
+assert(animations.windowsIn.bezier == "ayuOpen" and animations.windowsIn.speed == 3.2)
+assert(animations.windowsIn.style == "popin 10%")
+assert(animations.windowsOut.bezier == "ayuClose" and animations.windowsOut.speed == 2.0)
+assert(animations.windowsOut.style == "popin 60%")
 assert(animations.windowsMove.bezier == "macMove" and animations.windowsMove.speed == 3.6)
 assert(animations.fadeIn.bezier == "macFade" and animations.fadeIn.speed == 1.8)
 assert(animations.fadeOut.bezier == "macFade" and animations.fadeOut.speed == 1.4)

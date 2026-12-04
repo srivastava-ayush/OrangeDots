@@ -58,8 +58,9 @@ The config is Lua (`hl.curve`, `hl.animation`), not classic `.conf` syntax.
 
 Motion uses two named families. `mac*` are the non-overshooting spatial curves
 introduced with the macOS pass; `ayu*` are the older names, still declared so
-tests and saved overrides keep resolving, with `ayuExit` as the one actively
-used member.
+tests and saved overrides keep resolving. `ayuOpen`/`ayuClose` remain in
+active use for window open/close (kept by choice), `ayuExit` drives every other
+exit, and `ayuMove`/`ayuLinear` are declared only.
 
 | Curve | Control points `(c1, c2)` | Character |
 |---|---|---|
@@ -67,8 +68,8 @@ used member.
 | `macMove` | `(0.32, 0.72)`, `(0.00, 1.00)` | Standard spatial curve: strong deceleration, no overshoot. |
 | `macFade` | `(0.25, 0.10)`, `(0.25, 1.00)` | Near-linear crossfade for fades and the border. |
 | `ayuExit` | `(0.30, 0.00)`, `(1.00, 1.00)` | Accelerating exit: dismissals leave quickly instead of settling. |
-| `ayuOpen` | `(0.22, 1.00)`, `(0.36, 1.00)` | Legacy entrance ease, referenced only by the disabled generic `specialWorkspace` leaf. |
-| `ayuClose` | `(0.25, 0.00)`, `(0.35, 1.00)` | Legacy close ease; declared, no active leaf. |
+| `ayuOpen` | `(0.22, 1.00)`, `(0.36, 1.00)` | Window entrance: open pop-in, referenced by `windowsIn`. |
+| `ayuClose` | `(0.25, 0.00)`, `(0.35, 1.00)` | Window exit: referenced by `windowsOut`. |
 | `ayuMove` | `(0.25, 0.10)`, `(0.25, 1.00)` | Legacy weighted travel; declared, no active leaf. |
 | `ayuLinear` | `(0.00, 0.00)`, `(1.00, 1.00)` | True linear; reserved for a value that must track its target 1:1. |
 
@@ -77,7 +78,7 @@ used member.
 | Leaf | Speed | Curve | Style | Purpose |
 |---|---|---|---|---|
 | `workspacesIn` / `workspacesOut` | 4.5 / 2.5 | `macMove` / `ayuExit` | `slidefadevert` | Vertical workspace changes with fade. |
-| `windowsIn` / `windowsOut` | 2.6 / 1.6 | `macOpen` / `ayuExit` | `popin 94%` | Subtle 6% grow in, same scale collapsing out. |
+| `windowsIn` / `windowsOut` | 3.2 / 2.0 | `ayuOpen` / `ayuClose` | `popin 10%` / `popin 60%` | The original ayu pop: opens from 10% of the window size, closes shrinking to 60%. |
 | `windowsMove` | 3.6 | `macMove` | — | Continuous repositioning. |
 | `fadeIn` / `fadeOut` | 1.8 / 1.4 | `macFade` | — | Appearing/disappearing content. |
 | `layersIn` / `layersOut` | 2.2 / 1.5 | `macOpen` / `ayuExit` | `popin 95%` | Shell/overlay surfaces arriving and leaving. |
@@ -90,11 +91,13 @@ directional pair.
 
 Two rules hold the table together:
 
-- **Exits get out of the way.** Every `Out` leaf uses `ayuExit` and a shorter
-  duration than its `In` counterpart (windows 260 → 160 ms, layers 220 →
-  150 ms, workspaces 450 → 250 ms).
-- **Entrances scale subtly.** Windows and layers grow from `popin 94%`/`95%`,
-  a 6%/5% macOS-style pop rather than a zoom from near-zero.
+- **Exits get out of the way.** Every `Out` leaf except `windowsOut` uses
+  `ayuExit` and a shorter duration than its `In` counterpart (layers 220 → 150
+  ms, workspaces 450 → 250 ms). Windows keep their ayu pair: 320 ms in, 200 ms
+  out.
+- **Entrances differ by surface.** Layers grow from `popin 95%`, a 5%
+  macOS-style pop. Windows keep the deliberate ayu pop from 10% of their size —
+  the one compositor motion that is a full zoom rather than a nudge.
 
 ## Layer 2: the shell's token system
 
@@ -248,8 +251,9 @@ always replays from a clean state.
 
 Motion carries information about *where something came from*:
 
-- Compositor `slidefadevert` for workspaces and `popin 94%`/`95%` for windows
-  and layers; entrances use `macOpen`/`macMove`, exits `ayuExit`.
+- Compositor `slidefadevert` for workspaces, `popin 10%`/`60%` for window
+  open/close (`ayuOpen`/`ayuClose`), and `popin 95%` for layers; other
+  entrances use `macOpen`/`macMove`, exits `ayuExit`.
 - The wallpaper strip's highlighted card drops in from above while its
   neighbours sweep in from their own edge of the strip; the exit runs the same
   motion backwards, rebuilt from the strip's *current* state so a changed
@@ -335,8 +339,10 @@ The motion rules above follow a few consistent beliefs:
 9. **macOS informs motion; Material 3 informs colour.** The shell moved away
    from Material's springy spatial curves: entrances are non-overshooting
    ease-outs with a subtle 6% scale popin, exits accelerate, and panels grow out
-   of the element that owns them. Palettes, typography and shape still come from
-   the Material 3 scheme loaded at runtime from `scheme.json`.
+   of the element that owns them. The compositor's window open/close is the one
+   hold-out — it keeps the original ayu pop — while workspaces, layers, fades
+   and the border follow the same macOS logic. Palettes, typography and shape
+   still come from the Material 3 scheme loaded at runtime from `scheme.json`.
 
 ## Standardization status
 

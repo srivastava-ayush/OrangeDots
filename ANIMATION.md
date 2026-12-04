@@ -186,14 +186,14 @@ Defined in `hypr/modules/animations.lua` and used by window/workspace animations
 | `macMove` | (0.32, 0.72)(0.00, 1.00) |
 | `macFade` | (0.25, 0.10)(0.25, 1.00) |
 
-`macOpen` is a snappy ease-out for entrances, `macMove` the standard non-overshooting spatial curve, and `macFade` a near-linear crossfade for fades and borders. `ayuExit` is the M3 standard-accelerating shape used for dismissals so closes don't decelerate into place.
+`macOpen` is a snappy ease-out for entrances, `macMove` the standard non-overshooting spatial curve, and `macFade` a near-linear crossfade for fades and borders. `ayuExit` is the M3 standard-accelerating shape used for dismissals so closes don't decelerate into place. `ayuOpen`/`ayuClose` are back on window open/close by choice — that pair gives a much bigger pop than the macOS curves.
 
 Hyprland `speed` is deciseconds (1 = 100 ms), so the current durations are:
 
 | Animation | Curve | Duration | Style |
 |---|---|---|---|
 | workspacesIn / Out | `macMove` / `ayuExit` | 450 / 250 ms | `slidefadevert` |
-| windowsIn / Out | `macOpen` / `ayuExit` | 260 / 160 ms | `popin 94%` |
+| windowsIn / Out | `ayuOpen` / `ayuClose` | 320 / 200 ms | `popin 10%` / `popin 60%` |
 | windowsMove | `macMove` | 360 ms | — |
 | fadeIn / Out | `macFade` / `macFade` | 180 / 140 ms | — |
 | layersIn / Out | `macOpen` / `ayuExit` | 220 / 150 ms | `popin 95%` |

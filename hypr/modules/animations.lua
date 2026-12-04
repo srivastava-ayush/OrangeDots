@@ -59,21 +59,24 @@ return function(settings)
     hl.animation({ leaf = "workspacesIn",  enabled = true, speed = 4.5, bezier = "macMove", style = "slidefadevert" })
     hl.animation({ leaf = "workspacesOut", enabled = true, speed = 2.5, bezier = "ayuExit", style = "slidefadevert" })
 
-    -- Windows: gentle scale-up entrance, fast accelerating exit.
+    -- Windows: kept on the original ayu entrance/exit by choice: a deliberate
+    -- big pop on open (from 10% of the window size) and a shrink to 60% on
+    -- close. Workspaces, layers, fades and the border still follow the macOS
+    -- set below.
     hl.animation({
         leaf = "windowsIn",
         enabled = true,
-        speed = 2.6,
-        bezier = "macOpen",
-        style = "popin 94%"
+        speed = 3.2,
+        bezier = "ayuOpen",
+        style = "popin 10%"
     })
 
     hl.animation({
         leaf = "windowsOut",
         enabled = true,
-        speed = 1.6,
-        bezier = "ayuExit",
-        style = "popin 94%"
+        speed = 2.0,
+        bezier = "ayuClose",
+        style = "popin 60%"
     })
 
     hl.animation({
