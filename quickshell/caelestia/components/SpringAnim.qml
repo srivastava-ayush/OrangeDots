@@ -45,11 +45,14 @@ SpringAnimation {
     readonly property var tuning: {
         switch (role) {
         case SpringAnim.Anchor:
-            return { spring: 3.2, damping: 0.50 };
+            // Popout anchors and surfaces are the only consumers of the popout
+            // roles. Stiffened so switching between status menus keeps up with
+            // the pointer instead of lagging behind the hover pill.
+            return { spring: 6.0, damping: 0.62 };
         case SpringAnim.Panel:
-            return { spring: 4.5, damping: 0.55 };
+            return { spring: 6.0, damping: 0.62 };
         case SpringAnim.PanelClose:
-            return { spring: 7.0, damping: 0.70 };
+            return { spring: 8.0, damping: 0.75 };
         case SpringAnim.Snap:
             return { spring: 6.0, damping: 0.50 };
         case SpringAnim.Launcher:
@@ -73,7 +76,10 @@ SpringAnimation {
             // a second bounce on top of the pill/panel spring.
             return { spring: 4.5, damping: 0.80 };
         default:
-            return { spring: 3.2, damping: 0.48 };
+            // Surface: the popout's outer bounds. Same stiffness family as the
+            // anchor and panel so the shell morphs and the card reveal finish
+            // together (~385 ms instead of ~575 ms).
+            return { spring: 6.0, damping: 0.60 };
         }
     }
 

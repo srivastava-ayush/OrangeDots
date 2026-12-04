@@ -35,8 +35,9 @@ Item {
     // Dwell required on a status icon before its popout opens or an already
     // open popout shifts to it. A fast sweep across the row keeps resetting the
     // intent, so nothing flashes and the menu stays put until the pointer
-    // actually settles on a different icon.
-    property int statusHoverDelay: 80
+    // actually settles on a different icon. Kept just above the pill's 60 ms
+    // release grace so menu switches track the pointer without flicker.
+    property int statusHoverDelay: 60
 
     property string pendingHoverName: ""
     property Item pendingHoverItem: null

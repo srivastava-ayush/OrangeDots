@@ -113,6 +113,8 @@ There are 415 `Anim` blocks: 319 pin a type, 92 rely on the default, and 4 keep 
 
 At `scale = 4` overshoot rises slightly (Island 6.5%, Reveal 8.4%, Launcher 9.8%). The `0.5` floor is a stability limit: below it the stiffest roles diverge in Qt's explicit integrator.
 
+The popout-only roles were later stiffened so menu-to-menu switches track the hover pill instead of lagging: `Surface` 6.0/0.60, `Anchor` and `Panel` 6.0/0.62, `PanelClose` 8.0/0.75. They stay at 0% overshoot and settle to within 1% in ~384–400 ms (previously 400–624 ms). `statusHoverDelay` in `PopoutWrapper` is 60 ms, just above the pill's release grace.
+
 ### Reduced motion
 
 `Config.appearance.anim.reducedMotion` (default `false`) is a shell-only switch:
