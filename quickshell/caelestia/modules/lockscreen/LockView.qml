@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "center"
 import Caelestia.Config
 import qs.components
 import qs.services
@@ -30,6 +31,9 @@ FocusScope {
     property bool showingVanilla: true
     property real reveal: 1
     property bool revealReady: false
+    // Typing should not wait for the slow swipe choreography, so key-triggered
+    // reveals use the fast spatial duration.
+    property bool fastReveal: false
 
     readonly property bool vanillaActive: reveal > 0.99
     readonly property real contentProgress: Math.max(0, Math.min(1, (progress - 0.25) / 0.75))
@@ -62,9 +66,10 @@ FocusScope {
             mediaDiscovery.restart();
     }
 
-    function showVanilla(): void {
+    function showVanilla(fast: bool): void {
         if (!mediaMode || unlocking)
             return;
+        fastReveal = fast === true;
         showingVanilla = true;
         reveal = 1;
     }
@@ -72,8 +77,18 @@ FocusScope {
     function showMedia(): void {
         if (!mediaMode || unlocking)
             return;
+        fastReveal = false;
         showingVanilla = false;
         reveal = 0;
+    }
+
+    // Typing on the player writes straight into the password field, which is
+    // still hidden, so the first keystroke is never lost during the slide.
+    function insertTyped(text: string): void {
+        if (!root.passwordInput.editable || text.length === 0)
+            return;
+        const input = root.passwordInput.input;
+        input.insert(input.length, text);
     }
 
     function settle(): void {
@@ -130,10 +145,14 @@ FocusScope {
         if (!root.mediaMode || root.unlocking)
             return;
         if (!root.vanillaActive) {
-            if (event.key === Qt.Key_Up || event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space || event.key === Qt.Key_PageUp) {
-                root.showVanilla();
-                event.accepted = true;
-            }
+            // Any key opens the password layer. Printable characters are
+            // inserted immediately instead of waiting for the reveal tween.
+            const command = event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier);
+            const printable = !command && event.text.length > 0 && event.text.charCodeAt(0) >= 0x20;
+            if (printable)
+                root.insertTyped(event.text);
+            root.showVanilla(true);
+            event.accepted = true;
         } else if (event.key === Qt.Key_Down || event.key === Qt.Key_Escape) {
             root.showMedia();
             event.accepted = true;
@@ -159,7 +178,7 @@ FocusScope {
 
         Anim {
             type: Anim.StandardDecel
-            duration: Tokens.anim.durations.expressiveSlowSpatial
+            duration: root.fastReveal ? Tokens.anim.durations.expressiveFastSpatial : Tokens.anim.durations.expressiveSlowSpatial
         }
     }
 
@@ -253,6 +272,27 @@ FocusScope {
         // The layer only fades; the cover/time do the directional travelling
         // inside Media.qml so entrance, exit, and swipes share one motion.
         opacity: root.mediaOpacity
+    }
+
+    // One clock serves both layers. It starts in the media layer's top slot and
+    // morphs (position, size, colours) into the password layer's clock as the
+    // reveal grows, unwinding on the way back. Center.qml keeps an invisible
+    // instance only so the password row stays in its usual place.
+    Clock {
+        id: heroClock
+
+        readonly property real mediaUiScale: Math.max(0.72, Math.min(1, root.screenHeight / 1440))
+        readonly property real mediaTop: root.height * 0.055 + dateLift
+
+        x: (root.width - width) / 2
+        y: mediaTop + (center.y - mediaTop) * root.reveal - root.height * 0.34 * (1 - root.contentProgress)
+        width: implicitWidth
+        height: implicitHeight
+        visible: root.mediaMode && root.contentProgress > 0.001
+        opacity: root.contentProgress
+        centerScale: center.centerScale
+        mediaScale: heroClock.mediaUiScale
+        morph: root.reveal
     }
 
     Center {

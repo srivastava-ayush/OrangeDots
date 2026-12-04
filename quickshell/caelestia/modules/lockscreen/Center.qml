@@ -23,6 +23,9 @@ ColumnLayout {
         objectName: "lockClock"
         Layout.alignment: Qt.AlignHCenter
         centerScale: root.centerScale
+        // The media layer draws its own clock (which morphs into this one), so
+        // keep this instance in the layout for geometry but not visible.
+        opacity: root.lock.mediaMode ? 0 : 1
         transform: Translate {
             y: -root.lock.screenHeight * 0.75 * (1 - root.lock.contentProgress)
         }

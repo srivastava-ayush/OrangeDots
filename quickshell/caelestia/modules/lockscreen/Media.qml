@@ -29,7 +29,6 @@ Item {
     // One reversible stage shared by entrance, exit, and layer swipes. Taking
     // the larger of the two avoids doubling the travel mid-swipe during lock.
     readonly property real travel: Math.max(0, Math.min(1, Math.max(1 - entrance, reveal)))
-    readonly property real timeTravel: height * 0.34
     readonly property real contentTravel: height * 0.06
     readonly property real artTravel: height * 0.4
     readonly property bool hasDuration: Number.isFinite(player?.length) && (player?.length ?? 0) > 0 && player.length <= 2147483647
@@ -96,32 +95,6 @@ Item {
                 position: 1.0
                 color: "#cc000000"
             }
-        }
-    }
-
-    // Clock stays visible on this layer too, like a phone lock screen. It enters
-    // from above on unlock and slides back up as the password layer takes over.
-    Column {
-        anchors.top: parent.top
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.topMargin: root.height * 0.055
-        spacing: Tokens.spacing.extraSmall
-        transform: Translate {
-            y: -root.timeTravel * root.travel
-        }
-
-        StyledText {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDateTime(Time.date, "dddd, d MMMM")
-            color: Qt.rgba(1, 1, 1, 0.7)
-            font: Tokens.font.label.builders.medium.scale(root.uiScale).build()
-        }
-
-        StyledText {
-            anchors.horizontalCenter: parent.horizontalCenter
-            text: GlobalConfig.services.useTwelveHourClock ? Qt.formatDateTime(Time.date, "h:mm AP") : Qt.formatDateTime(Time.date, "HH:mm")
-            color: "#ffffff"
-            font: Tokens.font.headline.builders.medium.scale(2.4 * root.uiScale).width(30).build()
         }
     }
 
@@ -350,7 +323,7 @@ Item {
 
         StyledText {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: qsTr("Swipe up or press ↑ to unlock")
+            text: qsTr("Swipe up or type to unlock")
             color: Qt.rgba(1, 1, 1, 0.5)
             font: Tokens.font.label.builders.medium.scale(root.uiScale).build()
         }
