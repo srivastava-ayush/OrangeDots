@@ -221,7 +221,7 @@ The highest-leverage knobs are the 13 curves and 12 durations in `tokens.hpp` (o
 
 After changing motion, run `hyprctl reload` before judging the compositor, then check:
 
-1. Open and close a taskbar popout — it should scale from ~0.94 and fade from its anchor, with no vertical lift.
+1. Open and close a taskbar popout — it should scale from ~0.94 and fade from its anchor, with no vertical lift, and its content should pull into focus from a slight blur. Sweeping across status icons should feel like one continuous defocus/refocus.
 2. Interrupt the sidebar while it is closing and reopen it — the spring should reverse without a jump.
 3. Drag a slider — the fill should track directly; only the release/knob should ease.
 4. Rapid-switch workspaces 1–5 — entrance 450 ms, exit 250 ms, no visible snap.

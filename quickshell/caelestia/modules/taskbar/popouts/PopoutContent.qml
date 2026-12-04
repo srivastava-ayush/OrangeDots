@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import "./kblayout"
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Services.SystemTray
 import Caelestia.Config
@@ -239,5 +240,19 @@ Item {
         opacity: popout.revealStage
         transformOrigin: popout.hangsFromBottom ? Item.BottomLeft : Item.TopLeft
         scale: 0.94 + 0.06 * popout.revealStage
+
+        // Focus pull: the inner card is soft while it is in flight and sharpens
+        // as it lands. The outgoing and incoming cards run the same stage in
+        // opposite directions, so a menu switch reads as one defocus/refocus
+        // instead of two hard crossfades. The layer only exists during the
+        // transition, and the blur stays small so text is still legible.
+        readonly property real contentBlur: (1 - popout.revealStage) * 0.45
+        layer.enabled: popout.opacity > 0.001 && popout.opacity < 0.999
+        layer.effect: MultiEffect {
+            blurEnabled: true
+            blur: popout.contentBlur
+            blurMax: 20
+            blurMultiplier: 1
+        }
     }
 }

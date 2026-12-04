@@ -209,7 +209,11 @@ numbers:
   out of its taskbar icon rather than sliding in from above. Opening and closing
   are separate roles switched *before* retargeting: `Panel` (6.0 / 0.62) →
   `PanelClose` (8.0 / 0.75), `Launcher` (2.2 / 0.22) → `LauncherClose`
-  (5.4 / 0.50), `Reveal` → `Dismiss` on the dashboard.
+  (5.4 / 0.50), `Reveal` → `Dismiss` on the dashboard. Status-menu content also
+  gets a focus pull: while a card is in flight its inner layer is blurred
+  (up to ~9 px, `blurMax 20 × blur 0.45`) and sharpens as the stage lands, so a
+  switch reads as one defocus/refocus. The effect layer only exists
+  mid-transition, never at rest.
 - **Media island** (`modules/desktop/MediaIsland.qml`): `role:
   SpringAnim.Island` (3.4 / 0.30) opening, `SpringAnim.Dismiss` (4.0 / 0.40)
   closing, `epsilon: 0.002`. Crucially, **one** `revealProgress` value owns the
