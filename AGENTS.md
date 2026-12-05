@@ -32,6 +32,8 @@ quickshell/
     components/       Reusable styled widgets (StyledRect, StyledText, MaterialIcon...)
     utils/            Icons.qml, Paths.qml, Searcher.qml, scripts/ ...
 scripts/              Safe config installer and source/install layout checker
+packages/             pacman/AUR package lists consumed by bootstrap.sh and README
+bootstrap.sh          One-command first install: packages, CLI, native build, configs
 tests/                Isolated config-linking / fresh-export / CMake install tests
 docs/STRUCTURE.md     Source map, rename map, and runtime compatibility boundary
 ```

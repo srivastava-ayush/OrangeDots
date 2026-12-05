@@ -28,26 +28,96 @@
 
 ## ⚡ Quick start
 
-Already running **Hyprland** with the [dependencies](#step-1--install-arch-packages) installed? Three steps:
+On **Arch Linux**, one script covers the whole first install: preflight checks, packages, the `orangeos` CLI, the native modules, fonts and the config links.
+
+### Automated path (recommended)
 
 ```bash
-# 1. Get the code and link the shell
 git clone https://github.com/srivastava-ayush/OrangeDots.git ~/OrangeDots
 cd ~/OrangeDots
-bash install.sh --dry-run     # preview first
-bash install.sh               # link shell + seed missing presets
 
-# 2. Build the native modules
-cmake -S quickshell/caelestia -B quickshell/caelestia/build -G Ninja \
-  -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
-  '-DENABLE_MODULES=extras;plugin;m3shapes' -DVERSION=1.0.0
-cmake --build quickshell/caelestia/build --parallel 2
-sudo cmake --install quickshell/caelestia/build
+bash bootstrap.sh --dry-run   # preview every phase, change nothing
 
-# 3. Try it
-qs -c caelestia -n            # test run (Ctrl+C to stop)
-orangeos shell -d             # start for real
+# Pick one:
+bash bootstrap.sh             # shell only
+bash bootstrap.sh --full      # shell + personal Hyprland dotfiles
 ```
+
+`bootstrap.sh` runs these phases in order:
+
+| # | Phase | What it does |
+|---|---|---|
+| 1 | **Preflight** | Checks Arch, non-root, `sudo`, `git`, `python3`, the CMake toolchain, `pkg-config`, Qt libs, `qs` and `hyprctl`. Warns instead of silently continuing where possible. |
+| 2 | **Official packages** | `sudo pacman -S --needed …` from [`packages/pacman.txt`](packages/pacman.txt). |
+| 3 | **AUR packages** | Detects `paru` / `yay` and installs from [`packages/aur.txt`](packages/aur.txt) (`quickshell-git`, `libcava`, Material Symbols, Rubik). |
+| 4 | **CLI** | Installs `orangeos-cli` with `pipx`, then `uv`, then an isolated venv plus a `~/.local/bin/orangeos` wrapper. Never `pip --user`. |
+| 5 | **Native modules** | CMake configure/build/install for `extras;plugin;m3shapes`. Stamps the git revision so unchanged builds are skipped. |
+| 6 | **Fonts** | Checks the expected font families and refreshes `fc-cache`. |
+| 7 | **Configs** | Calls `install.sh`, which backs up conflicts, seeds only missing presets and links the shell (plus `hypr/` with `--full`). |
+
+The package lists are plain text files, so they stay reviewable and match the manual steps below. `bootstrap.sh` asks for `sudo` only for package installation and the native install, and `--yes` only skips package-tool confirmations.
+
+**Useful flags** (`bash bootstrap.sh --help` lists them all):
+
+| Flag | Effect |
+|---|---|
+| `--dry-run` | Preview, change nothing |
+| `--full` | Also link the personal Hyprland dotfiles |
+| `--no-packages` · `--no-aur` · `--no-cli` · `--no-build` · `--no-fonts` | Skip that phase |
+| `--rebuild-native` | Rebuild the native modules even if the stamp says they're current |
+| `--system-update` | Update the system before installing packages |
+| `--install-aur-helper` | Install an AUR helper if none is found |
+| `--yes` | Skip package-tool confirmations |
+
+```bash
+# Just rebuild the native modules
+bash bootstrap.sh --no-packages --no-aur --no-cli --rebuild-native
+
+# Just link the configs
+bash bootstrap.sh --no-packages --no-aur --no-cli --no-build --no-fonts
+```
+
+### Config-only path
+
+If the dependencies and native modules are already installed:
+
+```bash
+bash install.sh --dry-run   # preview
+bash install.sh             # shell only
+bash install.sh --full      # shell + Hyprland dotfiles
+```
+
+`install.sh` never runs `sudo`, package managers or CMake, and never starts the shell.
+
+### Still manual after bootstrap
+
+These are intentionally not automated yet:
+
+1. **Enable services** if you need them:
+   ```bash
+   sudo systemctl enable --now NetworkManager.service   # only if it manages your network
+   sudo systemctl enable --now bluetooth.service
+   ```
+2. **Optional features:** `gpu-screen-recorder`, `power-profiles-daemon`, `kdeconnect`, a polkit agent, DDC/CI permissions (see [Step 6](#step-6--enable-services-and-optional-features)).
+3. **Overview plugin** (only if you use its binds, see [Set up the overview plugin](#2--set-up-the-overview-plugin-if-using-its-binds)):
+   ```bash
+   hyprpm add https://github.com/yayuuu/hyprland-scroll-overview.git
+   hyprpm enable scrolloverview
+   ```
+4. **Set a wallpaper:**
+   ```bash
+   orangeos wallpaper -f ~/Pictures/Wallpapers/your-image.jpg
+   ```
+5. **Test, then start:**
+   ```bash
+   qs -c caelestia -n        # foreground test; Ctrl+C while unlocked
+   orangeos shell -d
+   ```
+6. **With `--full`:** start a new Hyprland session (or reload) so autostart and keybinds apply.
+7. **Review hardware-specific assumptions** in `hypr/modules/monitors.lua` and your app choices in `hypr/modules/settings.lua`.
+
+> [!NOTE]
+> The old step-by-step sequence is still documented under [Installation](#-installation) (Steps 1–9). It points at the same `packages/*.txt` lists, so it stays consistent with `bootstrap.sh`.
 
 > [!IMPORTANT]
 > Keep a working terminal and a way back to a TTY. Back up your existing config before replacing it. Test password unlock before relying on the lock screen. **Never run Quickshell as root.**
@@ -97,9 +167,12 @@ Other distributions aren't covered. The bundled Hyprland config uses the **Lua A
 
 ## 🛠 Installation
 
+> [!NOTE]
+> **Manual reference.** This is the step-by-step equivalent of [`bootstrap.sh`](#-quick-start): Steps 1–2 are phases 2–3, Step 3 is phase 7, Step 4 is phase 5 and Step 5 is phase 6. Use it if you'd rather run each stage yourself, or to see exactly what the script does. The package lists in `packages/*.txt` are the single source of truth for both.
+
 ### Step 1 · Install Arch packages
 
-Update first, and avoid partial upgrades:
+Update first, and avoid partial upgrades. The canonical list lives in [`packages/pacman.txt`](packages/pacman.txt) (keep this section in sync):
 
 ```bash
 sudo pacman -Syu
@@ -137,20 +210,34 @@ Or log out and back in after installing.
 
 ### Step 2 · Install AUR dependencies
 
-With an AUR helper such as `yay`:
+With an AUR helper such as `yay` (the list lives in [`packages/aur.txt`](packages/aur.txt)):
 
 ```bash
-yay -S --needed quickshell-git libcava ttf-material-symbols-variable-git
+yay -S --needed quickshell-git libcava ttf-material-symbols-variable-git ttf-rubik-vf
 ```
 
 Review the build files and prompts. `libcava` is required by the native audio visualizer; the `cava` executable alone doesn't guarantee its development library.
 
-**You don't need a separate CLI package.** The command-line companion ships in this repo as `orangeos-cli`. Install it after cloning (Step 3):
+**You don't need a separate CLI package.** The command-line companion ships in this repo as `orangeos-cli`. Once the repo is cloned (Step 3), install it in an isolated environment so it doesn't fight Arch's PEP 668 system Python:
 
 ```bash
-python3 -m pip install --user ./orangeos-cli
-# or, without installing: symlink bin/orangeos into ~/.local/bin
+# Preferred: pipx or uv if you have them
+pipx install --force ./orangeos-cli
+# or
+uv tool install --force ./orangeos-cli
 ```
+
+Without either, `bootstrap.sh` creates a dedicated venv under `${XDG_DATA_HOME:-$HOME/.local/share}/orangeos/venv` and a `~/.local/bin/orangeos` wrapper. To do it by hand:
+
+```bash
+python3 -m venv ~/.local/share/orangeos/venv
+~/.local/share/orangeos/venv/bin/pip install ./orangeos-cli
+mkdir -p ~/.local/bin
+ln -sf ~/.local/share/orangeos/venv/bin/orangeos ~/.local/bin/orangeos
+# make sure ~/.local/bin is on PATH
+```
+
+Avoid `pip install --user ./orangeos-cli`: on current Arch it fails unless you pass `--break-system-packages`, which is not recommended.
 
 It provides the `orangeos` command for wallpaper, schemes, recording, emoji, clipboard and shell control.
 
@@ -173,7 +260,7 @@ The installer:
 - ✅ seeds only **missing** JSON presets
 - ❌ does **not** install packages, build native modules, or restart your session
 
-For the full dotfiles, use `bash install.sh --full` (preview with `--full --dry-run`).
+`install.sh` never runs `sudo`, package managers or CMake, and never starts the shell. For the full dotfiles, use `bash install.sh --full` (preview with `--full --dry-run`). To run every install phase in one go, use `bash bootstrap.sh` / `bash bootstrap.sh --full` from the repo root: it calls this installer for phase 7 (config links) after packages, CLI, native build and fonts.
 
 <details>
 <summary><b>Manual installation (equivalent)</b></summary>
@@ -225,7 +312,7 @@ pkg-config --modversion Qt6Core Qt6WaylandClient wayland-client libqalculate lib
 pkg-config --exists libcava || pkg-config --exists cava
 ```
 
-Build from the bundled source:
+Build from the bundled source (or let `bootstrap.sh` do this phase, including the stamp that skips unchanged rebuilds):
 
 ```bash
 repo="$HOME/OrangeDots"
@@ -385,7 +472,7 @@ A startup handler only runs on the **next session start**; use `orangeos shell -
 
 ### 1 · Adapt the config first
 
-Review `hypr/hyprland.lua` and the refresh-rate script before linking:
+Review `hypr/hyprland.lua`, the Lua modules it loads (notably `hypr/modules/monitors.lua` and `hypr/modules/settings.lua`) and the refresh-rate script before linking:
 
 | Setting | Current assumption | Change to |
 |---|---|---|
@@ -551,7 +638,9 @@ git -C "$repo" pull --ff-only
 - With conflicting local edits, commit or back them up and resolve them. **Don't hard-reset.**
 - Don't reseed live JSON over your preferences on every update.
 - QML-only changes usually hot-reload. For a clean restart: `orangeos shell -r`
-- After native-source, Qt or Quickshell ABI changes, repeat [Step 4](#step-4--build-and-install-the-native-modules), then restart. A Qt upgrade may also require rebuilding `quickshell-git`.
+- After native-source, Qt or Quickshell ABI changes, repeat [Step 4](#step-4--build-and-install-the-native-modules), then restart. A Qt upgrade may also require rebuilding `quickshell-git`. `bash bootstrap.sh --no-packages --no-aur --no-cli --rebuild-native` rebuilds and reinstalls just the native modules.
+- To re-link configs only (no packages, CLI, build or fonts): `bash bootstrap.sh --no-packages --no-aur --no-cli --no-build --no-fonts`, or simply `bash install.sh`.
+- `bootstrap.sh` stamps `${XDG_STATE_HOME:-$HOME/.local/state}/orangedots/native.rev` with the commit it built, so a normal run skips an unchanged native build.
 - Update Hyprland plugins separately when Hyprland changes.
 
 ---
@@ -641,8 +730,10 @@ node --test quickshell/caelestia/tests/weather.test.cjs
 | Path | Purpose |
 |---|---|
 | `install.sh`, `scripts/install.py` | Safe shell/full-dotfiles linking and preset seeding |
+| `bootstrap.sh`, `packages/` | Full first-install orchestrator and its package lists |
 | `caelestia/*.json` | First-install shell, token and CLI presets |
-| `hypr/hyprland.lua` | Personal Hyprland config (Lua) |
+| `hypr/hyprland.lua` | Personal Hyprland config (Lua) entry point; loads the modules below |
+| `hypr/modules/` | Hyprland Lua modules (monitors, settings, autostart, animations, …) |
 | `hypr/scheme/current.lua` | Hyprland-side colour palette |
 | `hypr/scripts/` | Shell toggle, Spotify scratchpad, hardware-specific refresh modes |
 | `quickshell/caelestia/shell.qml` | Orange OS shell entry point |

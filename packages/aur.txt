@@ -1,0 +1,5 @@
+# AUR packages used by bootstrap.sh.
+quickshell-git
+libcava
+ttf-material-symbols-variable-git
+ttf-rubik-vf

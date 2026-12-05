@@ -24,7 +24,9 @@ class InstallationTests(unittest.TestCase):
         cls.checkout.mkdir(parents=True)
         for name in ("hypr", "caelestia", "quickshell", "scripts"):
             shutil.copytree(REPO / name, cls.checkout / name, ignore=shutil.ignore_patterns("build", ".git", ".direnv", ".cache", "__pycache__"))
+        shutil.copytree(REPO / "packages", cls.checkout / "packages")
         shutil.copy2(REPO / "install.sh", cls.checkout / "install.sh")
+        shutil.copy2(REPO / "bootstrap.sh", cls.checkout / "bootstrap.sh")
 
     @classmethod
     def tearDownClass(cls):
@@ -48,6 +50,33 @@ class InstallationTests(unittest.TestCase):
         else:
             self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         return result
+
+    def bootstrap(self, *options, success=True):
+        result = subprocess.run([
+            "bash", str(self.checkout / "bootstrap.sh"),
+            "--config-home", str(self.config), "--backup-dir", str(self.backup), *options,
+        ], cwd=self.base, env=self.env, capture_output=True, text=True, timeout=60)
+        if success:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        else:
+            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        return result
+
+    def test_bootstrap_dry_run_creates_nothing(self):
+        result = self.bootstrap("--dry-run", "--full")
+        self.assertFalse(self.config.exists())
+        self.assertFalse(self.backup.exists())
+        self.assertFalse((self.base / "state").exists())
+        self.assertFalse((self.base / "new home/.local/bin/orangeos").exists())
+        self.assertIn("Dry run complete", result.stdout)
+
+    def test_bootstrap_skip_flags_delegate_to_config_installer(self):
+        result = self.bootstrap("--no-packages", "--no-aur", "--no-cli", "--no-build", "--no-fonts")
+        shell = self.config / "quickshell/caelestia"
+        self.assertTrue(shell.is_symlink())
+        self.assertEqual(shell.resolve(), self.checkout / "quickshell/caelestia")
+        self.assertIn("Skipping official packages", result.stdout)
+        self.assertIn("Configuration links", result.stdout)
 
     def test_fresh_shell_install_from_another_location(self):
         self.install()

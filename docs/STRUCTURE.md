@@ -4,7 +4,7 @@
 
 | Working on… | Open… |
 |---|---|
-| A first installation or config links | `install.sh`, `scripts/install.py`, and the root `README.md` |
+| A first installation or config links | `bootstrap.sh`, `packages/`, `install.sh`, `scripts/install.py`, and the root `README.md` |
 | Hyprland entry point / module load order | `hypr/hyprland.lua` — **Lua**, not `.conf` syntax |
 | Apps and helper paths | `hypr/modules/settings.lua` |
 | Alt+Tab overlay / MRU selection / keyboard handling | `quickshell/caelestia/modules/switcher/` |
