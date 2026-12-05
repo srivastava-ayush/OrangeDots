@@ -19,11 +19,10 @@ Slider {
         radius: Tokens.rounding.full
 
         StyledRect {
-            anchors.left: parent.left
-            anchors.right: parent.right
-
-            y: root.handle.y
-            implicitHeight: parent.height - y
+            x: 0
+            y: root.orientation === Qt.Horizontal ? 0 : root.handle.y
+            width: root.orientation === Qt.Horizontal ? root.handle.x + root.handle.width / 2 : parent.width
+            height: root.orientation === Qt.Horizontal ? parent.height : parent.height - y
 
             color: Colours.palette.m3secondary
             radius: parent.radius
@@ -35,9 +34,12 @@ Slider {
 
         property alias moving: icon.moving
 
-        y: root.visualPosition * (root.availableHeight - height)
-        implicitWidth: root.width
-        implicitHeight: root.width
+        readonly property real handleSize: root.orientation === Qt.Horizontal ? root.height : root.width
+
+        x: root.orientation === Qt.Horizontal ? root.visualPosition * (root.availableWidth - width) : 0
+        y: root.orientation === Qt.Horizontal ? 0 : root.visualPosition * (root.availableHeight - height)
+        implicitWidth: handleSize
+        implicitHeight: handleSize
 
         Elevation {
             anchors.fill: parent

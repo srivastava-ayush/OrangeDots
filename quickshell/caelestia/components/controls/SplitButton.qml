@@ -17,6 +17,9 @@ Row {
     property int type: SplitButton.Filled
     property bool disabled
     property bool menuOnTop
+    // Open the menu by hovering the expand button and close it when the pointer
+    // leaves the button or the menu, instead of requiring a click.
+    property bool expandOnHover
     property string fallbackIcon
     property string fallbackText
     property real minLeftWidth
@@ -113,7 +116,17 @@ Row {
             rect.bottomLeftRadius: parent.bottomLeftRadius
             color: root.textColour
             disabled: root.disabled
-            onClicked: root.expanded = !root.expanded
+            onClicked: {
+                if (!root.expandOnHover)
+                    root.expanded = !root.expanded;
+            }
+        }
+
+        readonly property bool hovered: root.expandOnHover && expandStateLayer.containsMouse
+
+        onHoveredChanged: {
+            if (hovered && !root.disabled)
+                root.expanded = true;
         }
 
         MaterialIcon {
@@ -147,5 +160,6 @@ Row {
         attachSideY: root.menuOnTop ? Menu.Top : Menu.Bottom
         thisSideY: root.menuOnTop ? Menu.Bottom : Menu.Top
         marginY: Tokens.spacing.small * (root.menuOnTop ? -1 : 1)
+        closeOnHoverExit: root.expandOnHover
     }
 }

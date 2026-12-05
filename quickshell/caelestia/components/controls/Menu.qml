@@ -30,6 +30,30 @@ MouseArea {
     property list<MenuItem> items
     property MenuItem active: items[0] ?? null
     property bool expanded
+    // Hover mode: collapse as soon as the pointer leaves both the anchor and the
+    // open panel (used by hover-opened dropdowns such as the media selector).
+    property bool closeOnHoverExit
+
+    // The Menu fills its parent window, so it can tell whether the pointer is
+    // still over the anchor or the panel even while it covers everything else.
+    readonly property bool pointerOverAnchor: {
+        if (!closeOnHoverExit || !attachTo)
+            return false;
+        const p = attachTo.mapToItem(root, 0, 0);
+        const m = Tokens.spacing.medium;
+        return root.mouseX >= p.x - m && root.mouseX <= p.x + attachTo.width + m && root.mouseY >= p.y - m && root.mouseY <= p.y + attachTo.height + m;
+    }
+    readonly property bool pointerOverPanel: {
+        if (!closeOnHoverExit)
+            return false;
+        const m = Tokens.spacing.medium;
+        return root.mouseX >= menu.x - m && root.mouseX <= menu.x + menu.width + m && root.mouseY >= menu.y - m && root.mouseY <= menu.y + menu.height + m;
+    }
+
+    function updateHoverClose(): void {
+        if (expanded && closeOnHoverExit && !pointerOverAnchor && !pointerOverPanel)
+            expanded = false;
+    }
 
     signal itemSelected(item: MenuItem)
 
@@ -44,6 +68,7 @@ MouseArea {
     hoverEnabled: expanded
     cursorShape: expanded ? Qt.ArrowCursor : undefined
     onClicked: expanded = false
+    onPositionChanged: updateHoverClose()
 
     opacity: expanded ? 1 : 0
     layer.enabled: opacity < 1

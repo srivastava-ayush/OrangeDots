@@ -1,11 +1,24 @@
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
+import qs.components.controls
 import qs.services
 import qs.modules.settings.common
 
 PageBase {
     id: root
+
+    readonly property var positionValues: ["center-right", "center-bottom"]
+    readonly property list<MenuItem> positionItems: [
+        MenuItem {
+            text: qsTr("Center right")
+            icon: "dock_to_right"
+        },
+        MenuItem {
+            text: qsTr("Center bottom")
+            icon: "dock_to_bottom"
+        }
+    ]
 
     title: qsTr("On-screen display")
     isSubPage: true
@@ -28,6 +41,15 @@ PageBase {
             subtext: qsTr("Show volume, brightness and microphone overlays")
             checked: Config.osd.enabled
             onToggled: GlobalConfig.osd.enabled = checked
+        }
+
+        SelectRow {
+            objectName: "osdPosition"
+            label: qsTr("Position")
+            subtext: qsTr("Which screen edge the overlay slides out from")
+            menuItems: root.positionItems
+            active: root.positionItems[Math.max(0, root.positionValues.indexOf(Config.osd.position))]
+            onSelected: item => GlobalConfig.osd.position = root.positionValues[root.positionItems.indexOf(item)]
         }
 
         StepperRow {

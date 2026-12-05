@@ -86,6 +86,16 @@ CustomMouseArea {
         return x > Math.min(width - Config.border.minThickness, panels.x + panel.x) && withinPanelHeight(panel, x, y);
     }
 
+    // The OSD anchors its hit area to the visible part of its slot. It rests
+    // collapsed on the right or bottom edge, so mirror inRightPanel vertically
+    // when it is configured to center bottom.
+    function inOsdPanel(x: real, y: real): bool {
+        const panel = panels.osdWrapper;
+        if (Config.osd.position !== "center-bottom")
+            return inRightPanel(panel, x, y);
+        return y > Math.min(height - Config.border.minThickness, panels.y + panel.y) && withinPanelWidth(panel, x, y);
+    }
+
     function inTopPanel(panel: Item, x: real, y: real): bool {
         // The dashboard and media island morph their own height, but their
         // closed pills are invisible: only the configured top strip should
@@ -178,7 +188,7 @@ CustomMouseArea {
         const dragY = y - dragStart.y;
 
         if (fullscreen) {
-            root.panels.osd.hovered = inRightPanel(panels.osdWrapper, x, y);
+            root.panels.osd.hovered = inOsdPanel(x, y);
             return;
         }
 
@@ -198,7 +208,7 @@ CustomMouseArea {
         }
 
         // Show osd on hover
-        const showOsd = !screenState.ai && inRightPanel(panels.osdWrapper, x, y);
+        const showOsd = !screenState.ai && inOsdPanel(x, y);
 
         // Always update visibility based on hover if not in shortcut mode
         if (!osdShortcutActive) {
@@ -323,7 +333,7 @@ CustomMouseArea {
 
                 // Also hide dashboard and OSD if they're not being hovered
                 const inDashboardArea = root.inTopPanel(root.panels.dashboard, root.mouseX, root.mouseY);
-                const inOsdArea = root.inRightPanel(root.panels.osdWrapper, root.mouseX, root.mouseY);
+                const inOsdArea = root.inOsdPanel(root.mouseX, root.mouseY);
 
                 if (!inDashboardArea && !root.panels.dashboard.notesActive) {
                     root.screenState.dashboard = false;
@@ -364,7 +374,7 @@ CustomMouseArea {
         function onOsdChanged() {
             if (root.screenState.osd) {
                 // OSD became visible, immediately check if this should be shortcut mode
-                const inOsdArea = root.inRightPanel(root.panels.osdWrapper, root.mouseX, root.mouseY);
+                const inOsdArea = root.inOsdPanel(root.mouseX, root.mouseY);
                 if (!inOsdArea) {
                     root.osdShortcutActive = true;
                 }

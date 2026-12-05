@@ -159,15 +159,15 @@ PageBase {
 
             IconTextButton {
                 icon: "palette"
-                objectName: "shellTintSettings"
-                text: qsTr("Shell tint")
+                objectName: "shellColorsSettings"
+                text: qsTr("Shell Colors")
                 font: Tokens.font.body.large
                 isRound: true
                 shapeMorph: true
                 type: IconTextButton.Tonal
                 horizontalPadding: Tokens.padding.extraLarge
                 verticalPadding: Tokens.padding.medium
-                onClicked: root.nState.openSubPage(3) // Shell tint page
+                onClicked: root.nState.openSubPage(3) // Shell Colors page
             }
         }
 
@@ -201,20 +201,12 @@ PageBase {
         }
 
         NavRow {
-            objectName: "coloursSettings"
-            first: true
-            icon: "palette"
-            text: qsTr("Colours")
-            subtext: qsTr("Scheme library, variant, dark or light mode")
-            onClicked: root.nState.openSubPage(4) // Colours page
-        }
-
-        NavRow {
             objectName: "interfaceSettings"
+            first: true
             icon: "tune"
             text: qsTr("Interface")
             subtext: qsTr("Rounding, spacing, fonts, animation")
-            onClicked: root.nState.openSubPage(5) // Interface page
+            onClicked: root.nState.openSubPage(4) // Interface page
         }
 
         NavRow {
@@ -223,7 +215,7 @@ PageBase {
             icon: "desktop_windows"
             text: qsTr("Desktop")
             subtext: qsTr("Desktop clock and audio visualiser")
-            onClicked: root.nState.openSubPage(6) // Desktop page
+            onClicked: root.nState.openSubPage(5) // Desktop page
         }
     }
 }

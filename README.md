@@ -60,7 +60,7 @@ orangeos shell -d             # start for real
 |---|---|
 | 🧱 **Taskbar** | Left or top orientation. Three styles: **Unified** (default), **Three notches**, **Center notch**. |
 | 🔔 **Notifications** | Bell in the status group with a hover popout. Banners are kept separate from history. |
-| 🎨 **Theming** | Material 3 colours from your wallpaper, adjustable transparency and tint. **VOID** preset = pure black. |
+| 🎨 **Theming** | Material 3 colours from your wallpaper, adjustable transparency and tint. **VOID** preset = pure black, **TRANSLUCENT** = frosted glass. |
 | 📊 **Dashboard** | Weather, recording controls, utility cards, performance info, phone integration, Calendar tab with notes and optional Google Calendar (iCal). |
 | 🎥 **Screen recording** | Native resolution, `ultra` preset, no downscaling. Quality, codec, fps and cursor are configurable. |
 | ⚙️ **Nexus** | One in-shell settings overlay for everything above. |
@@ -444,7 +444,7 @@ Open **Nexus** with `orangeos shell nexus open` (or `SUPER+X` with the bundled b
 | Notification bell/shade and hover behavior | **Panels → Taskbar → Notification shade** |
 | Status icons and order | **Panels → Taskbar → Status icons** |
 | Center notch size | **Panels → Taskbar → Center notch size** |
-| Tint, VOID, presets, strength, reset | **Wallpaper & style → Shell tint** |
+| Scheme, tint, VOID / TRANSLUCENT / DEFAULT presets, strength, reset | **Wallpaper & style → Shell Colors** |
 | Wallpaper, transparency, dark/light | **Wallpaper & style** |
 | Weather visibility, location, units | **Panels → Dashboard** |
 | Utility cards, overview hot corner | **Panels → Dashboard → Utilities** |

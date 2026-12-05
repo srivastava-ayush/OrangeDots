@@ -196,7 +196,7 @@ saves changes.
 
 | Page / area | Implemented controls |
 |---|---|
-| **Desktop & style** | Wallpaper enablement, local/category browsing, image-file selection, random wallpaper, transparency, and light/dark theme. The dedicated Colours subpage is unfinished. |
+| **Desktop & style** | Wallpaper enablement, local/category browsing, image-file selection, random wallpaper, transparency, light/dark theme, and a unified **Shell Colors** page for schemes and shell tint. |
 | **Network** | Wi-Fi radio control, available/saved network lists, filters for saved/secured/2.4 GHz/5 GHz networks, password entry, hidden/open/personal-security network creation, connect/disconnect/forget, autoconnect, connection information, and IPv4/DNS configuration. |
 | **Ethernet subpages** | Interface/connection information, connect/disconnect, IPv4 method, manual address/gateway, DNS, and apply controls. |
 | **VPN** | Add/edit/delete/select providers, connect/disconnect, interface/status information, statistics/ping, built-in command templates for WireGuard/WARP/Tailscale/NetBird, and custom connect/disconnect commands. External providers must be installed/configured. |
@@ -247,7 +247,7 @@ saves changes.
 ### Power, idle, and hardware controls
 
 - Speaker and microphone volume/mute state, default-device selection, application-stream controls, output cycling, and device-change toasts through PipeWire.
-- An on-screen display with interactive volume, optional microphone, and optional per-screen brightness sliders; it reacts to changes and supports wheel adjustment.
+- An on-screen display with interactive volume, optional microphone, and optional per-screen brightness sliders; it reacts to changes, supports wheel adjustment, and can sit centered on the right or bottom edge.
 - Brightness via `brightnessctl`, DDC/CI via `ddcutil`, and optional Apple Studio Display support via `asdbctl`; monitor selection supports active output, name, ID, model, or serial.
 - Idle dimming and brightness restoration, with animated transitions and respect for manual brightness adjustments made while dimmed.
 - Configurable idle locking/sleep, audio-playback and charging exemptions, and Wayland idle inhibition through Caffeine.
@@ -369,7 +369,7 @@ All paths below are relative to **`quickshell/caelestia/`**. Every QML file unde
 | `modules/settings/pages/panels/` | `AllApps.qml`, `AppInfo.qml`, `DashboardPanel.qml`, `LauncherPanel.qml`, `NotificationShadePanel.qml`, `TaskbarPanel.qml`, `SidebarPanel.qml`, `SidebarSidePanel.qml`, `SidebarModulesPanel.qml`, `SidebarCalendarPanel.qml` | Shell-panel configuration, launcher app browsing/per-app settings; no standalone Utilities page. |
 | `modules/settings/pages/panels/taskbar/` | `BarActiveWindow.qml`, `BarClock.qml`, `BarStatusIcons.qml`, `BarTray.qml`, `BarWorkspaces.qml` | Taskbar component settings. |
 | `modules/settings/pages/services/` | `NotificationsPage.qml`, `RecorderPanel.qml` | Notification, toast, and screen-recorder configuration. |
-| `modules/settings/pages/wallandstyle/` | `ColourSelect.qml`, `WallpaperCategory.qml`, `WallpaperSelect.qml` | Wallpaper browsing and the unfinished colour-selection page. |
+| `modules/settings/pages/wallandstyle/` | `ShellColorsPage.qml`, `WallpaperCategory.qml`, `WallpaperSelect.qml`, `InterfacePage.qml`, `DesktopPage.qml` | Wallpaper browsing, the unified scheme/tint page, and interface/desktop appearance controls. |
 | `modules/notifications/banners/` | `BannerList.qml`, `BannerWrapper.qml`, `NotificationBanner.qml` | Transient notification popup stack. |
 | `modules/notifications/shade/` | `NotificationActions.qml`, `NotificationCard.qml`, `NotificationDock.qml`, `NotificationGroup.qml`, `NotificationGroups.qml`, `NotificationShade.qml`, `ShadeState.qml` | Notification shade, grouped/docked lists, actions, and expansion state. |
 | `modules/onscreendisplay/` | `OsdContent.qml`, `OsdWrapper.qml` | Volume/microphone/brightness OSD and change-driven visibility. |
@@ -563,7 +563,7 @@ External integrations need their own installation, permissions, hardware support
 
 ## Unfinished, legacy, and disconnected pieces
 
-- **Nexus Colours, Updates, and Plugins:** placeholder/under-construction pages. Theme switching through existing controls/launcher/CLI is implemented; those pages are not full colour/package/plugin editors.
+- **Nexus Updates and Plugins:** placeholder/under-construction pages. Theme switching and shell tint live in the unified **Shell Colors** page; Updates and Plugins remain placeholders rather than full package/plugin editors.
 - **Nexus Display page:** only a commented-out registry idea; no implemented display-settings page is registered.
 - **Inherited utilities settings:** settings/schema still describe a separate utilities panel and configurable quick-toggle grid for Wi-Fi/Bluetooth/microphone/settings/Game mode/DND/VPN. The current drawer tree does not instantiate that old grid. Caffeine/Blackout/Game mode and recording are composed directly in `Dash.qml`; the Game mode and Blackout cards are unconditional there.
 - **Taskbar `Power.qml`:** source and a preset `power` entry remain, but `Bar.qml` has no matching `power` delegate. Use the implemented dashboard/session power controls rather than assuming that entry renders.

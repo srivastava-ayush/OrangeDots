@@ -22,14 +22,23 @@ Item {
     required property real brightness
 
     implicitWidth: layout.implicitWidth + Tokens.padding.large + layout.anchors.horizontalCenterOffset * 2
-    implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
+    implicitHeight: layout.implicitHeight + Tokens.padding.large * 2 + layout.anchors.verticalCenterOffset * 2
 
-    ColumnLayout {
+    readonly property bool atBottom: Config.osd.position === "center-bottom"
+    // Bottom placement lays the sliders out horizontally, so each one takes the
+    // other axis's token size.
+    readonly property int sliderWidth: atBottom ? Tokens.sizes.osd.sliderHeight : Tokens.sizes.osd.sliderWidth
+    readonly property int sliderHeight: atBottom ? Tokens.sizes.osd.sliderWidth : Tokens.sizes.osd.sliderHeight
+
+    GridLayout {
         id: layout
 
         anchors.centerIn: parent
-        anchors.horizontalCenterOffset: CUtils.clamp(Tokens.padding.large - Config.border.thickness, 0, Tokens.padding.large) / 2
-        spacing: Tokens.spacing.medium
+        anchors.horizontalCenterOffset: atBottom ? 0 : CUtils.clamp(Tokens.padding.large - Config.border.thickness, 0, Tokens.padding.large) / 2
+        anchors.verticalCenterOffset: atBottom ? CUtils.clamp(Tokens.padding.large - Config.border.thickness, 0, Tokens.padding.large) / 2 : 0
+        columns: atBottom ? 3 : 1
+        rowSpacing: Tokens.spacing.medium
+        columnSpacing: Tokens.spacing.medium
 
         // Speaker volume
         CustomMouseArea {
@@ -40,12 +49,13 @@ Item {
                     Audio.decrementVolume();
             }
 
-            implicitWidth: Tokens.sizes.osd.sliderWidth
-            implicitHeight: Tokens.sizes.osd.sliderHeight
+            implicitWidth: root.sliderWidth
+            implicitHeight: root.sliderHeight
 
             FilledSlider {
                 anchors.fill: parent
 
+                orientation: root.atBottom ? Qt.Horizontal : Qt.Vertical
                 icon: Icons.getVolumeIcon(value, root.muted)
                 value: root.volume
                 to: GlobalConfig.services.maxVolume
@@ -65,12 +75,13 @@ Item {
                         Audio.decrementSourceVolume();
                 }
 
-                implicitWidth: Tokens.sizes.osd.sliderWidth
-                implicitHeight: Tokens.sizes.osd.sliderHeight
+                implicitWidth: root.sliderWidth
+                implicitHeight: root.sliderHeight
 
                 FilledSlider {
                     anchors.fill: parent
 
+                    orientation: root.atBottom ? Qt.Horizontal : Qt.Vertical
                     icon: Icons.getMicVolumeIcon(value, root.sourceMuted)
                     value: root.sourceVolume
                     to: GlobalConfig.services.maxVolume
@@ -94,12 +105,13 @@ Item {
                         monitor.setBrightness(monitor.brightness - GlobalConfig.services.brightnessIncrement);
                 }
 
-                implicitWidth: Tokens.sizes.osd.sliderWidth
-                implicitHeight: Tokens.sizes.osd.sliderHeight
+                implicitWidth: root.sliderWidth
+                implicitHeight: root.sliderHeight
 
                 FilledSlider {
                     anchors.fill: parent
 
+                    orientation: root.atBottom ? Qt.Horizontal : Qt.Vertical
                     icon: `brightness_${(Math.round(value * 6) + 1)}`
                     value: root.brightness
                     onMoved: root.monitor?.setBrightness(value)
@@ -112,10 +124,17 @@ Item {
         required property bool shouldBeActive
 
         asynchronous: true
-        Layout.preferredHeight: shouldBeActive ? Tokens.sizes.osd.sliderHeight : 0
+        Layout.preferredWidth: shouldBeActive ? root.sliderWidth : 0
+        Layout.preferredHeight: shouldBeActive ? root.sliderHeight : 0
         opacity: shouldBeActive ? 1 : 0
         active: opacity > 0
         visible: active
+
+        Behavior on Layout.preferredWidth {
+            Anim {
+                type: Anim.Emphasized
+            }
+        }
 
         Behavior on Layout.preferredHeight {
             Anim {

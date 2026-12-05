@@ -12,9 +12,9 @@ QtObject {
             id: "appearance",
             label: qsTr("Desktop & style"),
             icon: "palette",
-            description: qsTr("Wallpaper, shell tint, colours, interface, desktop"),
+            description: qsTr("Wallpaper, shell colors, interface, desktop"),
             category: "appearance",
-            keywords: ["wallpaper", "background", "theme", "colour", "color", "scheme", "dark", "light", "tint", "transparency", "interface", "rounding", "spacing", "padding", "font", "animation", "desktop", "clock", "visualiser", "visualizer", "appearance"]
+            keywords: ["wallpaper", "background", "theme", "colour", "color", "colors", "scheme", "dark", "light", "tint", "transparency", "interface", "rounding", "spacing", "padding", "font", "animation", "desktop", "clock", "visualiser", "visualizer", "appearance"]
         },
 
         // 2. Panels
@@ -122,22 +122,13 @@ QtObject {
             keywords: ["wallpaper", "background", "image", "picture"]
         },
         {
-            label: qsTr("Shell tint"),
-            description: qsTr("Tint shell surfaces and adjust tint strength"),
-            icon: "format_color_fill",
-            trail: qsTr("Desktop & style"),
-            page: "appearance",
-            subPages: [3],
-            keywords: ["tint", "shell", "background", "colour", "color", "opacity"]
-        },
-        {
-            label: qsTr("Colours"),
-            description: qsTr("Scheme library, variant, dark or light mode"),
+            label: qsTr("Shell Colors"),
+            description: qsTr("Scheme library, variant, dark or light mode, shell tint"),
             icon: "palette",
             trail: qsTr("Desktop & style"),
             page: "appearance",
-            subPages: [4],
-            keywords: ["colour", "color", "scheme", "theme", "dark", "light", "variant", "palette", "material"]
+            subPages: [3],
+            keywords: ["shell", "colors", "colours", "tint", "background", "opacity", "scheme", "theme", "variant", "palette", "dark", "light", "material"]
         },
         {
             label: qsTr("Interface"),
@@ -145,7 +136,7 @@ QtObject {
             icon: "tune",
             trail: qsTr("Desktop & style"),
             page: "appearance",
-            subPages: [5],
+            subPages: [4],
             keywords: ["interface", "rounding", "corner", "spacing", "padding", "font", "text", "animation", "deformation", "border", "smoothing"]
         },
         {
@@ -154,7 +145,7 @@ QtObject {
             icon: "desktop_windows",
             trail: qsTr("Desktop & style"),
             page: "appearance",
-            subPages: [6],
+            subPages: [5],
             keywords: ["desktop", "clock", "visualiser", "visualizer", "audio", "bars", "shadow", "wallpaper", "blur"]
         },
         {
@@ -299,7 +290,7 @@ QtObject {
             trail: qsTr("Services"),
             page: "services",
             subPages: [3],
-            keywords: ["osd", "on-screen display", "overlay", "volume", "brightness", "microphone", "hide delay"]
+            keywords: ["osd", "on-screen display", "overlay", "volume", "brightness", "microphone", "hide delay", "position", "edge", "bottom", "right"]
         },
         {
             label: qsTr("Lock screen"),

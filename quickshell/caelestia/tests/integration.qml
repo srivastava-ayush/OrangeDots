@@ -1609,10 +1609,10 @@ ShellRoot {
                         });
                         break;
                     case 1:
-                        root.find(root.nexusStack.currentItem, "shellTintSettings").clicked();
+                        root.find(root.nexusStack.currentItem, "shellColorsSettings").clicked();
                         break;
                     case 2:
-                        root.check(root.nexusStack.currentItem.title === qsTr("Shell tint"), "Nexus should expose the Shell tint page");
+                        root.check(root.nexusStack.currentItem.title === qsTr("Shell Colors"), "Nexus should expose the unified Shell Colors page");
                         root.find(root.nexusStack.currentItem, "shellTintColour").editingFinished("#173f3b");
                         root.find(root.nexusStack.currentItem, "shellTintStrength").moved(0.72);
                         break;
@@ -1875,28 +1875,34 @@ ShellRoot {
                     case 16: {
                         const page = root.nexusStack.currentItem;
                         root.check(page.title === qsTr("Desktop & style"), "Appearance must remain the Desktop & style root");
-                        root.check(!!root.find(page, "coloursSettings") && !!root.find(page, "interfaceSettings") && !!root.find(page, "desktopSettings"), "Appearance must expose Colours, Interface and Desktop pages");
-                        root.find(page, "coloursSettings").clicked(null);
+                        root.check(!!root.find(page, "shellColorsSettings") && !!root.find(page, "interfaceSettings") && !!root.find(page, "desktopSettings"), "Appearance must expose Shell Colors, Interface and Desktop pages");
+                        root.check(!root.find(page, "coloursSettings"), "The old standalone Colours entry must be removed");
+                        root.find(page, "shellColorsSettings").clicked(null);
                         break;
                     }
                     case 17: {
                         const page = root.nexusStack.currentItem;
-                        root.check(page.title === qsTr("Colours"), "Appearance should open the Colours page");
+                        root.check(page.title === qsTr("Shell Colors"), "Appearance should open the unified Shell Colors page");
                         if (page.schemeEntries.length === 0) {
                             root.check(++root.colourWaitTicks < 10, "The scheme library must finish loading");
                             root.step--;
                             return;
                         }
                         root.colourWaitTicks = 0;
-                        root.check(page.schemeEntries.length > 0, "The Colours page must load schemes from the caelestia CLI");
-                        root.check(page.variantItems.length === 9, "The Colours page must expose all nine Material 3 variants");
+                        root.check(page.schemeEntries.length > 0, "The Shell Colors page must load schemes from the caelestia CLI");
+                        const schemeNames = page.visibleSchemes.map(entry => entry.name);
+                        root.check(["dynamic", "catppuccin", "nord", "everforest"].every(name => schemeNames.includes(name)), "The scheme library must expose the wallpaper default, Catppuccin, Nord and Everforest schemes");
+                        root.check(page.visibleSchemes.every(entry => entry.name !== "dynamic" || entry.flavour === "default"), "The scheme library must keep only the default wallpaper-extracted flavour");
+                        root.check(page.variantItems.length === 9, "The Shell Colors page must expose all nine Material 3 variants");
                         root.check(root.find(page, "coloursDarkMode").checked === !Colours.light, "The dark theme toggle must follow the active scheme");
+                        root.check(page.presets.length === 3 && !!root.find(page, "shellTintEnabled"), "The Shell Colors page must also expose shell tint presets");
+                        root.check(!root.find(page, "coloursRefresh") && !root.find(page, "coloursRandom") && !!root.find(page, "colorsReset"), "The scheme library must drop refresh/random in favour of Reset colors");
                         root.navigationState.closeSubPage();
                         break;
                     }
                     case 18: {
                         const page = root.nexusStack.currentItem;
-                        root.check(page.title === qsTr("Desktop & style"), "Back from Colours should return to Desktop & style");
+                        root.check(page.title === qsTr("Desktop & style"), "Back from Shell Colors should return to Desktop & style");
                         root.find(page, "interfaceSettings").clicked(null);
                         break;
                     }
@@ -1987,6 +1993,11 @@ ShellRoot {
                         root.find(page, "osdHideDelay").moved(3000);
                         root.check(GlobalConfig.osd.hideDelay === 3000, "The OSD hide delay must update");
                         GlobalConfig.osd.hideDelay = previousHideDelay;
+                        const previousPosition = GlobalConfig.osd.position;
+                        const positionRow = root.find(page, "osdPosition");
+                        positionRow.selected(positionRow.menuItems[1]);
+                        root.check(GlobalConfig.osd.position === "center-bottom", "The OSD position must update");
+                        GlobalConfig.osd.position = previousPosition;
                         root.nexusStack.destroy();
                         root.searchNavigation = null;
                         root.navigationState.navigationRequested.connect((page, subPages) => {

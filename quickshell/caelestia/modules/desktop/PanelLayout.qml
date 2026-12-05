@@ -49,13 +49,17 @@ Item {
     Item {
         id: osdWrapper
 
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.right: parent.right
-        anchors.rightMargin: 0
+        readonly property bool atBottom: Config.osd.position === "center-bottom"
+
+        // Pin the final slot. Right-centre keeps the right edge fixed while the
+        // visible width shrinks; bottom-centre keeps the bottom edge fixed while
+        // the visible height shrinks, so the panel slides out of that edge.
+        x: atBottom ? (parent.width - width) / 2 : parent.width - width
+        y: atBottom ? parent.height - height : (parent.height - height) / 2
         clip: false
 
-        implicitWidth: osd.implicitWidth * (1 - osd.offsetScale)
-        implicitHeight: osd.implicitHeight
+        implicitWidth: atBottom ? osd.implicitWidth : osd.implicitWidth * (1 - osd.offsetScale)
+        implicitHeight: atBottom ? osd.implicitHeight * (1 - osd.offsetScale) : osd.implicitHeight
 
         Osd.OsdWrapper {
             id: osd
@@ -63,9 +67,6 @@ Item {
             screen: root.screen
             screenState: root.screenState
             sidebarOrSessionVisible: false
-
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.right: parent.right
         }
     }
 

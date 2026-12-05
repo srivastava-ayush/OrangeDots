@@ -22,8 +22,7 @@ QtObject {
                 Component { WallpaperAndStyle {} }
                 Component { WallpaperSelect {} }
                 Component { WallpaperCategory {} }
-                Component { ColourSelect {} }
-                Component { ColoursPage {} }
+                Component { ShellColorsPage {} }
                 Component { InterfacePage {} }
                 Component { DesktopPage {} }
             }

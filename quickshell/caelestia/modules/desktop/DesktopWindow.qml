@@ -103,10 +103,10 @@ StyledWindow {
         height: panels.notifications.height
 
         Region {
-            x: root.width - width
-            y: panels.osdWrapper.y + panels.y
-            width: panels.osdWrapper.width * (1 - panels.osd.offsetScale) + root.borderThickness
-            height: panels.osd.height
+            x: Config.osd.position === "center-bottom" ? panels.osdWrapper.x + panels.x : root.width - width
+            y: Config.osd.position === "center-bottom" ? root.height - height : panels.osdWrapper.y + panels.y
+            width: Config.osd.position === "center-bottom" ? panels.osdWrapper.width : panels.osdWrapper.width * (1 - panels.osd.offsetScale) + root.borderThickness
+            height: Config.osd.position === "center-bottom" ? panels.osdWrapper.height + root.borderThickness : panels.osd.height
         }
     }
 
@@ -324,8 +324,6 @@ StyledWindow {
 
             panel: panels.osdWrapper
             deformAmount: 0.25
-            x: panels.osdWrapper.x + panels.osd.x + panels.x
-            implicitWidth: panels.osd.width
         }
 
         PanelBg {

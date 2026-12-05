@@ -88,8 +88,8 @@ Region {
 
     R {
         panel: root.panels.osdWrapper
-        x: root.win.width - width
-        width: panel.width * (1 - root.panels.osd.offsetScale) + root.borderThickness
+        x: Config.osd.position === "center-bottom" ? panel.x + root.panels.x : root.win.width - width
+        width: Config.osd.position === "center-bottom" ? panel.width : panel.width * (1 - root.panels.osd.offsetScale) + root.borderThickness
     }
 
     R {
