@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Caelestia
 import Caelestia.Config
@@ -209,6 +210,25 @@ Item {
 
         opacity: root.contentStage
         scale: 0.94 + 0.06 * root.contentStage
+
+        // Soft focus pull while the panel is in flight: the inner cards are
+        // defocused at the start of the reveal and again as they leave, then
+        // sharp once the dashboard has landed. The peak sits in the middle of
+        // the content stage, so neither direction reads as a hard cut. The
+        // layer only exists during the transition, so the open dashboard is
+        // rendered at full sharpness and costs nothing when idle.
+        readonly property real contentBlur: Math.sin(Math.PI * root.contentStage) * 0.3
+        // MultiEffect's blur is CPU-bound when the shell is rendered in
+        // software, where a transition-wide blur would stutter; only spend it
+        // on GPU backends.
+        readonly property bool canBlur: GraphicsInfo.api !== GraphicsInfo.Software
+        layer.enabled: contentBlur > 0.01 && canBlur && !GameMode.enabled
+        layer.effect: MultiEffect {
+            blurEnabled: true
+            blur: curtain.contentBlur
+            blurMax: 20
+            blurMultiplier: 1
+        }
 
         Loader {
             id: content

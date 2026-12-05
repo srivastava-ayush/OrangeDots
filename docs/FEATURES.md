@@ -78,6 +78,8 @@ Additional UI is opened on demand: **Nexus** is the settings interface, and **Wi
 
 The current tab order is **Media → Dashboard → Performance → Phone**. Media, Dashboard and Performance can be hidden in configuration; Phone is currently always included. Tabs support buttons, horizontal swipes, and named IPC selection. Calendar belongs exclusively to the sidebar.
 
+The panel morphs out of the collapsed pill with a single reversible spring. While the surface is in flight its inner cards get a brief focus-pull blur (peaking mid-reveal, zero when fully open or closed); the blur is skipped under software rendering and in game mode.
+
 #### Dashboard tab
 
 - User card with a selectable profile picture from `~/.face`, name and uptime overlaid on the artwork, and Orange OS name/release branding above the update row.
