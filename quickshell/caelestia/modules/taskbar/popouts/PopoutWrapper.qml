@@ -50,6 +50,19 @@ Item {
         pendingHoverCenter = null;
     }
 
+    // Travel sign between the currently shown menu and a candidate one. Read
+    // the live centres along the bar's main axis (x when horizontal, y when
+    // vertical), so the answer also works for a vertical bar.
+    function directionTo(center: var): real {
+        if (!hasCurrent || !center)
+            return 0;
+        const next = typeof center === "function" ? center() : center;
+        const delta = next - currentCenter;
+        if (!delta)
+            return 0;
+        return delta > 0 ? 1 : -1;
+    }
+
     function queueStatusHover(name: string, item: Item, center: var): void {
         cancelClose();
         anchorHovered = true;
@@ -79,6 +92,10 @@ Item {
             root.cancelHoverIntent();
             if (!item || !root.anchorHovered || root.isDetached || root.notificationShortcutActive)
                 return;
+            // Freeze the travel direction before the centre binding moves to
+            // the new icon; both cards in the transition read the same sign.
+            root.directionPending = name !== root.currentName;
+            root.switchDirection = root.directionTo(center);
             root.currentName = name;
             root.currentCenter = Qt.binding(center);
             root.hasCurrent = true;
@@ -136,11 +153,30 @@ Item {
 
     property alias currentName: popoutState.currentName
     property alias hasCurrent: popoutState.hasCurrent
+    property alias switchDirection: popoutState.switchDirection
+
+    // Set just before a pointer-driven switch so the currentName handler knows
+    // the direction was intentional. Direct subpage changes (network ↔
+    // password, tray menu depth) leave it false and fall back to a plain
+    // crossfade instead of inheriting a stale travel sign.
+    property bool directionPending: false
+
+    onCurrentNameChanged: {
+        if (directionPending) {
+            directionPending = false;
+            return;
+        }
+        switchDirection = 0;
+    }
+
     onHasCurrentChanged: {
         if (!hasCurrent) {
             cancelClose();
             anchorHovered = false;
             pointerInHoverRegion = false;
+            // Closing is not a directional switch: let the next open start
+            // with a plain fade instead of inheriting the last travel sign.
+            switchDirection = 0;
         }
     }
     property real currentCenter

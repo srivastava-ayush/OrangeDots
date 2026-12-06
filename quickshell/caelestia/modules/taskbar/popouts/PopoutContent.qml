@@ -21,6 +21,12 @@ Item {
     implicitWidth: (currentPopout?.implicitWidth ?? 0) + Tokens.padding.extraLargeIncreased
     implicitHeight: (currentPopout?.implicitHeight ?? 0) + Tokens.padding.extraLargeIncreased
 
+    // Distance the inner card travels on a directional menu switch. Small on
+    // purpose: the shell surface already morphs between anchors, so this is a
+    // hint of travel rather than a page slide, and it stays inside the card's
+    // 16px inner padding.
+    readonly property real switchSlideDistance: 14
+
     Item {
         id: content
 
@@ -208,6 +214,13 @@ Item {
         // instead of restarting separate timelines.
         property real revealStage: 0
 
+        // Direction frozen for this card when it joins a switch. The incoming
+        // card starts on the far side of the travel and slides in, while the
+        // outgoing one drifts the way the pointer is heading as it fades. A
+        // fresh open has direction 0 and only fades/scales, as before.
+        property real slideDir: 0
+        readonly property real slideOffset: root.switchSlideDistance * popout.slideDir * (popout.shouldBeActive ? -1 : 1) * (1 - popout.revealStage)
+
         Behavior on revealStage {
             SpringAnim {
                 id: stageSpring
@@ -217,6 +230,10 @@ Item {
         }
 
         onShouldBeActiveChanged: {
+            // Freeze the travel sign before retargeting: both the leaving and
+            // the arriving card read the same direction, and a fast sweep that
+            // retargets mid-flight still reads as one continuous slide.
+            popout.slideDir = root.popouts.switchDirection;
             // Set the tuning before retargeting so the first frame keeps its
             // velocity instead of snapping (same pattern as the other panels).
             stageSpring.role = popout.shouldBeActive ? SpringAnim.Panel : SpringAnim.PanelClose;
@@ -228,6 +245,7 @@ Item {
         // A loader can also be born active (e.g. the popout is reopened with
         // the previous name still current). Start such a card already shown.
         Component.onCompleted: {
+            popout.slideDir = root.popouts.switchDirection;
             if (popout.shouldBeActive) {
                 if (popout.warmable)
                     popout.warmed = true;
@@ -240,6 +258,14 @@ Item {
         opacity: popout.revealStage
         transformOrigin: popout.hangsFromBottom ? Item.BottomLeft : Item.TopLeft
         scale: 0.94 + 0.06 * popout.revealStage
+
+        // The slide rides on top of the anchored layout instead of replacing
+        // x/y, so the bottom-hanging shade keeps its bottom anchor. It follows
+        // the bar's main axis: horizontal bars slide in x, vertical bars in y.
+        transform: Translate {
+            x: Taskbar.horizontal ? popout.slideOffset : 0
+            y: Taskbar.horizontal ? 0 : popout.slideOffset
+        }
 
         // Focus pull: the inner card is soft while it is in flight and sharpens
         // as it lands. The outgoing and incoming cards run the same stage in

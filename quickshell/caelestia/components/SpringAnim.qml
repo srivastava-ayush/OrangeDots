@@ -64,7 +64,7 @@ SpringAnimation {
         case SpringAnim.Dismiss:
             return { spring: 4.0, damping: 0.40 };
         case SpringAnim.Reveal:
-            return { spring: 2.8, damping: 0.30 };
+            return { spring: 3.0, damping: 0.30 };
         case SpringAnim.Card:
         case SpringAnim.Critical:
             // Qt clamps damping above 1.0; 1.0 is the stiffest setting that

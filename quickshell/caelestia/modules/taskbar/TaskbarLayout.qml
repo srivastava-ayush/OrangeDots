@@ -145,6 +145,11 @@ GridLayout {
         popouts.cancelHoverIntent();
         popouts.cancelClose();
         popouts.anchorHovered = true;
+        // Record which way the pointer travelled so the menu content can slide
+        // along with it instead of hard-swapping. Evaluate before currentName
+        // and the centre binding change.
+        popouts.directionPending = name !== popouts.currentName;
+        popouts.switchDirection = popouts.directionTo(() => root.centerFor(item));
         popouts.currentName = name;
         popouts.currentCenter = Qt.binding(() => root.centerFor(item));
         popouts.hasCurrent = true;
