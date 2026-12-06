@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Caelestia
+import qs.components.misc
 import qs.services
 
 // Standalone wallpaper switcher. The launcher-based picker
@@ -65,6 +66,14 @@ Scope {
             Wallpapers.stopPreview();
         }
         onClosed: Wallpapers.stopPreview()
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "wallpaperswitcher"
+        description: "Toggle wallpaper switcher"
+        onPressed: root.toggle()
     }
 
     IpcHandler {

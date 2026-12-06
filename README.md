@@ -449,10 +449,10 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("orangeos shell -d")
 end)
 
-hl.bind("SUPER + X", hl.dsp.exec_cmd("orangeos shell nexus open"))
-hl.bind("SUPER + D", hl.dsp.exec_cmd("orangeos shell drawers toggle dashboard"))
-hl.bind("SUPER + L", hl.dsp.exec_cmd("orangeos shell lock lock"))
-hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd("orangeos shell drawers toggle launcher"), { release = true })
+hl.bind("SUPER + X", hl.dsp.global("caelestia:nexus"), { repeating = false })
+hl.bind("SUPER + D", hl.dsp.global("caelestia:dashboard"), { repeating = false })
+hl.bind("SUPER + L", hl.dsp.global("caelestia:lock"))
+hl.bind("SUPER + SUPER_L", hl.dsp.global("caelestia:launcher"), { release = true })
 ```
 
 For other Hyprland config formats, use your version's own startup/bind mechanism to run the same commands; don't mix syntaxes.

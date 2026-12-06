@@ -43,12 +43,52 @@ Scope {
             Qt.callLater(() => root.openLauncherAt(query, attempts - 1));
     }
 
+    // Single entry point for opening/closing Nexus. Used by the global
+    // shortcut and the IPC handler so both behave identically.
+    function toggleNexus(): void {
+        if (SettingsWindows.windowOpen) {
+            SettingsWindows.closeWindow();
+            return;
+        }
+        const fallbackScreen = Quickshell.screens[0];
+        const comps = ShellState.componentsForActive()
+            ?? (fallbackScreen ? ShellState.componentsFor(fallbackScreen) : null);
+        const popouts = comps?.panels?.popouts;
+        // Nexus lives in the detached popout overlay, which never sets
+        // hasCurrent; detachedMode is the reliable open indicator.
+        if (popouts?.detachedMode === "any") {
+            popouts.close();
+            return;
+        }
+        // The overlay may be open on another monitor; close that instance
+        // instead of opening a second one.
+        const openElsewhere = Quickshell.screens
+            .map(screen => ShellState.componentsFor(screen)?.panels?.popouts)
+            .find(p => p?.detachedMode === "any");
+        if (openElsewhere) {
+            openElsewhere.close();
+            return;
+        }
+        SettingsWindows.create();
+    }
+
+    // In-shell equivalents of the `drawers` IPC commands used by the compositor
+    // binds. Calling them directly avoids spawning the orangeos CLI (and its
+    // Python startup) on every key press, so the UI reacts immediately.
+    function toggleDrawer(name: string): void {
+        drawers.toggle(name);
+    }
+
+    function setDashboardTab(tab: string): void {
+        drawers.setTab(tab);
+    }
+
     // qmllint disable unresolved-type
     CustomShortcut {
         // qmllint enable unresolved-type
         name: "nexus"
         description: "Open nexus"
-        onPressed: SettingsWindows.create()
+        onPressed: root.toggleNexus()
     }
 
     // qmllint disable unresolved-type
@@ -88,6 +128,87 @@ Scope {
             const screenState = root.activeScreenState();
             screenState.session = !screenState.session;
         }
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "rightSidebar"
+        description: "Toggle right sidebar"
+        onPressed: root.toggleDrawer("rightSidebar")
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "leftSidebar"
+        description: "Toggle left sidebar"
+        onPressed: root.toggleDrawer("leftSidebar")
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "emoji"
+        description: "Toggle emoji picker"
+        onPressed: root.toggleDrawer("emoji")
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "barPersistent"
+        description: "Toggle taskbar always visible"
+        onPressed: drawers.toggleBarPersistent()
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "barStyle"
+        description: "Cycle taskbar style"
+        onPressed: drawers.cycleBarStyle()
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "barOrientation"
+        description: "Toggle taskbar orientation"
+        onPressed: drawers.toggleBarOrientation()
+    }
+
+    // Direct dashboard tab shortcuts: mirror `drawers setTab` without the CLI.
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "dashboardTabMedia"
+        description: "Open dashboard media tab"
+        onPressed: root.setDashboardTab("media")
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "dashboardTabDashboard"
+        description: "Open dashboard overview tab"
+        onPressed: root.setDashboardTab("dashboard")
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "dashboardTabPerformance"
+        description: "Open dashboard performance tab"
+        onPressed: root.setDashboardTab("performance")
+    }
+
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "dashboardTabPhone"
+        description: "Open dashboard phone tab"
+        onPressed: root.setDashboardTab("phone")
     }
 
     // qmllint disable unresolved-type
@@ -216,30 +337,7 @@ Scope {
         }
 
         function toggle(): void {
-            if (SettingsWindows.windowOpen) {
-                SettingsWindows.closeWindow();
-                return;
-            }
-            const fallbackScreen = Quickshell.screens[0];
-            const comps = ShellState.componentsForActive()
-                ?? (fallbackScreen ? ShellState.componentsFor(fallbackScreen) : null);
-            const popouts = comps?.panels?.popouts;
-            // Nexus lives in the detached popout overlay, which never sets
-            // hasCurrent; detachedMode is the reliable open indicator.
-            if (popouts?.detachedMode === "any") {
-                popouts.close();
-                return;
-            }
-            // The overlay may be open on another monitor; close that instance
-            // instead of opening a second one.
-            const openElsewhere = Quickshell.screens
-                .map(screen => ShellState.componentsFor(screen)?.panels?.popouts)
-                .find(p => p?.detachedMode === "any");
-            if (openElsewhere) {
-                openElsewhere.close();
-                return;
-            }
-            SettingsWindows.create();
+            root.toggleNexus();
         }
 
         target: "nexus"
