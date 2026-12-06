@@ -109,6 +109,10 @@ class List:
                         }
                     )
                     modes = get_scheme_modes(scheme, flavour)
+                    if not modes:
+                        # Flavour folders without any mode files have nothing
+                        # usable to preview; skip them instead of crashing.
+                        continue
                     if s.mode not in modes:
                         s._mode = modes[0]
                     try:

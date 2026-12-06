@@ -78,20 +78,12 @@ PageBase {
     ]
 
     // Shell tint state (formerly the standalone Shell tint page).
-    // OrangeDots' opaque default. (The C++ AppearanceTransparency fallback in
-    // plugin/src/Caelestia/Config/appearanceconfig.hpp is 0.85 / 0.4.)
-    readonly property var defaultTransparency: ({ base: 0.9, layers: 0.45 })
     readonly property var presets: [
-        { name: qsTr("VOID"), colour: "#000000", strength: 1 },
-        {
-            name: qsTr("TRANSLUCENT"),
-            reset: true,
-            transparency: { base: 0.7, layers: 0.32 }
-        },
+        { name: qsTr("VOID"), void: true, colour: "#000000", strength: 1 },
         {
             name: qsTr("DEFAULT"),
             reset: true,
-            transparency: root.defaultTransparency
+            transparency: { base: 0.7, layers: 0.3 }
         }
     ]
 
@@ -120,17 +112,17 @@ PageBase {
     }
 
     function applyPreset(preset: var): void {
-        if (preset.reset) {
+        if (preset.void) {
+            // VOID is its own black shell mode: toggled here, never through the
+            // custom tint switch. Selecting it again turns the effect off.
+            ShellTint.voidMode = !ShellTint.voidMode;
+        } else if (preset.reset) {
             ShellTint.reset();
-        } else {
-            ShellTint.setColour(preset.colour);
-            if (preset.strength !== undefined)
-                ShellTint.strength = preset.strength;
         }
 
-        // TRANSLUCENT keeps the wallpaper theme but renders it as frosted glass,
-        // so presets also drive the global transparency. VOID and DEFAULT keep
-        // the theme's normal opacity.
+        // DEFAULT keeps the wallpaper theme but renders it as frosted glass,
+        // so presets also drive the global transparency. VOID keeps the theme's
+        // normal opacity.
         const transparency = preset.transparency;
         if (transparency) {
             GlobalConfig.appearance.transparency.enabled = true;
@@ -140,6 +132,9 @@ PageBase {
     }
 
     function isActive(preset: var): bool {
+        if (preset.void)
+            return ShellTint.voidMode;
+
         const transparency = preset.transparency;
         if (transparency) {
             const current = GlobalConfig.appearance.transparency;
@@ -150,17 +145,23 @@ PageBase {
         }
 
         if (preset.reset)
-            return !ShellTint.enabled;
-        return ShellTint.enabled
+            return !ShellTint.active;
+        return ShellTint.active
             && ShellTint.colour === preset.colour
             && (preset.strength === undefined || Math.abs(ShellTint.strength - preset.strength) < 0.001);
+    }
+
+    // Transparency defaults: 70% base and 30% layer opacity.
+    function resetTransparency(): void {
+        GlobalConfig.appearance.transparency.base = 0.7;
+        GlobalConfig.appearance.transparency.layers = 0.3;
     }
 
     // Full colour reset: pure-black shell with transparency off, and accents
     // generated from the current wallpaper (the "default" dynamic flavour).
     function resetColors(): void {
-        ShellTint.setColour("#000000");
-        ShellTint.strength = 1;
+        ShellTint.enabled = false;
+        ShellTint.voidMode = true;
         GlobalConfig.appearance.transparency.enabled = false;
         Quickshell.execDetached(["orangeos", "scheme", "set", "-n", "dynamic", "-f", "default"]);
     }
@@ -231,39 +232,47 @@ PageBase {
         }
 
         SectionHeader {
-            text: qsTr("Shell background")
+            text: qsTr("Transparency")
         }
 
         ToggleRow {
-            objectName: "shellTintEnabled"
+            objectName: "coloursTransparency"
             first: true
-            text: qsTr("Custom shell tint")
-            subtext: qsTr("Tint the taskbar, popouts, dashboard and other shell backgrounds")
-            checked: ShellTint.enabled
-            onToggled: ShellTint.enabled = checked
-        }
-
-        TextFieldRow {
-            objectName: "shellTintColour"
-            label: qsTr("Tint colour")
-            subtext: qsTr("Any hex colour, such as #243447 or #345")
-            errorText: qsTr("Use #RRGGBB or #RGB")
-            placeholderText: "#243447"
-            maximumLength: 7
-            value: ShellTint.colour
-            validate: value => ShellTint.normaliseColour(value).length > 0
-            onEditingFinished: value => ShellTint.setColour(value)
+            text: qsTr("Transparency")
+            subtext: qsTr("Frosted glass panels (base %1%, layers %2%)").arg(Math.round(Colours.transparency.base * 100)).arg(Math.round(Colours.transparency.layers * 100))
+            checked: Colours.transparency.enabled
+            onToggled: GlobalConfig.appearance.transparency.enabled = checked
         }
 
         SliderRow {
-            objectName: "shellTintStrength"
-            last: true
+            objectName: "coloursTransparencyBase"
             icon: "opacity"
-            label: qsTr("Tint strength")
-            valueLabel: `${Math.round(ShellTint.strength * 100)}%`
-            value: ShellTint.strength
-            enabled: ShellTint.enabled
-            onMoved: value => ShellTint.strength = value
+            label: qsTr("Base opacity")
+            valueLabel: `${Math.round(GlobalConfig.appearance.transparency.base * 100)}%`
+            value: GlobalConfig.appearance.transparency.base
+            enabled: Colours.transparency.enabled
+            opacity: enabled ? 1 : 0.5
+            onMoved: value => GlobalConfig.appearance.transparency.base = value
+        }
+
+        SliderRow {
+            objectName: "coloursTransparencyLayers"
+            icon: "layers"
+            label: qsTr("Layer opacity")
+            valueLabel: `${Math.round(GlobalConfig.appearance.transparency.layers * 100)}%`
+            value: GlobalConfig.appearance.transparency.layers
+            enabled: Colours.transparency.enabled
+            opacity: enabled ? 1 : 0.5
+            onMoved: value => GlobalConfig.appearance.transparency.layers = value
+        }
+
+        RowButton {
+            objectName: "coloursTransparencyReset"
+            last: true
+            icon: "restart_alt"
+            text: qsTr("Reset transparency")
+            subtext: qsTr("Restore 70% base and 30% layer opacity")
+            onClicked: root.resetTransparency()
         }
 
         SectionHeader {
@@ -313,13 +322,52 @@ PageBase {
             text: qsTr("Custom colour")
         }
 
+        ToggleRow {
+            objectName: "shellTintEnabled"
+            first: true
+            text: qsTr("Custom shell tint")
+            subtext: qsTr("Tint the taskbar, popouts, dashboard and other shell backgrounds")
+            checked: ShellTint.enabled
+            onToggled: {
+                ShellTint.enabled = checked;
+                if (checked)
+                    ShellTint.voidMode = false;
+            }
+        }
+
+        TextFieldRow {
+            objectName: "shellTintColour"
+            enabled: ShellTint.enabled
+            opacity: enabled ? 1 : 0.5
+            label: qsTr("Tint colour")
+            subtext: qsTr("Any hex colour, such as #243447 or #345")
+            errorText: qsTr("Use #RRGGBB or #RGB")
+            placeholderText: "#243447"
+            maximumLength: 7
+            value: ShellTint.colour
+            validate: value => ShellTint.normaliseColour(value).length > 0
+            onEditingFinished: value => ShellTint.setColour(value)
+        }
+
+        SliderRow {
+            objectName: "shellTintStrength"
+            icon: "opacity"
+            label: qsTr("Tint strength")
+            valueLabel: `${Math.round(ShellTint.strength * 100)}%`
+            value: ShellTint.strength
+            enabled: ShellTint.enabled
+            opacity: enabled ? 1 : 0.5
+            onMoved: value => ShellTint.strength = value
+        }
+
         SliderRow {
             objectName: "shellTintRed"
-            first: true
             icon: "palette"
             label: qsTr("Red")
             value: ShellTint.colourValue.r
             valueLabel: Math.round(value * 255)
+            enabled: ShellTint.enabled
+            opacity: enabled ? 1 : 0.5
             onMoved: value => ShellTint.setChannel("r", value)
         }
 
@@ -329,6 +377,8 @@ PageBase {
             label: qsTr("Green")
             value: ShellTint.colourValue.g
             valueLabel: Math.round(value * 255)
+            enabled: ShellTint.enabled
+            opacity: enabled ? 1 : 0.5
             onMoved: value => ShellTint.setChannel("g", value)
         }
 
@@ -339,59 +389,9 @@ PageBase {
             label: qsTr("Blue")
             value: ShellTint.colourValue.b
             valueLabel: Math.round(value * 255)
+            enabled: ShellTint.enabled
+            opacity: enabled ? 1 : 0.5
             onMoved: value => ShellTint.setChannel("b", value)
-        }
-
-        SectionHeader {
-            text: qsTr("Live preview")
-        }
-
-        StyledRect {
-            Layout.fillWidth: true
-            implicitHeight: 110
-            color: Colours.tPalette.m3surface
-            radius: Tokens.rounding.extraLarge
-
-            RowLayout {
-                anchors.fill: parent
-                anchors.margins: Tokens.padding.large
-                spacing: Tokens.spacing.medium
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: qsTr("Shell background")
-                    color: Colours.palette.m3onSurface
-                }
-
-                Repeater {
-                    model: [Colours.tPalette.m3surfaceContainerLow, Colours.tPalette.m3surfaceContainer, Colours.tPalette.m3surfaceContainerHigh]
-
-                    StyledRect {
-                        required property color modelData
-
-                        implicitWidth: 42
-                        implicitHeight: 42
-                        radius: Tokens.rounding.medium
-                        color: modelData
-                    }
-                }
-            }
-        }
-
-        InfoRow {
-            first: true
-            label: qsTr("Wallpaper theme")
-            value: Colours.scheme || qsTr("Current theme")
-            subtext: qsTr("Accent colours stay theme-based. Presets can also soften transparency.")
-        }
-
-        RowButton {
-            objectName: "shellTintReset"
-            last: true
-            icon: "restart_alt"
-            text: qsTr("Reset shell tint")
-            subtext: qsTr("Restore the wallpaper-derived shell backgrounds")
-            onClicked: ShellTint.reset()
         }
 
         SectionHeader {

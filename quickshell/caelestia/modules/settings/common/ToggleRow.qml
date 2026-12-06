@@ -37,6 +37,10 @@ StyledSwitch {
 
             disabled: root.disabled
             manualPressOverride: root.pressed
+            // The state layer covers the whole row, so it receives clicks meant
+            // for the card. Drive the switch explicitly, otherwise only the
+            // indicator itself would toggle it.
+            onClicked: root.click()
         }
     }
 

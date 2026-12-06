@@ -123,12 +123,12 @@ QtObject {
         },
         {
             label: qsTr("Shell Colors"),
-            description: qsTr("Scheme library, variant, dark or light mode, shell tint"),
+            description: qsTr("Scheme library, variant, dark or light mode, transparency, shell tint"),
             icon: "palette",
             trail: qsTr("Desktop & style"),
             page: "appearance",
             subPages: [3],
-            keywords: ["shell", "colors", "colours", "tint", "background", "opacity", "scheme", "theme", "variant", "palette", "dark", "light", "material"]
+            keywords: ["shell", "colors", "colours", "tint", "background", "opacity", "transparency", "frosted", "scheme", "theme", "variant", "palette", "dark", "light", "material"]
         },
         {
             label: qsTr("Interface"),

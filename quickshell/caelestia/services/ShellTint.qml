@@ -9,9 +9,15 @@ Singleton {
     id: root
 
     property bool enabled: false
+    // Independent black shell look. It applies even while the custom tint
+    // toggle is off, so selecting VOID never flips that toggle.
+    property bool voidMode: false
     property string colour: "#243447"
     property real strength: 0.65
     readonly property color colourValue: colour
+    readonly property bool active: enabled || voidMode
+    readonly property color activeColour: voidMode ? "#000000" : colourValue
+    readonly property real activeStrength: voidMode ? 1 : strength
     property bool loaded
 
     // Surface roles only: accents, warning colours, shadows and scrims still
@@ -44,6 +50,7 @@ Singleton {
             return false;
         colour = hex;
         enabled = true;
+        voidMode = false;
         return true;
     }
 
@@ -57,6 +64,7 @@ Singleton {
 
     function reset(): void {
         enabled = false;
+        voidMode = false;
         colour = "#243447";
         strength = 0.65;
     }
@@ -73,18 +81,18 @@ Singleton {
     }
 
     function apply(role: string, original: color, surface: color): color {
-        if (!enabled || strength <= 0)
+        if (!active || activeStrength <= 0)
             return original;
 
         if (Object.prototype.hasOwnProperty.call(surfaceOffsets, role)) {
-            const lightTint = luminance(colourValue) > 0.3;
+            const lightTint = luminance(activeColour) > 0.3;
             let offset = surfaceOffsets[role] * (lightTint ? -1 : 1);
             if (role === "m3surfaceDim")
                 offset = lightTint ? -0.10 : -0.02;
             else if (role === "m3surfaceBright")
                 offset = lightTint ? 0.025 : 0.12;
-            const component = (before, tint) => before * (1 - strength) + Math.max(0, Math.min(1, tint + offset)) * strength;
-            return Qt.rgba(component(original.r, colourValue.r), component(original.g, colourValue.g), component(original.b, colourValue.b), original.a);
+            const component = (before, tint) => before * (1 - activeStrength) + Math.max(0, Math.min(1, tint + offset)) * activeStrength;
+            return Qt.rgba(component(original.r, activeColour.r), component(original.g, activeColour.g), component(original.b, activeColour.b), original.a);
         }
 
         // A light custom tint must not leave light text unreadable. Preserve
@@ -103,6 +111,7 @@ Singleton {
     }
 
     onEnabledChanged: { if (loaded) saveTimer.restart(); }
+    onVoidModeChanged: { if (loaded) saveTimer.restart(); }
     onColourChanged: {
         const normalised = normaliseColour(colour) || "#243447";
         if (colour !== normalised) {
@@ -126,7 +135,7 @@ Singleton {
         id: saveTimer
 
         interval: 200
-        onTriggered: storage.setText(JSON.stringify({ enabled: root.enabled, colour: root.colour, strength: root.strength }))
+        onTriggered: storage.setText(JSON.stringify({ enabled: root.enabled, colour: root.colour, strength: root.strength, void: root.voidMode }))
     }
 
     FileView {
@@ -143,6 +152,8 @@ Singleton {
                     root.colour = root.normaliseColour(settings.colour);
                 if (typeof settings.strength === "number" && Number.isFinite(settings.strength))
                     root.strength = Math.max(0, Math.min(1, settings.strength));
+                if (typeof settings.void === "boolean")
+                    root.voidMode = settings.void;
             } catch (error) {
                 // Invalid or missing saved settings leave the wallpaper theme intact.
             }

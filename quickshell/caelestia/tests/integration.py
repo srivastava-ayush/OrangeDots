@@ -213,7 +213,7 @@ def main():
 
         run(config, env, "left", mode="tint")
         tint_state = base / "state/caelestia/shell-tint.json"
-        assert json.loads(tint_state.read_text()) == {"enabled": True, "colour": "#173f3b", "strength": 0.72}
+        assert json.loads(tint_state.read_text()) == {"enabled": True, "colour": "#173f3b", "strength": 0.72, "void": False}
         run(config, env, "left", mode="tint-load")
         print("PASS: Nexus shell tint, live surfaces, unchanged accents, contrast, transparency, reset, and persistence")
         for contents, expected in (

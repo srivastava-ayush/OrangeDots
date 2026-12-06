@@ -1645,22 +1645,23 @@ ShellRoot {
                         root.check(ShellTint.colour === "#ffffff" && Qt.colorEqual(Colours.palette.m3surface, "#ffffff"), "Full strength should apply the selected background colour");
                         root.check(Qt.colorEqual(Colours.palette.m3primary, Colours.current.m3primary) && Colours.scheme === "Tint test theme", "Wallpaper scheme reloads should still update accents beneath the tint");
                         root.check(ShellTint.contrast(Colours.palette.m3onSurface, Colours.palette.m3surface) >= 4.5, "A light tint must retain readable foreground text");
-                        root.check(root.nexusStack.currentItem.presets.length === 3, "Shell tint must expose exactly three presets");
+                        root.check(root.nexusStack.currentItem.presets.length === 2, "Shell tint must expose exactly two presets");
                         root.nexusStack.currentItem.applyPreset(root.nexusStack.currentItem.presets.find(preset => preset.name === qsTr("VOID")));
-                        root.check(ShellTint.colour === "#000000" && ShellTint.strength === 1, "The VOID preset should apply pure black at full strength");
+                        root.check(ShellTint.voidMode && ShellTint.enabled, "The VOID preset must be independent of the custom tint toggle");
+                        root.check(Qt.colorEqual(Colours.palette.m3surface, "#000000"), "The VOID preset should apply pure black at full strength");
                         GlobalConfig.appearance.transparency.enabled = true;
                         break;
                     case 6:
                         root.check(Number.isFinite(Colours.tPalette.m3surface.r) && Number.isFinite(Colours.tPalette.m3surfaceContainer.r), "Pure-black tint must be safe with transparency enabled");
                         root.check(Math.abs(Colours.tPalette.m3surface.a - Colours.transparency.base) < 0.01, "Tint must preserve the existing transparency setting");
                         root.find(root.nexusStack.currentItem, "shellTintRed").moved(0.5);
-                        root.check(ShellTint.colour === "#800000", "RGB sliders should update the colour");
+                        root.check(!ShellTint.voidMode && ShellTint.colour === "#800000", "Custom colour edits should leave the VOID preset");
                         root.check(!ShellTint.setColour("invalid") && ShellTint.colour === "#800000", "Invalid hex input must leave the colour unchanged");
                         ShellTint.strength = 2;
                         root.check(ShellTint.strength === 1, "Strength should clamp above one");
                         ShellTint.strength = -1;
                         root.check(ShellTint.strength === 0, "Strength should clamp below zero");
-                        root.find(root.nexusStack.currentItem, "shellTintReset").clicked(null);
+                        ShellTint.reset();
                         break;
                     case 7:
                         root.check(!ShellTint.enabled && Qt.colorEqual(Colours.palette.m3surface, Colours.current.m3surface), "Reset must restore the wallpaper-derived palette");
@@ -1895,7 +1896,7 @@ ShellRoot {
                         root.check(page.visibleSchemes.every(entry => entry.name !== "dynamic" || entry.flavour === "default"), "The scheme library must keep only the default wallpaper-extracted flavour");
                         root.check(page.variantItems.length === 9, "The Shell Colors page must expose all nine Material 3 variants");
                         root.check(root.find(page, "coloursDarkMode").checked === !Colours.light, "The dark theme toggle must follow the active scheme");
-                        root.check(page.presets.length === 3 && !!root.find(page, "shellTintEnabled"), "The Shell Colors page must also expose shell tint presets");
+                        root.check(page.presets.length === 2 && !!root.find(page, "shellTintEnabled"), "The Shell Colors page must also expose shell tint presets");
                         root.check(!root.find(page, "coloursRefresh") && !root.find(page, "coloursRandom") && !!root.find(page, "colorsReset"), "The scheme library must drop refresh/random in favour of Reset colors");
                         root.navigationState.closeSubPage();
                         break;
