@@ -1539,6 +1539,9 @@ ShellRoot {
                             if (name === "taskbarNotchClock")
                                 root.check((Taskbar.horizontal ? shape.width : shape.height) >= 319, "Center notch must honor its requested minimum length");
                         }
+                        // Exercise the Nexus corner-rounding scale on the shell surface and
+                        // notches; the check lands on the next step after config sync.
+                        GlobalConfig.appearance.rounding.scale = 0;
                         if (root.step === 2)
                             Taskbar.orientation = "top";
                         else {
@@ -1548,14 +1551,21 @@ ShellRoot {
                         break;
                     }
                     case 2:
-                        // Allow the orientation-dependent layouts to polish.
+                        // Allow the orientation-dependent layouts to polish, then verify the
+                        // corner-rounding scale reached the shell chrome and not just tokens.
+                        root.check(scene.borderRounding === 0 && root.find(scene.contentItem, "taskbarNotchClock").radius === 0, "Corner rounding must square the shell corners and taskbar notches");
+                        root.check(scene.interactionWrapper.panels.dashboard.maxSurfaceRadius === 0, "Corner rounding must square the dashboard surface");
+                        GlobalConfig.appearance.rounding.scale = 1;
                         break;
                     case 4:
+                        root.check(scene.borderRounding === 0 && root.find(scene.contentItem, "taskbarNotchClock").radius === 0, "Corner rounding must keep squaring the notches");
+                        GlobalConfig.appearance.rounding.scale = 1;
                         root.check(!scene.bar.visible && scene.bar.notchRects.length === 0, "Auto-hide must hide the notch backgrounds too");
                         GlobalConfig.bar.persistent = true;
                         break;
                     case 5:
                         root.check(scene.bar.notchRects.length === 3, "Showing the taskbar must restore all notches");
+                        root.check(scene.borderRounding === Config.border.rounding && scene.interactionWrapper.panels.dashboard.maxSurfaceRadius === 44, "Restoring corner rounding must restore the shell and dashboard radii");
                         root.find(settings, "taskbarCenterNotchSize").moved(1200);
                         bar.fullscreen = true;
                         break;

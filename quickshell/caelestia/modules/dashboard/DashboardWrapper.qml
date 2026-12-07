@@ -160,7 +160,9 @@ Item {
     // ---- Dynamic Island geometry ----------------------------------------
     readonly property real pillWidth: 190
     readonly property real pillHeight: Math.max(34, hideInset)
-    readonly property real maxSurfaceRadius: 44
+    // Follow the Nexus corner-rounding scale so the dashboard's pill-to-card
+    // surface is not left rounded when the rest of the shell is squared off.
+    readonly property real maxSurfaceRadius: 44 * Tokens.rounding.scale
     readonly property real surfaceRadius: Math.min(implicitHeight / 2, maxSurfaceRadius)
 
     // ---------------------------------------------------------------------

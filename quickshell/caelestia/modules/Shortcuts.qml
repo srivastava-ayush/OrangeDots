@@ -83,6 +83,13 @@ Scope {
         drawers.setTab(tab);
     }
 
+    function toggleDashboard(): void {
+        if (root.hasFullscreen)
+            return;
+        const screenState = root.activeScreenState();
+        screenState.dashboard = !screenState.dashboard;
+    }
+
     // qmllint disable unresolved-type
     CustomShortcut {
         // qmllint enable unresolved-type
@@ -109,12 +116,10 @@ Scope {
         // qmllint enable unresolved-type
         name: "dashboard"
         description: "Toggle dashboard"
-        onPressed: {
-            if (root.hasFullscreen)
-                return;
-            const screenState = root.activeScreenState();
-            screenState.dashboard = !screenState.dashboard;
-        }
+        onPressed: root.toggleDashboard()
+        // Also wired to released: SUPER+ALT taps are release binds, and a
+        // release bind only emits the released event.
+        onReleased: root.toggleDashboard()
     }
 
     // qmllint disable unresolved-type
@@ -160,6 +165,8 @@ Scope {
         name: "barPersistent"
         description: "Toggle taskbar always visible"
         onPressed: drawers.toggleBarPersistent()
+        // Tapped SUPER+SHIFT is a release bind.
+        onReleased: drawers.toggleBarPersistent()
     }
 
     // qmllint disable unresolved-type
@@ -168,6 +175,8 @@ Scope {
         name: "barStyle"
         description: "Cycle taskbar style"
         onPressed: drawers.cycleBarStyle()
+        // SUPER+SHIFT+T is a release bind so the T+O chord doesn't cycle too.
+        onReleased: drawers.cycleBarStyle()
     }
 
     // qmllint disable unresolved-type
@@ -185,6 +194,8 @@ Scope {
         name: "dashboardTabMedia"
         description: "Open dashboard media tab"
         onPressed: root.setDashboardTab("media")
+        // SUPER+ALT+1..4 are release binds (shared with the alt-tap toggle).
+        onReleased: root.setDashboardTab("media")
     }
 
     // qmllint disable unresolved-type
@@ -193,6 +204,7 @@ Scope {
         name: "dashboardTabDashboard"
         description: "Open dashboard overview tab"
         onPressed: root.setDashboardTab("dashboard")
+        onReleased: root.setDashboardTab("dashboard")
     }
 
     // qmllint disable unresolved-type
@@ -201,6 +213,7 @@ Scope {
         name: "dashboardTabPerformance"
         description: "Open dashboard performance tab"
         onPressed: root.setDashboardTab("performance")
+        onReleased: root.setDashboardTab("performance")
     }
 
     // qmllint disable unresolved-type
@@ -209,6 +222,7 @@ Scope {
         name: "dashboardTabPhone"
         description: "Open dashboard phone tab"
         onPressed: root.setDashboardTab("phone")
+        onReleased: root.setDashboardTab("phone")
     }
 
     // qmllint disable unresolved-type

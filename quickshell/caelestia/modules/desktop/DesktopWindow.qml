@@ -39,7 +39,10 @@ StyledWindow {
     property real fsTransitionProg: hasFullscreen ? 1 : 0
     readonly property real sdfBorderOffset: 2 * fsTransitionProg // SDFs joins are not exact, so offset by 2px to ensure nothing shows
     readonly property real borderThickness: contentItem.Config.border.thickness * (1 - fsTransitionProg)
-    readonly property real borderRounding: contentItem.Config.border.rounding * (1 - fsTransitionProg)
+    // The Nexus corner-rounding scale applies to the shell's own surface too,
+    // not just the token radii used by its contents. This drives the outer
+    // screen corners and every notch cut into the taskbar band.
+    readonly property real borderRounding: contentItem.Config.border.rounding * contentItem.Tokens.rounding.scale * (1 - fsTransitionProg)
     readonly property real shadowOpacity: 0.7 * (1 - fsTransitionProg)
     readonly property real borderLayoutThickness: hasFullscreen ? 0 : contentItem.Config.border.thickness
 

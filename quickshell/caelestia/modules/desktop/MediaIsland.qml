@@ -177,7 +177,9 @@ Item {
     // centre notch, so they keep growing from zero and stay unchanged.
     readonly property real collapsedHeight: Math.min(expandedHeight, Taskbar.notched ? 0 : topInset)
     readonly property real pillHeight: collapsedHeight
-    readonly property real maxSurfaceRadius: 44
+    // Match the dashboard: the island is shell chrome, so the Nexus
+    // corner-rounding scale must reach its pill-to-card surface as well.
+    readonly property real maxSurfaceRadius: 44 * Tokens.rounding.scale
     readonly property real surfaceRadius: Math.min(implicitHeight / 2, maxSurfaceRadius)
     readonly property real targetWidth: fullWidth
     readonly property real targetHeight: expandedHeight
