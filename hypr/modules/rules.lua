@@ -53,6 +53,13 @@ return function(settings)
         center = true
     })
 
+    hl.window_rule({
+        name  = "kdee",
+        match = { class = "org.kde.kdeconnect.daemon" },
+        float = true,
+        center = true
+    })
+
     -- Detached Nexus settings window: Quickshell hosts it as a normal XDG
     -- toplevel (class org.quickshell, title "Nexus"), so float it instead of
     -- letting it get tiled.

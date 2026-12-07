@@ -28,6 +28,9 @@ return function(settings)
     -- with the lid closed). Any key press or mouse move wakes them again, and
     -- this chord is the explicit fallback that also clears the blackout state.
     hl.bind(mainMod .. " + ALT + B", hl.dsp.global("caelestia:blackout"))
+    -- Game mode: squares off the shell, disables compositor effects and allows
+    -- tearing. No repeat so holding the chord cannot rapidly toggle it.
+    hl.bind(mainMod .. " + G", hl.dsp.global("caelestia:gameMode"), { repeating = false })
 
     -- Dashboard: tap SUPER+ALT to toggle it (either Alt key; release-triggered,
     -- same trick as the SUPER+SUPER_L launcher bind so it won't fire after a

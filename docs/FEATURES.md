@@ -91,7 +91,7 @@ The panel morphs out of the collapsed pill with a single reversible spring. Whil
   |---|---|
   | **Caffeine** | Toggles the Wayland idle inhibitor and shows when it was enabled. Its visibility follows `utilities.cards.keepAwake`. |
   | **Blackout** | Turns the display off and inhibits the lid switch so audio/network activity can continue with the lid closed. Shell idle actions pause while active; disabling it restores the display and releases the inhibitor. A key press or mouse move wakes the display and clears Blackout automatically; `SUPER+ALT+B` (global shortcut `caelestia:blackout`) toggles it explicitly. |
-  | **Game mode** | Disables Hyprland animations, shadows, blur, gaps, and rounding, sets a one-pixel border, and enables tearing. Disabling it reloads Hyprland's configured settings. This is a compositor-effects mode, not Feral GameMode or a CPU-governor switch. |
+  | **Game mode** | Disables Hyprland animations, shadows, blur, gaps, and rounding, sets a one-pixel border, and enables tearing. It also sets the shell's corner-rounding scale to 0% so the taskbar notches, dashboard, island and screen corners go square; disabling it restores 100% rounding and reloads Hyprland's configured settings. This is a compositor-effects mode, not Feral GameMode or a CPU-governor switch. |
 
 - Screen-recorder card with full-screen/region and with/without-audio choices, pause/resume, stop, elapsed time, and recording history. Its visibility follows `utilities.cards.recorder`.
 - Recording history can expand/collapse, play a recording, and reveal it in the configured file manager. A delete button is present, but its confirmation/deletion flow is not currently wired up.
@@ -281,6 +281,7 @@ Bindings are defined in [`hypr/hyprland.lua`](hypr/hyprland.lua), not inside a c
 | `SUPER+P` | Float the focused window (if it is tiled) and pin/unpin it. |
 | Tap `SUPER+SHIFT` | Toggle taskbar persistence. |
 | `SUPER+L` | Lock session. |
+| `SUPER+G` | Toggle Game mode: squares off the shell (0% corner rounding), disables compositor effects and restores 100% rounding when disabled. |
 | `SUPER+X` | Toggle Nexus; one toggle per key press, holding the key does nothing further until it is released. |
 | `SUPER+TAB` | Toggle the standalone centred wallpaper strip and focus its search box: type to filter, Left/Right or Tab to browse, Enter or click to apply, Escape to close. |
 | `SUPER+SHIFT+W` | Open the launcher-based wallpaper picker with search, categories, and live previews. |

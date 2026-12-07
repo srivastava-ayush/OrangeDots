@@ -13,6 +13,9 @@ Singleton {
     property alias enabled: props.enabled
 
     function setDynamicConfs(): void {
+        // Square off the shell as well as Hyprland: the Nexus corner-rounding
+        // scale drives the shell surface, notches, dashboard and island.
+        GlobalConfig.appearance.rounding.scale = 0;
         Hypr.extras.applyOptions({
             "animations:enabled": 0,
             "decoration:shadow:enabled": 0,
@@ -29,11 +32,12 @@ Singleton {
         if (enabled) {
             setDynamicConfs();
             if (GlobalConfig.utilities.toasts.gameModeChanged)
-                Toaster.toast(qsTr("Game mode enabled"), qsTr("Disabled Hyprland animations, blur, gaps and shadows"), "gamepad");
+                Toaster.toast(qsTr("Game mode enabled"), qsTr("Disabled Hyprland animations, blur, gaps, shadows and rounding"), "gamepad");
         } else {
+            GlobalConfig.appearance.rounding.scale = 1;
             Hypr.extras.message("reload");
             if (GlobalConfig.utilities.toasts.gameModeChanged)
-                Toaster.toast(qsTr("Game mode disabled"), qsTr("Hyprland settings restored"), "gamepad");
+                Toaster.toast(qsTr("Game mode disabled"), qsTr("Hyprland settings and rounding restored"), "gamepad");
         }
     }
 

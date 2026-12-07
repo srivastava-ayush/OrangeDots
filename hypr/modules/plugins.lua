@@ -28,8 +28,8 @@ return function(settings)
     if hl.plugin.hyprglass then
         local hg = hl.plugin.hyprglass
 
-        -- HyprGlass state lives in a file so the SUPER+G toggle survives config
-        -- reloads and layer glass applies deterministically at load time.
+        -- HyprGlass state lives in a file so it survives config reloads and
+        -- layer glass applies deterministically at load time.
         local glassStateFile = "/tmp/hyprglass-state"
 
         local function isGlassOn()
@@ -97,12 +97,7 @@ return function(settings)
             live_resample = true,
         })
 
-            -- Toggle HyprGlass
-        hl.bind("SUPER + G", function()
-            glass_on = not glass_on
-            local val = glass_on and "on" or "off"
-            hl.dispatch(hl.dsp.exec_cmd("sh -c 'echo " .. val .. " > /tmp/hyprglass-state'"))
-            hl.dispatch(hl.dsp.exec_cmd("hyprctl reload"))
-        end)
+        -- SUPER+G is reserved for game mode (see keybindings.lua), so HyprGlass
+        -- is configured from /tmp/hyprglass-state only.
     end
 end

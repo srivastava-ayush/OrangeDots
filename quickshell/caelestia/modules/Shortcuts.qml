@@ -187,6 +187,14 @@ Scope {
         onPressed: drawers.toggleBarOrientation()
     }
 
+    // qmllint disable unresolved-type
+    CustomShortcut {
+        // qmllint enable unresolved-type
+        name: "gameMode"
+        description: "Toggle game mode"
+        onPressed: GameMode.enabled = !GameMode.enabled
+    }
+
     // Direct dashboard tab shortcuts: mirror `drawers setTab` without the CLI.
     // qmllint disable unresolved-type
     CustomShortcut {
