@@ -186,10 +186,9 @@ These are the concrete techniques that give the shell its feel.
 
 ### 1. One surface, retargetable springs
 
-Popouts, panels, the media island and wallpaper tiles use a retargetable spring
-rather than a fixed-duration tween, because the target can change mid-flight.
-Each one names a role in `components/SpringAnim.qml` instead of carrying its own
-numbers:
+Popouts, panels and the media island use a retargetable spring rather than a
+fixed-duration tween, because the target can change mid-flight. Each one names a
+role in `components/SpringAnim.qml` instead of carrying its own numbers:
 
 - **Popout surface and anchor** (`modules/taskbar/popouts/PopoutWrapper.qml`,
   `PopoutAnchor.qml`): `Behavior on implicitWidth`/`implicitHeight` uses
@@ -217,13 +216,19 @@ numbers:
   number. Reversing mid-flight keeps every child exactly where it was instead of
   jumping. The role is switched *before* retargeting, because changing tuning
   and target in the same update makes the first close frame snap.
-- **Wallpaper cards** (`modules/wallpaperswitcher/WallpaperSwitcherItem.qml`):
-  `role: SpringAnim.Card` (14 / 1.0) for the card morph and its gap
-  compensation. This is stiffer and deliberately non-bouncy: a card change is an
-  immediate response to a selection, and an overshoot here would make the row
-  wobble. `epsilon: 0.25` on the position spring matches the 1px gap check.
-  `SpringAnim.Critical` reuses the same tuning for other retargeted values —
-  switch thumbs, workspace highlights, hover scales and the session-menu lift.
+- **Wallpaper strip** (`modules/wallpaperswitcher/`): deliberately *not* a
+  spring. Selection travel is PathView's own `StrictlyEnforceRange` animation —
+  the same 300 ms InOutQuad snap the launcher's wallpaper picker uses — so the
+  strip moves exactly like the in-launcher picker, drag and flick included.
+  What differs is the cards: every delegate derives its width, ring strength,
+  label fade and gap compensation from its actual position on that movement
+  (`slotDelta` → `morph` → `morphShift`), with no `Behavior` or tween of its
+  own, so the rhombus highlight grows and shrinks in lockstep with the strip
+  instead of chasing it with a second animation that can only lag.
+  `SpringAnim.Critical` keeps the same tuning used elsewhere for other
+  retargeted values — switch thumbs, workspace highlights, hover scales and the
+  session-menu lift; `SpringAnim.Card` remains in the preset list for future
+  card morphs but is no longer used by the switcher.
 
 ### 2. Motion as state, not imperative sequences
 

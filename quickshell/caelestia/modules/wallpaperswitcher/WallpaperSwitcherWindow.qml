@@ -11,7 +11,10 @@ import qs.services
 
 // Centred horizontal wallpaper strip, independent of the launcher's PathView
 // picker. The surface is transparent and only mirrors input while it is open.
-// Tile motion is staged in WallpaperSwitcherItem with critically damped springs.
+// Selection travel is PathView's own StrictlyEnforceRange animation, the same
+// 300 ms InOutQuad snap the launcher's wallpaper picker uses; the tile emphasis
+// is derived from each card's position on that movement, so the rhombus cards
+// grow and shrink exactly in step with it.
 PanelWindow {
     id: root
 
@@ -22,11 +25,41 @@ PanelWindow {
     // Set while the window pushes its own selection into the PathView, so the
     // view does not echo that change straight back into the state.
     property bool syncingStrip: false
+    // Set while the filtered model is being rebuilt. PathView resets its offset
+    // on a model change; that reset is not a user selection and must not leak
+    // back into the state.
+    property bool modelChanging: false
     // Sign of the last highlight movement. The incoming tile uses it to slide
     // home from the side it travelled from.
     property int slideDirection: 1
     // Last PathView index, used to derive that direction.
     property int stripIndex: -1
+
+    // PathView's own move duration: Qt's default 300 ms with the built-in
+    // InOutQuad curve, unchanged, which is exactly how the launcher's wallpaper
+    // picker travels. The cards follow that movement because their emphasis is
+    // derived from their position (see WallpaperSwitcherItem).
+    readonly property int moveDuration: GlobalConfig.appearance.anim.reducedMotion ? 0 : 300
+
+    readonly property int stripCount: root.state.filteredEntries.length
+
+    // Push the state's selection into the PathView and let PathView own the
+    // motion. animate is false when the strip should jump without a visible
+    // travel: opening, filtering, or clicking a card.
+    function showSelection(animate: bool): void {
+        if (!strip || root.stripCount <= 0)
+            return;
+        const index = root.state.selectedIndex;
+        if (animate && strip.currentIndex === index)
+            return;
+        root.syncingStrip = true;
+        strip.currentIndex = index;
+        if (!animate)
+            // Assigns the offset for this index directly and clears any
+            // running snap, so a long jump never sweeps the whole strip.
+            strip.positionViewAtIndex(index, PathView.Center);
+        root.syncingStrip = false;
+    }
 
     readonly property real screenWidth: screen?.width ?? 1920
 
@@ -151,13 +184,20 @@ PanelWindow {
             target: root.state
 
             function onSelectedIndexChanged(): void {
-                if (!strip)
+                if (!strip || root.modelChanging)
                     return;
-                if (strip.currentIndex !== root.state.selectedIndex) {
-                    root.syncingStrip = true;
-                    strip.currentIndex = root.state.selectedIndex;
-                    root.syncingStrip = false;
-                }
+                // PathView runs the move; it uses the same snap animation as
+                // the launcher's wallpaper picker. Do not animate while the
+                // strip is closed or before its first layout.
+                root.showSelection(root.state.opened);
+            }
+
+            function onFilteredEntriesChanged(): void {
+                root.modelChanging = true;
+                Qt.callLater(() => {
+                    root.showSelection(false);
+                    root.modelChanging = false;
+                });
             }
 
             function onSearchChanged(): void {
@@ -166,12 +206,10 @@ PanelWindow {
             }
 
             function onOpenedChanged(): void {
-                if (!root.state.opened)
-                    return;
                 if (searchInput && searchInput.text !== root.state.search)
                     searchInput.text = root.state.search;
-                if (strip && strip.currentIndex !== root.state.selectedIndex)
-                    strip.currentIndex = root.state.selectedIndex;
+                if (root.state.opened)
+                    root.showSelection(false);
                 Qt.callLater(() => searchInput.forceActiveFocus());
             }
         }
@@ -283,6 +321,8 @@ PanelWindow {
                         Layout.fillWidth: true
                         Layout.preferredHeight: root.stripHeight
                         clip: true
+                        // Native PathView dragging, flicking and snapping: the
+                        // same motion the launcher's wallpaper picker uses.
                         interactive: true
 
                         // Wheel events land on the Flickable itself, so this
@@ -297,17 +337,28 @@ PanelWindow {
                         snapMode: PathView.SnapToItem
                         preferredHighlightBegin: 0.5
                         preferredHighlightEnd: 0.5
+                        // StrictlyEnforceRange is what the launcher picker uses:
+                        // PathView keeps the highlighted card centred, animates
+                        // every index change itself, and turns a drag or flick
+                        // into that same snap motion.
                         highlightRangeMode: PathView.StrictlyEnforceRange
-                        highlightMoveDuration: 260
+                        highlightMoveDuration: root.moveDuration
 
-                        // Dragging owns currentIndex while the finger is down;
-                        // keep the state as the single source when keys move it.
                         onCurrentIndexChanged: {
-                            if (currentIndex >= 0 && root.stripIndex >= 0 && currentIndex !== root.stripIndex)
-                                root.slideDirection = currentIndex > root.stripIndex ? 1 : -1;
+                            const previous = root.stripIndex;
                             root.stripIndex = currentIndex;
-                            if (root.syncingStrip || !root.state.opened || root.state.filteredEntries.length === 0 || currentIndex < 0)
+                            if (previous >= 0 && currentIndex >= 0 && currentIndex !== previous)
+                                root.slideDirection = currentIndex > previous ? 1 : -1;
+                            if (root.syncingStrip || !root.state.opened || currentIndex < 0)
                                 return;
+                            // A model rebuild forces the view to index 0 before
+                            // the scheduled re-centre runs. That is a layout
+                            // artefact, not a selection; ignore just that one.
+                            if (root.modelChanging && currentIndex === 0)
+                                return;
+                            // A drag, flick or programmatic write moves the view;
+                            // the selection (and its live preview) follows the
+                            // card nearest the centre, exactly like the launcher.
                             if (root.state.selectedIndex !== currentIndex)
                                 root.state.select(currentIndex);
                         }
@@ -320,7 +371,6 @@ PanelWindow {
                             slotStep: root.slotStep
                             tileGap: root.tileGap
                             slideDirection: root.slideDirection
-                            maxStaggerOrder: Math.floor(root.pathItemCount / 2)
                             presented: root.state.opened
                             current: PathView.isCurrentItem
                             applied: modelData.path === Wallpapers.actualCurrent

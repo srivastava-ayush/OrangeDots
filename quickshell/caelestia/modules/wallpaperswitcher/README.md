@@ -31,6 +31,10 @@ Each wallpaper tile is drawn as a parallelogram. Unselected tiles are compact
 in width with more rounded corners; moving the selection with the keyboard,
 wheel or a drag animates the tile into a full-sized parallelogram with a
 primary outline, while the previous card collapses back to the compact form.
+That travel is PathView's own snap animation — the same 300 ms InOutQuad move
+the launcher's wallpaper picker uses — and each card's size, outline and gap
+compensation are read straight off its position in that movement, so the
+rhombus highlight grows and shrinks in step with the strip.
 Toggling the strip slides every tile in from its own side at once — the
 highlight from above, its neighbours from the left and right edges — and runs
 the same motion in reverse on close. The fade and scale stay synchronised so

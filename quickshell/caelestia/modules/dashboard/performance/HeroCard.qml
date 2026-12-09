@@ -15,12 +15,14 @@ StyledRect {
     required property color accent
     required property real usage
     required property real temperature
+    // Optional content shown under the label (e.g. the GPU source selector).
+    property Component extraComponent: null
 
     color: Colours.tPalette.m3surfaceContainer
     radius: Tokens.rounding.extraLarge
 
     implicitWidth: Tokens.sizes.dashboard.perfHeroCardWidth
-    implicitHeight: Math.max(tempProg.implicitHeight + detailsRow.implicitHeight + Tokens.spacing.large, usageShape.implicitHeight + usageLabel.implicitHeight) + Tokens.padding.large * 2
+    implicitHeight: Math.max(infoColumn.implicitHeight + Tokens.spacing.large, tempProg.implicitHeight + detailsRow.implicitHeight + Tokens.spacing.large, usageShape.implicitHeight + usageLabel.implicitHeight) + Tokens.padding.large * 2
 
     CircularProgress {
         id: tempProg
@@ -51,6 +53,8 @@ StyledRect {
     }
 
     ColumnLayout {
+        id: infoColumn
+
         anchors.left: tempProg.right
         anchors.right: usageShape.left
         anchors.verticalCenter: tempProg.verticalCenter
@@ -69,6 +73,14 @@ StyledRect {
             font: Tokens.font.body.small
             color: Colours.palette.m3onSurfaceVariant
             elide: Text.ElideRight
+        }
+
+        Loader {
+            Layout.fillWidth: true
+            Layout.topMargin: Tokens.spacing.extraSmall
+            active: root.extraComponent !== null
+            visible: active
+            sourceComponent: root.extraComponent
         }
     }
 

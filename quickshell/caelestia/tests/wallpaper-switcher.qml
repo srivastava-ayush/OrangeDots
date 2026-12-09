@@ -123,9 +123,9 @@ ShellRoot {
                         root.step--;
                         return;
                     }
-                    // The card morph rides a spring, so it can still settle a
-                    // frame after the entrance and slide have finished. Measure
-                    // resting widths only once every card has reached its end.
+                    // The card morph follows the strip, but it still needs the
+                    // last frame or two to reach its end value. Measure resting
+                    // widths only once every card has arrived.
                     if (tiles.some(tile => Math.abs(tile.morph - (tile.current ? 1 : 0)) > 0.0015)) {
                         root.check(root.imageWait++ < 40, "Wallpaper cards must finish morphing");
                         root.step--;

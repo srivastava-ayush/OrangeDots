@@ -18,7 +18,9 @@ Item {
         id: placeholder
 
         anchors.centerIn: parent
-        active: !Config.dashboard.performance.showCpu && !(Config.dashboard.performance.showGpu && Gpu.type !== Gpu.None) && !Config.dashboard.performance.showMemory && !Config.dashboard.performance.showStorage && !Config.dashboard.performance.showNetwork && !(UPower.displayDevice.isLaptopBattery && Config.dashboard.performance.showBattery)
+        // The GPU widget stays "enabled" even when monitoring resolves to None,
+        // so its in-card selector remains reachable.
+        active: !Config.dashboard.performance.showCpu && !Config.dashboard.performance.showGpu && !Config.dashboard.performance.showMemory && !Config.dashboard.performance.showStorage && !Config.dashboard.performance.showNetwork && !(UPower.displayDevice.isLaptopBattery && Config.dashboard.performance.showBattery)
         asynchronous: true
 
         sourceComponent: ColumnLayout {
@@ -88,20 +90,9 @@ Item {
                 WrappedLoader {
                     id: gpuCard
 
-                    active: Config.dashboard.performance.showGpu && Gpu.type !== Gpu.None
+                    active: Config.dashboard.performance.showGpu
 
-                    sourceComponent: HeroCard {
-                        icon: "desktop_windows"
-                        label: qsTr("GPU")
-                        subLabel: Gpu.name
-                        usage: Gpu.percentage
-                        temperature: Gpu.temperature
-                        accent: Colours.palette.m3secondary
-
-                        ServiceRef {
-                            service: Gpu
-                        }
-                    }
+                    sourceComponent: GpuCard {}
                 }
             }
 

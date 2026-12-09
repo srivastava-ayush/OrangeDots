@@ -31,18 +31,11 @@ Item {
     // Sign of the last highlight movement. The centre tile uses it to pick the
     // side it slides in from on a toggle or a selection change.
     required property int slideDirection
-    // Half the visible path length: the furthest tile from the highlight, and
-    // therefore the longest stagger delay.
-    required property int maxStaggerOrder
 
     signal clicked
 
     Accessible.role: Accessible.ListItem
     Accessible.name: root.modelData.relativePath
-
-    // 0 = compact, 1 = full-sized. Selecting a card animates between the
-    // compact and full-sized parallelogram forms.
-    property real morph: current ? 1 : 0
 
     // 0 = hidden, 1 = fully presented. Drives only opacity and scale; the
     // directional travel lives in the entry offsets below.
@@ -55,26 +48,30 @@ Item {
     readonly property real dropOffset: fullHeight * 3
     readonly property real slideDistance: fullTileWidth * 4
 
-    // Position relative to the highlight, wrapped so cards that wrap around
-    // the end of the path still count as its nearest neighbours. This uses
-    // discrete indices rather than delegate X: PathView keeps animating those
-    // positions after a selection change, so reading them mid-scroll collapsed
-    // the wave on every toggle after the first.
-    readonly property int slotDelta: {
+    // Continuous distance from the highlighted position, measured from where
+    // PathView has actually laid this delegate out. Deriving the emphasis from
+    // the real position - instead of from currentIndex - makes every card's
+    // size a pure function of where it is on screen: the row changes shape in
+    // lockstep with the scroll, so nothing has to chase the motion with a
+    // second animation that can only lag behind.
+    readonly property real slotDelta: {
         const view = PathView.view;
         const count = view?.count ?? 0;
-        if (!view || count <= 0 || index < 0 || view.currentIndex < 0)
+        if (!view || count <= 0 || slotStep <= 0)
             return 0;
-        let delta = index - view.currentIndex;
+        // The path is centred on the view and PathView centres each delegate
+        // on its path point, so the delegate's own centre tells us how far it
+        // is from the highlight position.
+        let delta = (root.x + root.width / 2 - view.width / 2) / slotStep;
+        delta = ((delta % count) + count) % count;
         if (delta > count / 2)
             delta -= count;
-        if (delta < -count / 2)
-            delta += count;
         return delta;
     }
-    readonly property int staggerOrder: Math.min(maxStaggerOrder, Math.abs(slotDelta))
-    // 0 = highlighted tile, negative = left neighbours, positive = right.
-    readonly property bool centreTile: slotDelta === 0
+    // 0 = compact, 1 = full-sized. A card grows as it approaches the centre and
+    // shrinks as it leaves, in step with PathView's own selection animation.
+    readonly property real morph: Math.max(0, 1 - Math.abs(slotDelta))
+    readonly property bool centreTile: Math.abs(slotDelta) < 0.5
     readonly property int slideSide: slotDelta < 0 ? -1 : (slotDelta > 0 ? 1 : (slideDirection < 0 ? -1 : 1))
 
     // The highlighted tile falls from above; the three tiles on each side
@@ -99,26 +96,23 @@ Item {
     // change in the same frame does not cut the stagger short.
     property bool presenting: false
 
-    // Slot offset from the highlighted card, measured from where PathView has
-    // actually placed each delegate. Reading the real offset keeps this correct
-    // even when a short, filtered list wraps around the path. The nudge that
-    // follows keeps the gap on both sides of every card identical: PathView
-    // spaces delegates evenly, but an expanded highlight would otherwise eat
-    // into the gaps next to it.
-    readonly property int slotIndex: {
-        const view = PathView.view;
-        if (!view || !view.currentItem || view.currentItem === root || slotStep <= 0)
-            return 0;
-        return Math.round((root.x - view.currentItem.x) / slotStep);
-    }
+    // Nudge that keeps the gaps between cards even while the highlighted card
+    // is wider than its slot. This is the same compensation as before, but
+    // continuous: the centre card's extra width is spread along the row as it
+    // grows, so neighbours slide outward smoothly instead of catching up after
+    // the scroll has already moved on.
     readonly property real morphShift: {
-        const distance = Math.abs(slotIndex);
-        if (distance === 0)
+        const delta = root.slotDelta;
+        if (Math.abs(delta) < 0.0001)
             return 0;
-
-        const direction = slotIndex < 0 ? -1 : 1;
-        const wanted = (fullTileWidth + compactTileWidth) / 2 + tileGap + (distance - 1) * (compactTileWidth + tileGap);
-        return direction * (wanted - distance * slotStep);
+        const distance = Math.abs(delta);
+        // Area under the growth ramp from the centre out to this card: the
+        // total extra room the cards between here and the highlight need.
+        const travel = Math.min(1, distance);
+        const area = travel - travel * travel / 2;
+        const extraRoom = (root.fullTileWidth - root.compactTileWidth) * area;
+        const extraPitch = root.tileGap - root.slotStep + root.compactTileWidth;
+        return Math.sign(delta) * extraRoom + extraPitch * delta;
     }
 
     implicitWidth: fullTileWidth
@@ -132,18 +126,6 @@ Item {
     transform: [
         Translate {
             x: root.morphShift
-
-            // The gap compensation follows the same critically damped spring as
-            // the card morph. FastSpatial's overshoot made the row wobble every
-            // time the highlight moved; a spring also retargets cleanly when a
-            // wallpaper is cycled again before the previous move has settled.
-            Behavior on x {
-                SpringAnim {
-                    role: SpringAnim.Card
-                    // Sub-pixel rest: the equal-gap check measures to 1px.
-                    epsilon: 0.25
-                }
-            }
         },
         Translate {
             x: root.entryOffsetX
@@ -197,18 +179,9 @@ Item {
         }
     }
 
-    // A smooth, non-bouncy morph: the selected card expands and its neighbours
-    // contract together, with no overshoot and no restart hitch on rapid cycles.
-    // Stiffer than the panel surfaces so the card change reads as an immediate
-    // response to the selection, without overshooting the resting width.
-    Behavior on morph {
-        SpringAnim {
-            role: SpringAnim.Card
-            // Snappy but visible: the card reaches full width in ~335ms
-            // while still retargeting cleanly when the selection changes fast.
-            epsilon: 0.001
-        }
-    }
+    // The card width is derived straight from slotDelta, so it tracks the
+    // scroll exactly. No Behavior here: a tween would restart every frame and
+    // trail the row, which is the friction this layout removed.
 
     Component.onCompleted: {
         ready = true;
@@ -369,7 +342,9 @@ Item {
 
         ShapePath {
             fillColor: "transparent"
-            strokeWidth: root.current ? 2 : 0
+            // The ring follows the same continuous emphasis as the width, so it
+            // fades in with the card instead of switching on at the midpoint.
+            strokeWidth: 2 * root.morph
             strokeColor: Colours.palette.m3primary
             joinStyle: ShapePath.MiterJoin
             capStyle: ShapePath.FlatCap
