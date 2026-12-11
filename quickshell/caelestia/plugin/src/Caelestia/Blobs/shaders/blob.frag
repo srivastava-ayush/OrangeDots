@@ -40,6 +40,27 @@ float sdBox(vec2 p, vec2 center, vec2 halfSize) {
     return length(max(d, vec2(0.0))) + min(max(d.x, d.y), 0.0);
 }
 
+// Rounded box intersected with two mirrored slanted walls. `taper` is the total
+// per-side inset at the far edge and `taperStart` the distance from the near
+// edge where the slant begins; before that the wall line lies outside the box,
+// so max() keeps the original straight side. Used for tapered taskbar islands.
+float sdTaperedBox4(vec2 p, vec2 center, vec2 halfSize, vec4 r, float taper, float taperStart, bool alongX) {
+    float d = sdRoundedBox4(p, center, halfSize, r);
+    if (taper <= 0.0001)
+        return d;
+
+    vec2 pain = p - center;
+    float halfLen = alongX ? halfSize.x : halfSize.y;
+    float cross = alongX ? halfSize.y : halfSize.x;
+    float s = (alongX ? pain.x : pain.y) + halfLen;
+    float span = max(2.0 * halfLen - taperStart, 0.001);
+    float slope = taper / span;
+    float wall = cross - slope * (s - taperStart);
+    float inv = inversesqrt(1.0 + slope * slope);
+    float crossPos = alongX ? pain.y : pain.x;
+    return max(d, max((crossPos - wall) * inv, (-crossPos - wall) * inv));
+}
+
 float smin(float a, float b, float k) {
     // Circular smooth min — the blend fillet is a true circular arc of radius k,
     // tangent to both surfaces (not a polynomial/squircle curve). Deviates from
@@ -77,7 +98,7 @@ void main() {
         vec4 rect = rectData[i * 5];         // cx, cy, hw, hh
         vec4 props = rectData[i * 5 + 1];    // excludeMask(int bits), offsetX, offsetY, minEig
         vec4 invDm = rectData[i * 5 + 2];    // inverse deform matrix
-        vec4 sh = rectData[i * 5 + 3];       // screenHalfX, screenHalfY, 0, 0
+        vec4 sh = rectData[i * 5 + 3];       // screenHalfX, screenHalfY, signed taper, taperStart
         vec4 radii = rectData[i * 5 + 4];    // effective per-corner radii (tr, br, bl, tl)
 
         // Offset center for asymmetric deformation
@@ -94,8 +115,13 @@ void main() {
         mat2 invDeform = mat2(invDm.xy, invDm.zw);
         vec2 transformedPixel = center + invDeform * (pixel - center);
 
+        // sh.z/w carry the optional trapezoid taper (sign selects the axis).
+        float taperRaw = sh.z;
+        float taper = abs(taperRaw);
+        bool taperAlongX = taperRaw < 0.0;
+
         // Use pre-computed effective per-corner radii
-        float d = sdRoundedBox4(transformedPixel, center, rect.zw, radii);
+        float d = sdTaperedBox4(transformedPixel, center, rect.zw, radii, taper, sh.w, taperAlongX);
 
         // Use pre-computed minimum eigenvalue for SDF correction
         d *= max(props.w, 0.01);

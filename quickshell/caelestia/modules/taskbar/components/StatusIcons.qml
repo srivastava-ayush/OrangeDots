@@ -116,8 +116,50 @@ StyledRect {
         return iconColumn.children.find(child => child.name === "notifications")?.item ?? null;
     }
 
+    // Cells the wheel can step through, in row order. Inactive lock indicators
+    // keep their animated collapse, so they stay out of the cycle.
+    function statusEntries(): var {
+        return iconColumn.children.filter(child => child.visible && child.present && child.item);
+    }
+
+    // Wheel stepping across the status row: move the highlight one cell along
+    // and open that cell's menu, the way the dashboard tab strip cycles tabs.
+    // Wrapping at both ends keeps a short row from dead-ending.
+    function cycle(step: int): bool {
+        const entries = statusEntries();
+        if (!entries.length)
+            return false;
+
+        const current = root.highlightedEntry ? entries.indexOf(root.highlightedEntry) : -1;
+        // Nothing highlighted yet: the first notch picks the nearest end.
+        const next = current < 0 ? (step > 0 ? 0 : entries.length - 1) : (current + step + entries.length) % entries.length;
+        const entry = entries[next];
+        if (!entry)
+            return false;
+
+        root.setHoveredEntry(entry);
+
+        const popouts = root.bar?.popouts;
+        if (!popouts)
+            return true;
+
+        // Same gating as the hover path, so the wheel never opens a menu the
+        // configuration keeps closed.
+        if (entry.name === "notifications") {
+            if (root.Config.notifs.shadeShowOnHover)
+                root.bar.showPopout("notifications", entry);
+            else if (!popouts.notificationsOpen)
+                popouts.scheduleClose();
+        } else if (root.Config.bar.popouts.statusIcons) {
+            root.bar.showPopout(entry.name, entry);
+        } else
+            popouts.scheduleClose();
+
+        return true;
+    }
+
     color: Taskbar.centerOnly ? "transparent" : Colours.tPalette.m3surfaceContainer
-    radius: Tokens.rounding.full
+    radius: Taskbar.entryRadius(implicitWidth, implicitHeight)
 
     clip: true
     implicitWidth: horizontal ? iconColumn.implicitWidth + Tokens.padding.medium * 2 : Tokens.sizes.bar.innerWidth
@@ -132,7 +174,7 @@ StyledRect {
         y: root.hlTargetY
         width: root.hlTargetW
         height: root.hlTargetH
-        radius: Tokens.rounding.full
+        radius: Taskbar.entryRadius(width, height)
         color: Taskbar.centerOnly ? Qt.alpha(Colours.palette.m3onSurface, 0.12) : Colours.tPalette.m3secondaryContainer
         opacity: root.highlightedEntry ? 1 : 0
 

@@ -1539,6 +1539,13 @@ ShellRoot {
                             if (name === "taskbarNotchClock")
                                 root.check((Taskbar.horizontal ? shape.width : shape.height) >= 319, "Center notch must honor its requested minimum length");
                         }
+                        // Island side angle: 90° keeps straight walls, lower values
+                        // taper the desktop-facing end through the native Blobs taper.
+                        const notch = root.find(scene.contentItem, "taskbarNotchClock");
+                        Taskbar.notchAngle = 70;
+                        root.check(notch.taper > 0 && notch.taperStart > 0, "Island angle must taper the notch sides");
+                        Taskbar.notchAngle = 90;
+                        root.check(notch.taper === 0, "Straight island angle must disable the taper");
                         // Exercise the Nexus corner-rounding scale on the shell surface and
                         // notches; the check lands on the next step after config sync.
                         GlobalConfig.appearance.rounding.scale = 0;
@@ -1555,6 +1562,7 @@ ShellRoot {
                         // corner-rounding scale reached the shell chrome and not just tokens.
                         root.check(scene.borderRounding === 0 && root.find(scene.contentItem, "taskbarNotchClock").radius === 0, "Corner rounding must square the shell corners and taskbar notches");
                         root.check(scene.interactionWrapper.panels.dashboard.maxSurfaceRadius === 0, "Corner rounding must square the dashboard surface");
+                        root.check(root.find(scene.contentItem, "taskbarClock").radius === 0, "Corner rounding must square the taskbar entry pills");
                         GlobalConfig.appearance.rounding.scale = 1;
                         break;
                     case 4:
@@ -1566,6 +1574,7 @@ ShellRoot {
                     case 5:
                         root.check(scene.bar.notchRects.length === 3, "Showing the taskbar must restore all notches");
                         root.check(scene.borderRounding === Config.border.rounding && scene.interactionWrapper.panels.dashboard.maxSurfaceRadius === 44, "Restoring corner rounding must restore the shell and dashboard radii");
+                        root.check(root.find(scene.contentItem, "taskbarClock").radius > 0, "Restoring corner rounding must restore the taskbar entry pills");
                         root.find(settings, "taskbarCenterNotchSize").moved(1200);
                         bar.fullscreen = true;
                         break;
@@ -2597,6 +2606,7 @@ ShellRoot {
                     if (Quickshell.env("TASKBAR_TEST_MODE") === "load") {
                         root.check(Taskbar.style === (Quickshell.env("TASKBAR_EXPECT_STYLE") || "unified"), "Initial style/default is incorrect");
                         root.check(Taskbar.centerNotchSize === Number(Quickshell.env("TASKBAR_EXPECT_NOTCH_SIZE") || "0"), "Center notch size must restore safely");
+                        root.check(Taskbar.notchAngle === Number(Quickshell.env("TASKBAR_EXPECT_ANGLE") || "90"), "Island side angle must clamp safely");
                         console.log("TASKBAR TEST PASS");
                         Qt.quit();
                         return;

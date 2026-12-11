@@ -110,6 +110,19 @@ PageBase {
             onMoved: v => Taskbar.centerNotchSize = v
         }
 
+        StepperRow {
+            objectName: "taskbarNotchAngle"
+            label: qsTr("Island side angle")
+            subtext: qsTr("Degrees between each notch island's side wall and the screen edge; 90° = straight, lower tapers the island inward")
+            enabled: Taskbar.notched
+            opacity: enabled ? 1 : 0.5
+            value: Taskbar.notchAngle
+            from: 60
+            to: 90
+            stepSize: 1
+            onMoved: v => Taskbar.notchAngle = v
+        }
+
         ToggleRow {
             text: qsTr("Persistent")
             subtext: qsTr("Keep the bar visible at all times")

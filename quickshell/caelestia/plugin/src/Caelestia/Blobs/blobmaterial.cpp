@@ -90,7 +90,10 @@ bool BlobMaterialShader::updateUniformData(RenderState& state, QSGMaterial* newM
         memcpy(&maskAsFloat, &r.excludeMask, sizeof(float));
         const float d0[4] = { r.cx, r.cy, r.hw, r.hh };
         const float d1[4] = { maskAsFloat, r.offsetX, r.offsetY, r.minEig };
-        const float d3[4] = { r.screenHalfX, r.screenHalfY, 0.0f, 0.0f };
+        // Reuse screenHalf.z/w for the taper; a negative taper marks an X-axis
+        // (vertical) island, positive a Y-axis (horizontal) one.
+        const float taper = r.taperAlongX ? -r.taper : r.taper;
+        const float d3[4] = { r.screenHalfX, r.screenHalfY, taper, r.taperStart };
         memcpy(buf->data() + base, d0, 16);
         memcpy(buf->data() + base + 16, d1, 16);
         memcpy(buf->data() + base + 32, r.invDeform, 16);

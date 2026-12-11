@@ -39,7 +39,7 @@ StyledClippingRect {
     implicitHeight: horizontal ? band : length
 
     color: "transparent"
-    radius: Tokens.rounding.full
+    radius: Taskbar.entryRadius(implicitWidth, implicitHeight)
 
     Item {
         anchors.fill: parent

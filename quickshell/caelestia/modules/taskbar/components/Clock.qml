@@ -30,7 +30,7 @@ StyledRect {
     implicitHeight: (horizontal ? horizontalLayout.implicitHeight : layout.implicitHeight) + padding * 2
 
     color: Qt.alpha(Colours.tPalette.m3surfaceContainer, Config.bar.clock.background ? Colours.tPalette.m3surfaceContainer.a : 0)
-    radius: Tokens.rounding.full
+    radius: Taskbar.entryRadius(implicitWidth, implicitHeight)
     opacity: 1 - hideProgress
     clip: hideProgress > 0
 

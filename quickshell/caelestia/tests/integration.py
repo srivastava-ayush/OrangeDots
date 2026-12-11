@@ -142,7 +142,7 @@ def main():
             return
 
         run(config, env, "left", mode="layout")
-        assert json.loads(state.read_text()) == {"orientation": "top", "style": "unified", "centerNotchSize": 0}
+        assert json.loads(state.read_text()) == {"orientation": "top", "style": "unified", "centerNotchSize": 0, "notchAngle": 90}
         print("PASS: Left/Top layout, popouts, auto-hide, fullscreen, and saving")
         run(config, env, "top")
         print("PASS: orientation survives restarting the shell")
@@ -227,7 +227,7 @@ def main():
         print("PASS: malformed shell-tint settings, colour normalization, and strength limits")
 
         run(config, env, "left", mode="styles")
-        assert json.loads(state.read_text()) == {"orientation": "left", "style": "unified", "centerNotchSize": 320}
+        assert json.loads(state.read_text()) == {"orientation": "left", "style": "unified", "centerNotchSize": 320, "notchAngle": 90}
         run(config, {**env, "TASKBAR_EXPECT_NOTCH_SIZE": "320"}, "left")
         print("PASS: Nexus taskbar styles, shell-attached notches, centered clock, both edges, and Unified restoration")
         state.write_text(json.dumps({"orientation": "left", "style": "notches"}))
@@ -253,6 +253,10 @@ def main():
             ('{"orientation":"left","centerNotchSize":9999}', "left"),
             ('{"orientation":"left","centerNotchSize":-10}', "left"),
             ('{"orientation":"left","centerNotchSize":"large"}', "left"),
+            ('{"orientation":"left","notchAngle":45}', "left"),
+            ('{"orientation":"left","notchAngle":120}', "left"),
+            ('{"orientation":"left","notchAngle":"steep"}', "left"),
+            ('{"orientation":"left","notchAngle":75}', "left"),
             ('{"orientation":"bottom"}', "left"),
             ('{"orientation":null}', "left"),
             ('{"orientation":42}', "left"),
@@ -261,7 +265,8 @@ def main():
             state.write_text(contents)
             expected_style = "notches" if '"notches"' in contents else "center" if '"center"' in contents else "unified"
             size = 320 if ':320' in contents else 1200 if ':9999' in contents else 0
-            run(config, {**env, "TASKBAR_EXPECT_STYLE": expected_style, "TASKBAR_EXPECT_NOTCH_SIZE": str(size)}, expected)
+            angle = 60 if '"notchAngle":45' in contents else 75 if '"notchAngle":75' in contents else 90
+            run(config, {**env, "TASKBAR_EXPECT_STYLE": expected_style, "TASKBAR_EXPECT_NOTCH_SIZE": str(size), "TASKBAR_EXPECT_ANGLE": str(angle)}, expected)
         print("PASS: saved Left and malformed/unsupported values")
 
         run(config, env, "left", mode="calendar")

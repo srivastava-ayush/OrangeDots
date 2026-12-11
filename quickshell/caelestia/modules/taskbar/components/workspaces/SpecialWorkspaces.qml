@@ -32,7 +32,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            radius: Tokens.rounding.full
+            radius: Taskbar.entryRadius(width, height)
 
             gradient: Gradient {
                 orientation: root.horizontal ? Gradient.Horizontal : Gradient.Vertical
@@ -57,7 +57,7 @@ Item {
         }
 
         Rectangle {
-            radius: Tokens.rounding.full
+            radius: Taskbar.entryRadius(width, height)
             width: root.horizontal ? parent.width / 2 : parent.width
             height: root.horizontal ? parent.height : parent.height / 2
             opacity: (root.horizontal ? view.contentX : view.contentY) > 0 ? 0 : 1
@@ -70,7 +70,7 @@ Item {
         }
 
         Rectangle {
-            radius: Tokens.rounding.full
+            radius: Taskbar.entryRadius(width, height)
             x: root.horizontal ? parent.width / 2 : 0
             y: root.horizontal ? 0 : parent.height / 2
             width: root.horizontal ? parent.width / 2 : parent.width
@@ -186,7 +186,7 @@ Item {
                 implicitHeight: root.horizontal ? parent.height : ((view.currentItem as SpecialWsDelegate)?.size ?? 0)
 
                 color: Colours.palette.m3tertiary
-                radius: Tokens.rounding.full
+                radius: Taskbar.entryRadius(implicitWidth, implicitHeight)
 
                 Colouriser {
                     source: view

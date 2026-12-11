@@ -17,7 +17,7 @@ Item {
         anchors.centerIn: parent
         implicitWidth: implicitHeight
         implicitHeight: icon.implicitHeight + Tokens.padding.small
-        radius: Tokens.rounding.full
+        radius: Taskbar.entryRadius(implicitWidth, implicitHeight)
         onClicked: root.screenState.session = !root.screenState.session
     }
 

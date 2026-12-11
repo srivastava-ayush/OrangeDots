@@ -180,7 +180,10 @@ StyledWindow {
             id: blobGroup
 
             color: root.surfaceColour
-            smoothing: root.contentItem.Config.border.smoothing
+            // The Nexus corner-rounding scale must reach the liquid blend too,
+            // otherwise the notch tops (blended against the shell edge) keep a
+            // fixed fillet while the notch bottoms follow the setting.
+            smoothing: root.contentItem.Config.border.smoothing * root.contentItem.Tokens.rounding.scale
         }
 
         BlobInvertedRect {
@@ -199,6 +202,8 @@ StyledWindow {
             model: 3
 
             BlobRect {
+                id: notchShape
+
                 required property int index
                 readonly property rect bounds: bar.notchRects[index] ?? Qt.rect(0, 0, 0, 0)
 
@@ -211,6 +216,31 @@ StyledWindow {
                 width: bounds.width > 0 ? bounds.width + (bar.horizontal ? 0 : root.borderRounding) : 0
                 height: bounds.height > 0 ? bounds.height + (bar.horizontal ? root.borderRounding : 0) : 0
                 radius: root.borderRounding
+
+                // Taper the desktop-facing end when the installed Blobs plugin
+                // exposes the native `taper` property. Guarding the bindings keeps
+                // older plugins (and a live shell before its native rebuild) on
+                // the original straight-sided notch instead of failing to load.
+                Binding {
+                    target: notchShape
+                    property: "taper"
+                    value: Taskbar.notchTaperSlope * (bar.horizontal ? bounds.height : bounds.width)
+                    when: "taper" in notchShape
+                }
+
+                Binding {
+                    target: notchShape
+                    property: "taperStart"
+                    value: root.borderRounding
+                    when: "taper" in notchShape
+                }
+
+                Binding {
+                    target: notchShape
+                    property: "taperAlongX"
+                    value: !bar.horizontal
+                    when: "taper" in notchShape
+                }
             }
         }
 

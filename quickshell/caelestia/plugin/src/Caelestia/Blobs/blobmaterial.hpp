@@ -14,6 +14,10 @@ struct BlobRectData {
     float screenHalfX = 0, screenHalfY = 0;
     // Effective per-corner radii (tr, br, bl, tl), pre-computed on CPU
     float radius[4] = { 0, 0, 0, 0 };
+    // Trapezoid taper at the desktop-facing end (see BlobShape::taper). Packed
+    // into the unused z/w of the screen-half vec4 in the shader uniform.
+    float taper = 0, taperStart = 0;
+    bool taperAlongX = false;
     // Bitmask of indices in this rect's m_cachedRects that mutually exclude (or are excluded by) this rect.
     // Used by the shader to skip smin between excluded pairs.
     int excludeMask = 0;

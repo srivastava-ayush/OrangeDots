@@ -12,6 +12,14 @@ class BlobShape : public QQuickItem {
     Q_OBJECT
     Q_PROPERTY(BlobGroup* group READ group WRITE setGroup NOTIFY groupChanged)
     Q_PROPERTY(qreal radius READ radius WRITE setRadius NOTIFY radiusChanged)
+    // Optional trapezoid taper for the desktop-facing end of a shape. `taper` is
+    // the total inset per side at the far edge, `taperStart` the distance from
+    // the near edge where the slant begins, and `taperAlongX` selects whether the
+    // shape narrows along X (vertical islands) or Y (horizontal islands). Zero
+    // taper (the default) is the original axis-aligned rounded rect.
+    Q_PROPERTY(qreal taper READ taper WRITE setTaper NOTIFY taperChanged)
+    Q_PROPERTY(qreal taperStart READ taperStart WRITE setTaperStart NOTIFY taperStartChanged)
+    Q_PROPERTY(bool taperAlongX READ taperAlongX WRITE setTaperAlongX NOTIFY taperAlongXChanged)
     Q_PROPERTY(QMatrix4x4 deformMatrix READ deformMatrix NOTIFY deformMatrixChanged)
     Q_PROPERTY(QMatrix4x4 rawDeformMatrix READ rawDeformMatrix NOTIFY rawDeformMatrixChanged)
 
@@ -29,6 +37,18 @@ public:
 
     void setRadius(qreal r);
 
+    qreal taper() const { return m_taper; }
+
+    void setTaper(qreal t);
+
+    qreal taperStart() const { return m_taperStart; }
+
+    void setTaperStart(qreal s);
+
+    bool taperAlongX() const { return m_taperAlongX; }
+
+    void setTaperAlongX(bool x);
+
     QMatrix4x4 deformMatrix() const { return m_centeredDeformMatrix; }
 
     QMatrix4x4 rawDeformMatrix() const { return m_deformMatrix; }
@@ -36,6 +56,9 @@ public:
 signals:
     void groupChanged();
     void radiusChanged();
+    void taperChanged();
+    void taperStartChanged();
+    void taperAlongXChanged();
     void deformMatrixChanged();
     void rawDeformMatrixChanged();
 
@@ -61,6 +84,9 @@ protected:
 
     BlobGroup* m_group = nullptr;
     qreal m_radius = 0;
+    qreal m_taper = 0;
+    qreal m_taperStart = 0;
+    bool m_taperAlongX = false;
     QMatrix4x4 m_deformMatrix; // identity by default
     QMatrix4x4 m_centeredDeformMatrix;
 

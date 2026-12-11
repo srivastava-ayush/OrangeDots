@@ -71,6 +71,33 @@ void BlobShape::setRadius(qreal r) {
         m_group->markDirty();
 }
 
+void BlobShape::setTaper(qreal t) {
+    if (qFuzzyCompare(m_taper, t))
+        return;
+    m_taper = t;
+    emit taperChanged();
+    if (m_group)
+        m_group->markDirty();
+}
+
+void BlobShape::setTaperStart(qreal s) {
+    if (qFuzzyCompare(m_taperStart, s))
+        return;
+    m_taperStart = s;
+    emit taperStartChanged();
+    if (m_group)
+        m_group->markDirty();
+}
+
+void BlobShape::setTaperAlongX(bool x) {
+    if (m_taperAlongX == x)
+        return;
+    m_taperAlongX = x;
+    emit taperAlongXChanged();
+    if (m_group)
+        m_group->markDirty();
+}
+
 void BlobShape::componentComplete() {
     QQuickItem::componentComplete();
     if (m_group)
@@ -205,6 +232,9 @@ void BlobShape::updatePolish() {
             r.hw = static_cast<float>(other->width() / 2.0);
             r.hh = static_cast<float>(other->height() / 2.0);
             other->cornerRadii(r.radius);
+            r.taper = static_cast<float>(other->taper());
+            r.taperStart = static_cast<float>(other->taperStart());
+            r.taperAlongX = other->taperAlongX();
             r.offsetX = dm(0, 3);
             r.offsetY = dm(1, 3);
 

@@ -318,6 +318,14 @@ GridLayout {
 
     function handleWheel(x: real, y: real, angleDelta: point): void {
         const ch = entryAt(x, y) as EntryWrapper;
+        // Wheel over the status row steps through its menus, like scrolling the
+        // dashboard tab strip. Consume it here so it never falls through to
+        // volume/brightness.
+        if (ch?.entryId === "statusIcons" && angleDelta.y !== 0) {
+            const statusIcons = ch.item as StatusIcons;
+            if (statusIcons?.cycle(angleDelta.y < 0 ? 1 : -1))
+                return;
+        }
         if (ch?.entryId === "workspaces" && Config.bar.scrollActions.workspaces) {
             // Workspace scroll
             const mon = (GlobalConfig.bar.workspaces.perMonitorWorkspaces ? Hypr.monitorFor(screen) : Hypr.focusedMonitor);

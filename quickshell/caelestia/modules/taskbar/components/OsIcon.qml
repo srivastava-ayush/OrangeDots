@@ -11,7 +11,7 @@ StyledRect {
     implicitHeight: Math.round(Tokens.font.body.large.pointSize * 1.2) + Tokens.padding.medium
 
     color: "transparent"
-    radius: Tokens.rounding.full
+    radius: Taskbar.entryRadius(implicitWidth, implicitHeight)
 
     MouseArea {
         anchors.fill: parent

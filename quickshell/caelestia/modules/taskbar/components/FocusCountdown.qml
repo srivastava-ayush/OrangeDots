@@ -10,7 +10,7 @@ StyledRect {
 
     implicitWidth: Taskbar.horizontal ? content.implicitWidth + 16 : Tokens.sizes.bar.innerWidth
     implicitHeight: content.implicitHeight + 12
-    radius: Tokens.rounding.full
+    radius: Taskbar.entryRadius(implicitWidth, implicitHeight)
     color: Qt.alpha(accent, 0.1)
     opacity: FocusTimer.running ? 1 : 0.6
 

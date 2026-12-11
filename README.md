@@ -531,6 +531,7 @@ Open **Nexus** with `orangeos shell nexus open` (or `SUPER+X` with the bundled b
 | Notification bell/shade and hover behavior | **Panels → Taskbar → Notification shade** |
 | Status icons and order | **Panels → Taskbar → Status icons** |
 | Center notch size | **Panels → Taskbar → Center notch size** |
+| Notch island side angle | **Panels → Taskbar → Island side angle** |
 | Scheme, tint, VOID / DEFAULT presets, strength | **Wallpaper & style → Shell Colors** |
 | Wallpaper, transparency, dark/light | **Wallpaper & style** |
 | Weather visibility, location, units | **Panels → Dashboard** |
@@ -550,6 +551,8 @@ Tint doesn't replace the Material accent scheme. For a fully opaque VOID, turn o
 | **Center notch** | Only the date/time notch is drawn. Everything else sits directly on the wallpaper as white silhouettes with a dark shadow for contrast. |
 
 **Center notch size:** minimum width (Top) or height (Left) in logical pixels. `0` = Auto (fits the clock). It can't shrink below its contents or overlap neighboring notches. Auto-hide and hover popouts work in every style.
+
+**Island side angle:** degrees between each notch island's side wall and the screen edge. `90°` keeps the original straight sides; lower values taper the desktop-facing end inward (60–90°). The native `Caelestia.Blobs` shader supports it, so rebuild/install the plugin after pulling this change.
 
 ### Optional personal touches
 
@@ -611,7 +614,7 @@ The committed JSON files are **first-install presets**, not a synced copy of you
 | `~/.config/caelestia/monitors/<output>/` | Per-monitor overrides (output names must match the new machine) |
 | `~/.config/caelestia/weather.json` | Weather refresh interval |
 | `~/.config/caelestia/calendar-url` | 🔒 Private calendar URL |
-| `~/.local/state/caelestia/taskbar.json` | Orientation, style, center notch size |
+| `~/.local/state/caelestia/taskbar.json` | Orientation, style, center notch size, island side angle |
 | `~/.local/state/caelestia/shell-tint.json` | Custom tint, strength, enabled state |
 | `~/.local/state/caelestia/hot-corner.json` | Overview hot-corner settings |
 | `~/.local/state/caelestia/scheme.json` | Generated Material palette |

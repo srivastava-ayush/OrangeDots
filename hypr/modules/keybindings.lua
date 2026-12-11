@@ -13,7 +13,7 @@ return function(settings)
     local mainMod = "SUPER"
 
     -- Overview / shell toggles
-    -- hl.bind(mainMod .. " + Escape", hl.plugin.scrolloverview.overview("toggle all"))
+    hl.bind(mainMod .. " + Escape", hl.plugin.scrolloverview.overview("toggle all"))
     hl.bind(mainMod .. " + Delete", hl.dsp.exec_cmd(hyprScript("toggle-shell.sh")))
     -- Shell toggles use the shell's registered global shortcuts instead of
     -- spawning the orangeos CLI; Python startup added ~200-600ms before the
