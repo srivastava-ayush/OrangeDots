@@ -191,8 +191,8 @@ Item {
         // Building the whole tree (network list, sliders, toggles) inside the
         // frame a switch lands is the main source of the hitch while sweeping
         // across icons. Keep stateless menus instantiated once revealed so a
-        // second visit only runs the crossfade. Dialog-backed popouts are
-        // rebuilt, and tray menus already reload their own source.
+        // second visit only runs the slide. Dialog-backed popouts are rebuilt,
+        // and tray menus already reload their own source.
         readonly property bool warmable: name !== "wirelesspassword" && !name.startsWith("traymenu")
         property bool warmed: false
 
@@ -207,17 +207,15 @@ Item {
         anchors.bottom: popout.hangsFromBottom ? parent.bottom : undefined
         anchors.left: parent.left
 
-        // The menu's inner content is staged from one reversible spring: the
-        // card fades and scales up from its anchor while the shell morphs around
-        // it. The outgoing card uses a stiffer tuning so it clears before the
-        // incoming one arrives, and a fast sweep just retargets the same spring
-        // instead of restarting separate timelines.
+        // Progress clock for the one switch animation that is kept: the
+        // directional x/y slide. It still springs so a fast sweep retargets a
+        // single timeline instead of restarting; nothing reads it for opacity,
+        // scale or blur.
         property real revealStage: 0
 
         // Direction frozen for this card when it joins a switch. The incoming
-        // card starts on the far side of the travel and slides in, while the
-        // outgoing one drifts the way the pointer is heading as it fades. A
-        // fresh open has direction 0 and only fades/scales, as before.
+        // card starts on the side the pointer came from and slides into its
+        // anchor. A fresh open has direction 0 and does not slide at all.
         property real slideDir: 0
         readonly property real slideOffset: root.switchSlideDistance * popout.slideDir * (popout.shouldBeActive ? -1 : 1) * (1 - popout.revealStage)
 
@@ -253,11 +251,10 @@ Item {
             }
         }
 
-        active: popout.warmed || popout.shouldBeActive || popout.opacity > 0
-        visible: popout.shouldBeActive || popout.opacity > 0
-        opacity: popout.revealStage
-        transformOrigin: popout.hangsFromBottom ? Item.BottomLeft : Item.TopLeft
-        scale: 0.94 + 0.06 * popout.revealStage
+        // Only the directional slide animates. A switch hard-swaps the card and
+        // lets it travel in from the pointer's side; there is no fade or scale.
+        active: popout.warmed || popout.shouldBeActive
+        visible: popout.shouldBeActive
 
         // The slide rides on top of the anchored layout instead of replacing
         // x/y, so the bottom-hanging shade keeps its bottom anchor. It follows
@@ -267,18 +264,19 @@ Item {
             y: Taskbar.horizontal ? 0 : popout.slideOffset
         }
 
-        // Focus pull: the inner card is soft while it is in flight and sharpens
-        // as it lands. The outgoing and incoming cards run the same stage in
-        // opposite directions, so a menu switch reads as one defocus/refocus
-        // instead of two hard crossfades. The layer only exists during the
-        // transition, and the blur stays small so text is still legible.
+        // Focus pull: the inner card is soft while the slide is in flight and
+        // sharpens as it lands. Blur rides the same progress clock as the
+        // travel, so it is the only extra treatment on a switch. The layer
+        // exists only while the blur is visible, and it never turns on for a
+        // warmed card that is merely instantiated off-screen.
         readonly property real contentBlur: (1 - popout.revealStage) * 0.45
-        layer.enabled: popout.opacity > 0.001 && popout.opacity < 0.999
+        layer.enabled: popout.shouldBeActive && popout.contentBlur > 0.01
         layer.effect: MultiEffect {
             blurEnabled: true
             blur: popout.contentBlur
-            blurMax: 20
-            blurMultiplier: 1
+            blurMax: 40
+            blurMultiplier: 2
         }
+        
     }
 }
