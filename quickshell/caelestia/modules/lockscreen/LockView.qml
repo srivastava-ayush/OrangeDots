@@ -35,6 +35,9 @@ FocusScope {
     // The column only has so much room, so the clock shrinks while the media
     // card is expanded and the password field stays on screen.
     readonly property bool mediaExpanded: mediaCard.item ? mediaCard.item.expanded === true : false
+    // Artwork of the playing track, reused by the lock surface as its background
+    // while the media card is expanded.
+    readonly property string mediaArtUrl: mediaCard.item ? (mediaCard.item.artUrl ?? "") : ""
     property real clockScale: Math.min(1, root.screenHeight / 1440) * (root.mediaExpanded ? 0.55 : 1)
 
     Behavior on clockScale {

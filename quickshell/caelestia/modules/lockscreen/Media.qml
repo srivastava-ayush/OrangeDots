@@ -31,6 +31,9 @@ GlassRect {
     readonly property real duration: root.hasDuration ? root.player.length : 0
     readonly property real position: Math.max(0, Math.min(root.player?.position ?? 0, root.duration))
     readonly property real artSize: Math.round(60 * root.uiScale)
+    // Exposed so the lock surface can use the same artwork as its background
+    // while this card is expanded.
+    readonly property string artUrl: Players.getArtUrl(root.player)
     readonly property real padding: Math.round(Tokens.padding.large * (0.85 + 0.15 * root.uiScale))
 
     function formatTime(seconds: real): string {
@@ -109,7 +112,7 @@ GlassRect {
                     id: art
 
                     anchors.fill: parent
-                    source: Players.getArtUrl(root.player)
+                    source: root.artUrl
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                 }

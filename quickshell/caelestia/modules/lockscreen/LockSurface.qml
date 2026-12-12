@@ -50,6 +50,25 @@ WlSessionLockSurface {
             anchors.fill: parent
             sourceComponent: Config.lock.useWallpaper ? wallpaper : capture
         }
+
+        // While the media card is expanded the room becomes the album art: the
+        // same artwork dissolves in behind the card and shares the blur and dim
+        // below with the wallpaper, so it reads as the same glass scene.
+        Image {
+            anchors.fill: parent
+            asynchronous: true
+            cache: true
+            fillMode: Image.PreserveAspectCrop
+            source: view.mediaExpanded ? view.mediaArtUrl : ""
+            // Only fade in once the art is decoded, so a slow remote cover never
+            // shows up as a black flash.
+            opacity: view.mediaExpanded && status === Image.Ready ? 1 : 0
+
+            // A slow dissolve both ways, so swapped-in artwork never snaps.
+            Behavior on opacity {
+                Anim { type: Anim.SlowEffects }
+            }
+        }
     }
 
     // Blur strength comes from the Nexus lock screen settings, so both the live
