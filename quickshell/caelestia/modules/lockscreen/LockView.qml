@@ -32,6 +32,14 @@ FocusScope {
     readonly property real contentProgress: Math.max(0, Math.min(1, (progress - 0.25) / 0.75))
     readonly property real screenHeight: height > 0 ? height : 1440
     readonly property real uiScale: Math.max(0.72, Math.min(1, root.screenHeight / 1440))
+    // The column only has so much room, so the clock shrinks while the media
+    // card is expanded and the password field stays on screen.
+    readonly property bool mediaExpanded: mediaCard.item ? mediaCard.item.expanded === true : false
+    property real clockScale: Math.min(1, root.screenHeight / 1440) * (root.mediaExpanded ? 0.55 : 1)
+
+    Behavior on clockScale {
+        Anim { type: Anim.FastSpatial }
+    }
     readonly property int centerWidth: Math.round(Math.max(0, Math.min(Tokens.sizes.lock.centerWidth * root.uiScale, root.width - Tokens.padding.extraLargeIncreased)))
     readonly property alias passwordInput: center.passwordInput
     readonly property alias stateMessage: center.stateMessage
@@ -139,7 +147,7 @@ FocusScope {
                 objectName: "lockClock"
 
                 Layout.alignment: Qt.AlignHCenter
-                centerScale: Math.min(1, root.screenHeight / 1440)
+                centerScale: root.clockScale
                 // Entrance/exit travel: the clock settles down from above the
                 // surface with the rest of the column.
                 transform: Translate {
@@ -159,6 +167,9 @@ FocusScope {
             sourceComponent: Media {
                 player: Players.active
                 uiScale: root.uiScale
+                // Caps the expanded cover so the grown card still fits above
+                // the profile block.
+                expandedMax: Math.round(root.screenHeight * 0.3)
             }
         }
 

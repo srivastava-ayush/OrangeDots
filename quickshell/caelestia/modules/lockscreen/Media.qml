@@ -19,6 +19,13 @@ GlassRect {
 
     required property var player
     property real uiScale: 1
+    // Height budget for the grown cover so the expanded card cannot push the
+    // profile out of the lock column. 0 means "as wide as the card".
+    property real expandedMax: 0
+    // Clicking the cover blows it up to a big square and the track text slides
+    // underneath it, growing the card; clicking again folds it back beside the
+    // text.
+    property bool expanded: false
 
     readonly property bool hasDuration: Number.isFinite(root.player?.length) && (root.player?.length ?? 0) > 0 && root.player.length <= 2147483647
     readonly property real duration: root.hasDuration ? root.player.length : 0
@@ -53,23 +60,42 @@ GlassRect {
     ColumnLayout {
         id: layout
 
-        anchors.fill: parent
+        // Anchored on three sides only: the card takes its height from this
+        // layout, and a filled layout would clamp the grown cover back to the
+        // collapsed height.
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
         anchors.margins: root.padding
         spacing: Tokens.spacing.small
 
-        // Cover, title and artist.
-        RowLayout {
+        // Cover, title and artist. Side by side when collapsed; the cover takes
+        // the full width once expanded and the text moves below it, so the seek
+        // bar and transport row are pushed down with it.
+        Item {
+            id: header
+
             Layout.fillWidth: true
-            spacing: Tokens.spacing.medium
+            implicitHeight: Math.max(artClip.height, meta.y + meta.height)
 
             ClippingRectangle {
                 id: artClip
 
-                Layout.alignment: Qt.AlignVCenter
-                implicitWidth: root.artSize
-                implicitHeight: root.artSize
+                readonly property real expandedSize: Math.min(header.width, root.expandedMax > 0 ? root.expandedMax : header.width)
+
+                x: root.expanded ? Math.round((header.width - width) / 2) : 0
+                width: root.expanded ? expandedSize : root.artSize
+                height: width
                 radius: Math.round(Tokens.rounding.large * root.uiScale)
                 color: Colours.tPalette.m3surfaceContainerHighest
+
+                Behavior on width {
+                    Anim { type: Anim.FastSpatial }
+                }
+
+                Behavior on x {
+                    Anim { type: Anim.FastSpatial }
+                }
 
                 MaterialIcon {
                     anchors.centerIn: parent
@@ -87,13 +113,28 @@ GlassRect {
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                 }
+
+                // Tapping the artwork toggles the expanded card.
+                StateLayer {
+                    onClicked: root.expanded = !root.expanded
+                }
             }
 
             ColumnLayout {
-                Layout.fillWidth: true
-                Layout.minimumWidth: 0
-                Layout.alignment: Qt.AlignVCenter
+                id: meta
+
+                x: root.expanded ? 0 : artClip.width + Tokens.spacing.medium
+                y: root.expanded ? artClip.height + Tokens.spacing.small : Math.round((root.artSize - height) / 2)
+                width: Math.max(0, root.expanded ? header.width : header.width - artClip.width - Tokens.spacing.medium)
                 spacing: 0
+
+                Behavior on x {
+                    Anim { type: Anim.FastSpatial }
+                }
+
+                Behavior on y {
+                    Anim { type: Anim.FastSpatial }
+                }
 
                 StyledText {
                     Layout.fillWidth: true
