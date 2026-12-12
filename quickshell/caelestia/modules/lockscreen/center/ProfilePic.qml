@@ -44,7 +44,7 @@ Item {
         id: pfp
 
         anchors.fill: shape
-        path: `/vol1/.face`
+        path: `${Paths.home}/.face`
 
         layer.enabled: true
         layer.effect: Mask {

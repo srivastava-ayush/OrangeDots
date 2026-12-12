@@ -233,13 +233,14 @@ role in `components/SpringAnim.qml` instead of carrying its own numbers:
 ### 2. Motion as state, not imperative sequences
 
 `modules/lockscreen/LockView.qml` states the principle directly: one
-`progress` value owns entrance, curtain and exit instead of imperative resets
-across several animations. `contentProgress` is derived from it; the transition
-is a single `Anim.StandardDecel` whose duration switches between
+`progress` value owns entrance and exit instead of imperative resets across
+several animations. `contentProgress` is derived from it; the transition is a
+single `Anim.StandardDecel` whose duration switches between
 `expressiveSlowSpatial` (entrance) and `expressiveFastSpatial` (unlock) — a
-decelerating curve that never overshoots; the lock icon's rotation, scale and
-opacity are all pure functions of the progress. On sleep/resume the view can
-`settle()` straight to the finished state without replaying its entrance.
+decelerating curve that never overshoots; the column's opacity, the spinning
+lock mark, and the translate travel of the clock and password row are all pure
+functions of the progress. On sleep/resume the view can `settle()` straight to the finished
+state without replaying its entrance.
 
 The same idea appears in the wallpaper strip: entry offsets live in a
 `Translate` transform, so the resting geometry is never touched and reopening

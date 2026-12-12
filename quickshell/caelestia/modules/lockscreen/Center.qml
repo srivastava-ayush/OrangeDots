@@ -3,8 +3,13 @@ pragma ComponentBehavior: Bound
 import "center"
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Caelestia.Config
+import qs.components
+import qs.services
 
+// Bottom block of the lock screen: the user's avatar, their name, then the
+// password field and any authentication feedback.
 ColumnLayout {
     id: root
 
@@ -12,40 +17,39 @@ ColumnLayout {
     readonly property alias passwordInput: passwordInput
     readonly property alias stateMessage: stateMessage
     readonly property real centerScale: Math.min(1, lock.screenHeight / 1440)
-    readonly property int centerWidth: Math.max(0, Math.min(Tokens.sizes.lock.centerWidth * centerScale, lock.width - Tokens.padding.extraLargeIncreased))
+    readonly property int centerWidth: lock.centerWidth
 
-    Layout.preferredWidth: centerWidth
-    Layout.fillWidth: false
-    Layout.fillHeight: true
     spacing: Tokens.spacing.medium
 
-    Clock {
-        objectName: "lockClock"
+    ProfilePic {
         Layout.alignment: Qt.AlignHCenter
-        centerScale: root.centerScale
-        // The media layer draws its own clock (which morphs into this one), so
-        // keep this instance in the layout for geometry but not visible.
-        opacity: root.lock.mediaMode ? 0 : 1
-        transform: Translate {
-            y: -root.lock.screenHeight * 0.75 * (1 - root.lock.contentProgress)
-        }
+        centerWidth: root.centerWidth
+        size: Math.round(88 * root.centerScale)
+    }
+
+    StyledText {
+        objectName: "lockUserName"
+
+        Layout.fillWidth: true
+        text: Quickshell.env("USER") || qsTr("Welcome")
+        color: Colours.palette.m3onSurface
+        font: Tokens.font.title.builders.medium.scale(0.95 + 0.05 * root.centerScale).build()
+        horizontalAlignment: Text.AlignHCenter
+        elide: Text.ElideRight
     }
 
     RowLayout {
         objectName: "lockPasswordRow"
+
         Layout.alignment: Qt.AlignHCenter
         spacing: Tokens.spacing.medium
         transform: Translate {
             y: root.lock.screenHeight * 0.75 * (1 - root.lock.contentProgress)
         }
 
-        ProfilePic {
-            centerWidth: root.centerWidth
-            size: passwordInput.implicitHeight
-        }
-
         PasswordInput {
             id: passwordInput
+
             Layout.alignment: Qt.AlignVCenter
             centerWidth: root.centerWidth
             centerScale: Math.max(0.8, root.centerScale)
@@ -55,6 +59,7 @@ ColumnLayout {
 
     StateMessage {
         id: stateMessage
+
         Layout.fillWidth: true
         pam: root.lock.pam
     }

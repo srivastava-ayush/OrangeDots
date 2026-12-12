@@ -66,19 +66,12 @@ FocusScope {
         Anim { type: Anim.FastSpatial }
     }
 
-    // The lock surface already blurs and dims the wallpaper, so a translucent
-    // theme tint plus a hairline rim reads as frosted glass with no extra pass.
-    readonly property color glassColour: {
-        const c = Colours.tPalette.m3surfaceContainer;
-        return Qt.rgba(c.r, c.g, c.b, Math.min(0.5, c.a));
-    }
-
-    StyledRect {
+    // The lock surface already blurs and dims the wallpaper, so the shared
+    // liquid-glass surface reads as frosted material with no extra pass. It is
+    // the same material as the clock capsule and the media card.
+    GlassRect {
         anchors.fill: parent
         radius: Tokens.rounding.full
-        color: root.glassColour
-        border.width: 1
-        border.color: Colours.light ? Qt.rgba(0, 0, 0, 0.07) : Qt.rgba(1, 1, 1, 0.14)
 
         StateLayer {
             hoverEnabled: false

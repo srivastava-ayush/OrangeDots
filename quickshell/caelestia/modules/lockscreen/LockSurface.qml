@@ -52,12 +52,14 @@ WlSessionLockSurface {
         }
     }
 
+    // Blur strength comes from the Nexus lock screen settings, so both the live
+    // capture and the wallpaper variant can be dialled from sharp to frosted.
     MultiEffect {
         anchors.fill: parent
         source: background
         autoPaddingEnabled: false
-        blurEnabled: true
-        blur: 1
+        blurEnabled: LockScreenConfig.blurStrength > 0.001
+        blur: LockScreenConfig.blurStrength
         blurMax: 64
         blurMultiplier: 3
     }
@@ -74,7 +76,6 @@ WlSessionLockSurface {
         pam: root.pam
         animateEntrance: root.animateEntrance
         wakeTracing: root.wakeTracing
-        mediaEnabled: true
         onExitFinished: root.lock.locked = false
     }
 

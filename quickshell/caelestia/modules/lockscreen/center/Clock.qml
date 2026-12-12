@@ -3,115 +3,127 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Caelestia.Config
 import qs.components
+import qs.components.effects
 import qs.services
 
+// iOS-style liquid-glass clock, kept deliberately simple: one font for both
+// halves, so the hours and minutes are always the same height and share the
+// same baseline. The glass fill is a gradient rectangle masked by the numerals
+// themselves, and the whole row is scaled vertically once for the tall lock
+// clock look — the item reports the stretched height, so it never overflows its
+// slot in the lock column.
 Item {
     id: root
 
     required property real centerScale
-    // 0 = compact white clock above the media player, 1 = the regular large
-    // two-tone lock clock. The lock surface animates this so the media clock
-    // visibly morphs into the password-layer clock instead of cross-fading.
-    property real morph: 1
-    property real mediaScale: 1
 
-    // headline.medium.scale(2.4) at the media layer equals headline.large
-    // scaled by 2.1 (28/32 ratio), so the media clock keeps its original size.
-    readonly property real hourScale: 2.1 * root.mediaScale + (7 * root.centerScale - 2.1 * root.mediaScale) * root.morph
-    readonly property real minuteScale: 2.1 * root.mediaScale + ((GlobalConfig.services.useTwelveHourClock ? 3.8 : 7) * root.centerScale - 2.1 * root.mediaScale) * root.morph
-    readonly property color hourColour: root.mix(Qt.rgba(1, 1, 1, 1), Colours.palette.m3primary, root.morph)
-    readonly property color minuteColour: root.mix(Qt.rgba(1, 1, 1, 1), Colours.palette.m3secondary, root.morph)
-    readonly property real dateLift: dateLabel.implicitHeight + Tokens.spacing.extraSmall
+    readonly property real stretch: 1.16
+    readonly property bool twelveHour: GlobalConfig.services.useTwelveHourClock
+    readonly property font digitFont: Tokens.font.headline.builders.large.scale(7 * root.centerScale).width(30).build()
 
-    function calcTopOff(metrics: TextMetrics): real {
-        return metrics.tightBoundingRect.y - metrics.boundingRect.y;
-    }
+    implicitWidth: row.implicitWidth
+    implicitHeight: Math.ceil(row.implicitHeight * root.stretch)
 
-    function mix(a, b, t): color {
-        return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t);
-    }
+    Row {
+        id: row
 
-    implicitWidth: hours.implicitWidth + minutes.implicitWidth + Tokens.spacing.small
-    implicitHeight: hourMetrics.tightBoundingRect.height
+        anchors.centerIn: parent
+        spacing: Tokens.spacing.small
 
-    // Only the media layer shows a date; it fades out as the clock grows into
-    // the lock clock. It is positioned absolutely so the vanilla layout and its
-    // object transforms are unaffected.
-    StyledText {
-        id: dateLabel
+        transform: Scale {
+            origin.x: row.width / 2
+            origin.y: row.height / 2
+            yScale: root.stretch
+        }
 
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: -root.dateLift
-        text: Qt.formatDateTime(Time.date, "dddd, d MMMM")
-        color: Qt.rgba(1, 1, 1, 0.7 * (1 - root.morph))
-        font: Tokens.font.label.builders.medium.scale(root.mediaScale).build()
-    }
+        // One half of the time. The text carries the shape (and keeps the clock
+        // legible on its own); the gradient laid over it is masked by the same
+        // glyphs, and both are the same size, which is what the mask samples
+        // against.
+        GlassDigits {
+            value: Time.hourStr
+            digitFont: root.digitFont
+        }
 
-    StyledText {
-        id: hours
+        // Same font and glass fill as the digits, so the separator sits on the
+        // same baseline and reads as part of the material.
+        GlassDigits {
+            value: ":"
+            digitFont: root.digitFont
+        }
 
-        y: -root.calcTopOff(hourMetrics)
-        text: Time.hourStr
-        color: root.hourColour
-        font: Tokens.font.headline.builders.large.scale(root.hourScale).width(30).build()
-
-        TextMetrics {
-            id: hourMetrics
-
-            text: hours.text
-            font: hours.font
+        GlassDigits {
+            value: Time.minuteStr
+            digitFont: root.digitFont
         }
     }
 
-    StyledText {
-        id: minutes
+    component GlassDigits: Item {
+        id: digits
 
-        anchors.right: parent.right
-        y: -root.calcTopOff(minuteMetrics)
+        required property string value
+        required property font digitFont
 
-        text: Time.minuteStr
-        color: root.minuteColour
-        font: Tokens.font.headline.builders.large.scale(root.minuteScale).width(30).build()
+        implicitWidth: shape.implicitWidth
+        implicitHeight: shape.implicitHeight
 
-        TextMetrics {
-            id: minuteMetrics
+        StyledText {
+            id: shape
 
-            text: minutes.text
-            font: minutes.font
+            anchors.fill: parent
+            text: digits.value
+            font: digits.digitFont
+            color: Qt.rgba(1, 1, 1, 0.55)
+            animate: false
+            layer.enabled: true
+        }
+
+        Rectangle {
+            anchors.fill: parent
+
+            gradient: Gradient {
+                orientation: Gradient.Vertical
+
+                GradientStop {
+                    position: 0
+                    color: Qt.rgba(1, 1, 1, 0.9)
+                }
+                GradientStop {
+                    position: 0.45
+                    color: Qt.rgba(1, 1, 1, 0.55)
+                }
+                GradientStop {
+                    position: 1
+                    color: Qt.rgba(1, 1, 1, 0.16)
+                }
+            }
+
+            layer.enabled: true
+            layer.effect: Mask {
+                maskSource: shape
+            }
         }
     }
 
     Loader {
-        anchors.left: minutes.left
-        anchors.leftMargin: minuteMetrics.tightBoundingRect.x
-        y: hourMetrics.tightBoundingRect.height - implicitHeight
-        // Part of the lock clock only; the media layer shows a plain time.
-        opacity: root.morph
+        x: root.implicitWidth + Tokens.spacing.extraSmall
+        y: (root.implicitHeight - height) / 4
 
-        active: GlobalConfig.services.useTwelveHourClock
+        active: root.twelveHour
         asynchronous: true
 
-        sourceComponent: StyledRect {
-            color: Colours.tPalette.m3surfaceContainerHigh
-            radius: Tokens.rounding.large
-
-            implicitWidth: minuteMetrics.tightBoundingRect.width
-            implicitHeight: amPmMetrics.tightBoundingRect.height + Tokens.padding.large * 2
+        sourceComponent: GlassRect {
+            implicitWidth: amPmMetrics.tightBoundingRect.width + Tokens.padding.medium * 2
+            implicitHeight: amPmMetrics.tightBoundingRect.height + Tokens.padding.small * 2
 
             StyledText {
                 id: amPm
 
                 anchors.centerIn: parent
-                width: amPmMetrics.tightBoundingRect.width
-                height: amPmMetrics.tightBoundingRect.height
-                transform: Translate {
-                    x: -amPmMetrics.tightBoundingRect.x
-                    y: -root.calcTopOff(amPmMetrics)
-                }
-
                 text: Time.amPmStr
-                color: Colours.palette.m3onSurface
-                font: Tokens.font.headline.builders.small.scale(2 * root.centerScale).width(30).build()
+                color: Qt.rgba(1, 1, 1, 0.9)
+                animate: false
+                font: Tokens.font.headline.builders.small.scale(1.6 * root.centerScale).width(30).build()
 
                 TextMetrics {
                     id: amPmMetrics

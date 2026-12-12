@@ -13,6 +13,19 @@ import qs.modules.settings.common
 PageBase {
     id: root
 
+    // Lock screen background: the live screen capture blurred at lock time, or
+    // the desktop wallpaper. Mapped to GlobalConfig.lock.useWallpaper.
+    readonly property list<MenuItem> lockBackgroundItems: [
+        MenuItem {
+            icon: "blur_on"
+            text: qsTr("Active screen blur")
+        },
+        MenuItem {
+            icon: "wallpaper"
+            text: qsTr("Desktop wallpaper")
+        }
+    ]
+
     title: qsTr("Desktop & style")
 
     ColumnLayout {
@@ -190,6 +203,33 @@ PageBase {
             text: qsTr("Desktop")
             subtext: qsTr("Desktop clock and audio visualiser")
             onClicked: root.nState.openSubPage(5) // Desktop page
+        }
+
+        SectionHeader {
+            text: qsTr("Lock screen")
+        }
+
+        SelectRow {
+            objectName: "lockBackgroundSource"
+
+            first: true
+            menuOnTop: true
+            label: qsTr("Background")
+            subtext: Config.lock.useWallpaper ? qsTr("Uses the desktop wallpaper") : qsTr("Blurs a capture of the screen taken when locking")
+            menuItems: root.lockBackgroundItems
+            active: root.lockBackgroundItems[Config.lock.useWallpaper ? 1 : 0]
+            onSelected: item => GlobalConfig.lock.useWallpaper = root.lockBackgroundItems.indexOf(item) === 1
+        }
+
+        SliderRow {
+            objectName: "lockBackgroundBlur"
+
+            last: true
+            icon: "blur_on"
+            label: qsTr("Background blur")
+            valueLabel: `${Math.round(LockScreenConfig.blurStrength * 100)}%`
+            value: LockScreenConfig.blurStrength
+            onMoved: value => LockScreenConfig.backgroundBlur = value
         }
     }
 }
