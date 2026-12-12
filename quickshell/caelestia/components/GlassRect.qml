@@ -16,18 +16,18 @@ StyledRect {
 
         GradientStop {
             position: 0
-            color: Qt.rgba(1, 1, 1, 0.3)
+            color: Qt.rgba(1, 1, 1, 0.17)
         }
         GradientStop {
             position: 0.45
-            color: Qt.rgba(1, 1, 1, 0.16)
+            color: Qt.rgba(1, 1, 1, 0.08)
         }
         GradientStop {
             position: 1
-            color: Qt.rgba(1, 1, 1, 0.07)
+            color: Qt.rgba(1, 1, 1, 0.03)
         }
     }
 
     border.width: 1
-    border.color: Qt.rgba(1, 1, 1, 0.28)
+    border.color: Qt.rgba(1, 1, 1, 0.2)
 }
