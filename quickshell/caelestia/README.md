@@ -423,7 +423,6 @@ For example, to disable the bar on DP-1:
             "brightness": true
         },
         "popouts": {
-            "activeWindow": true,
             "tray": true,
             "statusIcons": true
         },

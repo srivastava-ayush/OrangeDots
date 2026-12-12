@@ -66,7 +66,7 @@ Additional UI is opened on demand: **Nexus** is the settings interface, and **Wi
 - Workspace indicators with active highlighting/trails, occupied backgrounds, optional application icons, special workspaces, and per-monitor workspace display.
 - Scroll over workspaces to change workspace; optional top-half volume scrolling and bottom-half brightness scrolling.
 - Compact or expanded system tray, optional icon recolouring/backgrounds, hidden-icon filtering, and nested tray menus.
-- Optional active-window title display, compact/inverted styling, a summary popout, and an expanded window inspector.
+- Optional active-window title display with compact/inverted styling (the taskbar shows the title only; there is no window popout).
 - Status indicators for speaker audio, microphone, keyboard layout, Caps/Num Lock, networking, Bluetooth, and battery, subject to configuration.
 - Audio popout with output controls/device selection and access to Nexus audio settings.
 - Wi-Fi/Ethernet popouts, wireless password entry, Bluetooth device information, and keyboard-layout information.
@@ -346,7 +346,7 @@ All paths below are relative to **`quickshell/caelestia/`**. Every QML file unde
 | `modules/taskbar/components/` | `ActiveWindow.qml`, `Clock.qml`, `NotificationIcon.qml`, `OsIcon.qml`, `Power.qml`, `StatusIcons.qml`, `Tray.qml`, `TrayItem.qml` | Taskbar widgets; `Power.qml` is retained but not selected by the current bar delegate. |
 | `modules/taskbar/components/status/` | `BatteryStatus.qml`, `BluetoothStatus.qml`, `LockStatus.qml` | Hardware/keyboard status indicators. |
 | `modules/taskbar/components/workspaces/` | `SpecialWorkspaces.qml`, `Workspace.qml`, `Workspaces.qml` | Normal/special workspace indicators and window icons. |
-| `modules/taskbar/popouts/` | `ActiveWindow.qml`, `AudioPopout.qml`, `Battery.qml`, `Bluetooth.qml`, `CalendarPopout.qml`, `LockStatus.qml`, `Network.qml`, `PopoutAnchor.qml`, `PopoutContent.qml`, `PopoutState.qml`, `PopoutWrapper.qml`, `TrayMenu.qml`, `WirelessPassword.qml` | Popout content, clipping, state, password entry, menus, and detached views. |
+| `modules/taskbar/popouts/` | `AudioPopout.qml`, `Battery.qml`, `Bluetooth.qml`, `CalendarPopout.qml`, `LockStatus.qml`, `Network.qml`, `PopoutAnchor.qml`, `PopoutContent.qml`, `PopoutState.qml`, `PopoutWrapper.qml`, `TrayMenu.qml`, `WirelessPassword.qml` | Popout content, clipping, state, password entry, menus, and detached views. |
 | `modules/taskbar/popouts/kblayout/` | `KbLayout.qml`, `KbLayoutModel.qml` | Keyboard-layout display/model. |
 | `modules/dashboard/` | `DashboardContent.qml`, `DashboardTabs.qml`, `DashboardWrapper.qml`, `Media.qml`, `Overview.qml`, `Performance.qml`, `Phone.qml` | Dashboard panel, tab composition, and the four main panes. |
 | `modules/dashboard/overview/` | `User.qml`, `WeatherCard.qml` | Profile, updates, uptime, clock, power actions, and the recorder-adjacent weather card. |

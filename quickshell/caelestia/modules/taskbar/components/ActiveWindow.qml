@@ -48,32 +48,6 @@ Item {
     implicitWidth: horizontal ? icon.implicitWidth + current.implicitWidth + Tokens.spacing.small : Math.max(icon.implicitWidth, current.implicitHeight)
     implicitHeight: horizontal ? Math.max(icon.implicitHeight, current.implicitHeight) : icon.implicitHeight + current.implicitWidth + current.anchors.topMargin
 
-    Loader {
-        asynchronous: true
-        anchors.fill: parent
-        active: !Config.bar.activeWindow.showOnHover
-
-        sourceComponent: MouseArea {
-            cursorShape: Qt.PointingHandCursor
-            hoverEnabled: true
-            onPositionChanged: {
-                const popouts = root.bar.popouts;
-                if (popouts.hasCurrent && popouts.currentName !== "activewindow")
-                    popouts.hasCurrent = false;
-            }
-            onClicked: {
-                const popouts = root.bar.popouts;
-                if (popouts.hasCurrent) {
-                    popouts.hasCurrent = false;
-                } else {
-                    popouts.currentName = "activewindow";
-                    popouts.currentCenter = Qt.binding(() => root.bar.centerFor(root));
-                    popouts.hasCurrent = true;
-                }
-            }
-        }
-    }
-
     MaterialIcon {
         id: icon
 

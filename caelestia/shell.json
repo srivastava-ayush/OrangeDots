@@ -55,7 +55,6 @@
         "persistent": false,
         "showOnHover": true,
         "popouts": {
-            "activeWindow": false,
             "tray": true
         },
         "scrollActions": {

@@ -302,8 +302,6 @@ GridLayout {
                 popouts.scheduleClose();
                 tray.expanded = true;
             }
-        } else if (id === "activeWindow" && Config.bar.popouts.activeWindow && Config.bar.activeWindow.showOnHover) {
-            showPopout(id.toLowerCase(), ch.item);
         } else if (id === "clock" && (!horizontal || (popouts.hasCurrent && popouts.currentName === "clock"))) {
             // Top calendars open only by click. Hover can retain an already
             // opened calendar while crossing the bar padding into its popout.
