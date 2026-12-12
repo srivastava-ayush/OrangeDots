@@ -19,7 +19,7 @@ StyledRect {
         id: layout
 
         anchors.fill: parent
-        anchors.margins: Tokens.padding.largeIncreased
+        anchors.margins: Tokens.padding.large
         spacing: Tokens.spacing.medium
 
 

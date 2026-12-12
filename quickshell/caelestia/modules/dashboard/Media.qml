@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
 import Caelestia.Config
+import Caelestia.Services
 import qs.components
 import qs.components.controls
 import qs.services
@@ -13,6 +14,34 @@ Item {
     id: root
 
     required property ScreenState screenState
+
+    // The lyrics side panel follows the current track: it only takes space when
+    // the track actually has synced lyrics, so a track without lyrics leaves
+    // the media card the full available width. `lyricsOverride` holds the
+    // corner toggle's manual choice (null = follow availability).
+    property var lyricsOverride: null
+    readonly property bool lyricsAvailable: Players.active !== null && Lyrics.hasLyrics
+    readonly property bool lyricsVisible: root.lyricsOverride === null ? root.lyricsAvailable : root.lyricsOverride
+
+    // Drops the manual choice on a new track so the panel follows that track's
+    // own lyrics availability again.
+    readonly property string trackKey: Players.active ? `${Players.active.trackArtist}|${Players.active.trackTitle}|${Players.active.trackAlbum}` : ""
+    onTrackKeyChanged: root.lyricsOverride = null
+
+    // Keep the shared lyrics service pointed at the active track. This lives
+    // here (not in LyricList) because the lyric view is not instantiated while
+    // the panel is hidden, and availability has to keep updating regardless.
+    readonly property var lyricsSync: {
+        const p = Players.active;
+        if (p)
+            Lyrics.setTrack(p.trackArtist, p.trackTitle, p.trackAlbum, p.length);
+        else
+            Lyrics.clearTrack();
+    }
+
+    function toggleLyrics(): void {
+        root.lyricsOverride = !root.lyricsVisible;
+    }
 
     function toggleSpotifyScratchpad(): void {
         const configHome = Quickshell.env("XDG_CONFIG_HOME") || `${Quickshell.env("HOME")}/.config`;
@@ -23,9 +52,10 @@ Item {
     implicitWidth: Tokens.sizes.dashboard.mediaTabWidth
     implicitHeight: Tokens.sizes.dashboard.mediaTabHeight
 
+    // Flush with the dashboard view like the other tabs: the pane's own
+    // margins already provide the outer spacing.
     RowLayout {
         anchors.fill: parent
-        anchors.margins: Tokens.padding.large
         spacing: Tokens.spacing.extraLarge
 
         Item {
@@ -157,7 +187,16 @@ Item {
                 active: opacity > 0
 
                 sourceComponent: RowLayout {
-                    spacing: Tokens.spacing.extraLarge
+                    // The gap collapses with the panel so the card really gets
+                    // the whole width when the lyrics are hidden, and eases in
+                    // step with the panel's own animation.
+                    spacing: root.lyricsVisible ? Tokens.spacing.extraLarge : 0
+
+                    Behavior on spacing {
+                        Anim {
+                            type: Anim.DefaultSpatial
+                        }
+                    }
 
                     // A frosted "now playing" card: translucent tonal surface,
                     // hairline border and an ambient primary-colour wash.
@@ -165,6 +204,7 @@ Item {
                     // rounded corners instead of leaving square edges.
                     StyledClippingRect {
                         id: mediaCard
+                        objectName: "dashboardMediaCard"
 
                         Layout.fillWidth: true
                         Layout.fillHeight: true
@@ -216,15 +256,15 @@ Item {
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: Tokens.padding.largeIncreased
-                            anchors.rightMargin: Tokens.padding.largeIncreased
-                            anchors.topMargin: Tokens.padding.largeIncreased
-                            anchors.bottomMargin: Tokens.padding.largeIncreased
+                            anchors.leftMargin: Tokens.padding.large
+                            anchors.rightMargin: Tokens.padding.large
+                            anchors.topMargin: Tokens.padding.large
+                            anchors.bottomMargin: Tokens.padding.large
                             spacing: Tokens.spacing.extraLarge
 
                             ColumnLayout {
                                 id: artworkColumn
-                                readonly property real artworkSize: Math.max(64, Math.min(mediaCard.height - Tokens.padding.largeIncreased * 2 - 40, 220))
+                                readonly property real artworkSize: Math.max(64, Math.min(mediaCard.height - Tokens.padding.large * 2 - 40, 220))
                                 Layout.alignment: Qt.AlignVCenter
                                 Layout.preferredWidth: artworkSize
                                 Layout.maximumWidth: artworkSize
@@ -324,11 +364,66 @@ Item {
                                 Layout.fillHeight: true
                             }
                         }
+
+                        // Toggle for the lyrics panel, pinned to the card's
+                        // top-right corner. It works regardless of whether the
+                        // track has lyrics, so the panel can be forced open
+                        // (showing "No lyrics found") or tucked away.
+                        IconButton {
+                            objectName: "dashboardMediaLyricsToggle"
+
+                            anchors.top: parent.top
+                            anchors.right: parent.right
+                            anchors.margins: Tokens.padding.medium
+                            type: IconButton.Tonal
+                            checked: root.lyricsVisible
+                            icon: "lyrics"
+                            onClicked: root.toggleLyrics()
+                        }
+
                     }
 
-                    LyricsAndSelector {
+                    // Animated lyrics panel: its animated implicit width drives
+                    // the layout, so hiding it (or showing it) glides the card
+                    // between full width and the split view instead of jumping.
+                    // The content keeps its natural size and is clipped by the
+                    // shrinking wrapper, so the lyrics never reflow mid-animation.
+                    Item {
+                        id: lyricsPanel
+                        objectName: "dashboardMediaLyricsPanel"
+
+                        readonly property real openWidth: Tokens.sizes.dashboard.mediaSectionWidth
+                        readonly property bool shown: root.lyricsVisible
+
                         Layout.fillHeight: true
-                        implicitWidth: Tokens.sizes.dashboard.mediaSectionWidth
+                        Layout.preferredWidth: implicitWidth
+                        implicitWidth: shown ? openWidth : 0
+                        visible: implicitWidth > 0.5
+                        opacity: shown ? 1 : 0
+                        clip: true
+
+                        Loader {
+                            id: lyricsContent
+
+                            anchors.right: parent.right
+                            width: lyricsPanel.openWidth
+                            height: parent.height
+                            active: lyricsPanel.shown || lyricsPanel.width > 0.5
+
+                            sourceComponent: LyricsAndSelector {}
+                        }
+
+                        Behavior on implicitWidth {
+                            Anim {
+                                type: Anim.DefaultSpatial
+                            }
+                        }
+
+                        Behavior on opacity {
+                            Anim {
+                                type: Anim.DefaultEffects
+                            }
+                        }
                     }
                 }
             }
