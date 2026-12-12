@@ -23,6 +23,10 @@ Item {
 
     implicitWidth: row.implicitWidth
     implicitHeight: Math.ceil(row.implicitHeight * root.stretch)
+    // A font's text box is much taller than its capitals, so the numerals start
+    // well below the top of this item. Anything stacked above the clock can use
+    // this to tuck into that blank leading and sit right on the glass.
+    readonly property real glyphTopInset: Math.round(row.implicitHeight * 0.18)
 
     Row {
         id: row

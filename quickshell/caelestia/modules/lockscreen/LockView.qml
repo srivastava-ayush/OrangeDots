@@ -41,9 +41,10 @@ FocusScope {
     // Lyrics are a side panel of the expanded card, so they never show while it
     // is collapsed.
     readonly property bool lyricsShown: root.mediaExpanded && mediaCard.item !== null && mediaCard.item.showLyrics === true
-    // Whatever room is left around the centred column. Reserving the gap and
-    // the screen margins keeps the card + panel pair inside the window.
-    readonly property real lyricsWidth: Math.max(0, Math.min(Math.round(360 * root.uiScale), root.width - column.width - Tokens.spacing.medium - Tokens.padding.large * 2))
+    // The lyrics read as a wide column, deliberately wider than the card, and
+    // are clipped to whatever room is left around the centred card so the pair
+    // still fits on screen.
+    readonly property real lyricsWidth: Math.min(Math.round(column.width * 1.25), Math.max(0, root.width - column.width - Tokens.spacing.medium - Tokens.padding.large * 2))
     // Half of what the panel adds, so sliding the card left centres both.
     readonly property real lyricsShift: root.lyricsShown ? (Tokens.spacing.medium + root.lyricsWidth) / 2 : 0
     property real clockScale: Math.min(1, root.screenHeight / 1440) * (root.mediaExpanded ? 0.55 : 1)
@@ -141,7 +142,10 @@ FocusScope {
             id: header
 
             Layout.fillWidth: true
-            spacing: Tokens.spacing.extraSmall / 2
+            // Negative: the clock is pulled up into the blank leading above its
+            // glyphs, so the date sits immediately above the numerals instead of
+            // floating a font-height away.
+            spacing: Tokens.spacing.extraSmall / 2 - clock.glyphTopInset
 
             StyledText {
                 objectName: "lockDate"
@@ -155,6 +159,7 @@ FocusScope {
             }
 
             Clock {
+                id: clock
                 objectName: "lockClock"
 
                 Layout.alignment: Qt.AlignHCenter

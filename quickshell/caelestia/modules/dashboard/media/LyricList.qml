@@ -17,6 +17,9 @@ Item {
     // Lyrics.setTrack() is driven by Media.qml, which stays alive even while
     // this view is unloaded because the panel is hidden.
     readonly property real fadeAmount: 0.1
+    // Type scale for the lyric lines. A surface with more room (the lock screen
+    // side panel) asks for larger words without forking this view.
+    property real textScale: 1.3
     property bool flag
     property list<string> lyricList: Lyrics.lyrics
 
@@ -261,7 +264,7 @@ Item {
 
             text: modelData || ". . ."
             color: ListView.isCurrentItem ? Colours.palette.m3primary : mouse.containsMouse ? Colours.palette.m3onSurface : Colours.palette.m3outline
-            font: Tokens.font.body.medium
+            font: root.textScale === 1 ? Tokens.font.body.medium : Tokens.font.body.builders.medium.scale(root.textScale).build()
             wrapMode: Text.WrapAtWordBoundaryOrAnywhere
 
             layer.enabled: effectScale > 0
