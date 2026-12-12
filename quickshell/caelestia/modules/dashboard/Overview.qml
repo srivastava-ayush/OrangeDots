@@ -65,6 +65,41 @@ Item {
                 implicitHeight: userContent.implicitHeight
 
                 radius: Tokens.rounding.extraLarge
+                border.width: 1
+                border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.45)
+
+                // Same frosted finish as the media tab's now-playing card: an
+                // ambient wash tinted with the live Material 3 primary colour
+                // plus a top gloss line. Both sit behind User, which is added
+                // as an instance child after these.
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    width: parent.width * 0.65
+                    height: parent.height
+                    radius: parent.radius
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+
+                        GradientStop {
+                            position: 0
+                            color: Qt.alpha(Colours.palette.m3primary, 0.14)
+                        }
+                        GradientStop {
+                            position: 1
+                            color: "transparent"
+                        }
+                    }
+                }
+
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.margins: 1
+                    height: 1
+                    color: Qt.alpha("white", 0.07)
+                }
 
                 User {
                     id: userContent
