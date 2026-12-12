@@ -9,11 +9,13 @@ import qs.components
 import qs.components.controls
 import qs.services
 
-// Expanded island controls; the shared card background comes from Media.qml.
+// "Now playing" column: an airy, macOS-inspired layout with Material 3
+// controls. The shared card background comes from Media.qml.
 StyledRect {
     id: root
 
     readonly property bool hasUnknownLength: (Players.active?.length ?? 0) > 2147483647
+
     function lengthStr(length: int): string {
         if (length < 0)
             return "-1:-1";
@@ -27,9 +29,15 @@ StyledRect {
         return `${mins}:${secs}`;
     }
 
+    function statusText(): string {
+        const identity = Players.getIdentity(Players.active);
+        const state = Players.active?.isPlaying ? qsTr("Now playing") : qsTr("Paused");
+        return identity ? `${state} · ${identity}` : state;
+    }
+
     ColumnLayout {
         anchors.fill: parent
-        spacing: Tokens.spacing.extraSmall
+        spacing: Tokens.spacing.small
 
         Timer {
             running: Players.active?.isPlaying ?? false
@@ -39,22 +47,44 @@ StyledRect {
             onTriggered: Players.active?.positionChanged()
         }
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Tokens.spacing.small
+        // Frosted status pill: a live dot plus the current player.
+        StyledRect {
+            id: statusChip
 
-            MaterialIcon {
-                text: Players.active?.isPlaying ? "graphic_eq" : "pause"
-                color: Colours.palette.m3primary
-                fontStyle: Tokens.font.icon.small
-            }
+            implicitWidth: statusRow.implicitWidth + Tokens.padding.medium * 2
+            implicitHeight: statusRow.implicitHeight + Tokens.padding.extraSmall * 2
+            radius: Tokens.rounding.full
+            color: Qt.alpha(Colours.palette.m3primary, 0.12)
+            border.width: 1
+            border.color: Qt.alpha(Colours.palette.m3primary, 0.28)
 
-            StyledText {
-                Layout.fillWidth: true
-                text: [Players.active?.isPlaying ? qsTr("Playing") : qsTr("Paused"), Players.getIdentity(Players.active)].filter(Boolean).join(" · ")
-                color: Colours.palette.m3primary
-                font: Tokens.font.label.medium
-                elide: Text.ElideRight
+            RowLayout {
+                id: statusRow
+
+                anchors.centerIn: parent
+                spacing: Tokens.spacing.extraSmall
+
+                Rectangle {
+                    Layout.preferredWidth: 6
+                    Layout.preferredHeight: 6
+                    radius: 3
+                    color: Colours.palette.m3primary
+                    opacity: Players.active?.isPlaying ? 1 : 0.35
+
+                    Behavior on opacity {
+                        Anim {
+                            type: Anim.DefaultEffects
+                        }
+                    }
+                }
+
+                StyledText {
+                    Layout.maximumWidth: 320
+                    text: root.statusText()
+                    color: Colours.palette.m3primary
+                    font: Tokens.font.label.medium
+                    elide: Text.ElideRight
+                }
             }
         }
 
@@ -62,6 +92,7 @@ StyledRect {
             Layout.fillWidth: true
             text: Players.active?.trackTitle ?? ""
             font: Tokens.font.title.large
+            color: Colours.palette.m3onSurface
             elide: Text.ElideRight
             animate: true
         }
@@ -69,8 +100,8 @@ StyledRect {
         StyledText {
             Layout.fillWidth: true
             text: Players.active?.trackArtist || qsTr("Unknown artist")
-            color: Colours.palette.m3onSurfaceVariant
-            font: Tokens.font.body.medium
+            color: Colours.palette.m3primary
+            font: Tokens.font.body.large
             elide: Text.ElideRight
             animate: true
         }
@@ -79,20 +110,20 @@ StyledRect {
             Layout.fillWidth: true
             text: Players.active?.trackAlbum ?? ""
             visible: text.length > 0
-            color: Colours.palette.m3outline
-            font: Tokens.font.label.medium
+            color: Colours.palette.m3onSurfaceVariant
+            font: Tokens.font.body.small
             elide: Text.ElideRight
         }
 
-        // Push the controls to the bottom of the card
+        // Push the controls to the bottom of the card.
         Item {
             Layout.fillHeight: true
         }
 
         RowLayout {
-            Layout.topMargin: Tokens.spacing.small
+            Layout.topMargin: Tokens.spacing.extraSmall
             Layout.fillWidth: true
-            spacing: Tokens.spacing.small
+            spacing: Tokens.spacing.medium
 
             TextMetrics {
                 id: timeMetrics
@@ -105,8 +136,8 @@ StyledRect {
                 id: positionLabel
 
                 Layout.preferredWidth: timeMetrics.width
-                text: root.lengthStr(Players.active?.position ?? -1)
-                color: Colours.palette.m3onSurfaceVariant
+                text: Players.active ? root.lengthStr(positionSlider.dragging ? positionSlider.pos * (Players.active.length || 0) : Players.active.position) : "-1:-1"
+                color: Colours.palette.m3onSurface
                 font: timeMetrics.font
                 horizontalAlignment: Text.AlignHCenter
             }
@@ -124,24 +155,28 @@ StyledRect {
                     if (active?.canSeek && active?.positionSupported)
                         active.position = value * active.length;
                 }
-
-                Binding {
-                    target: positionLabel
-                    property: "text"
-                    value: root.lengthStr(positionSlider.pos * (Players.active?.length ?? 0))
-                    when: positionSlider.dragging
-                }
             }
 
             StyledText {
+                id: remainingLabel
+
                 Layout.preferredWidth: timeMetrics.width
-                text: root.hasUnknownLength ? "--:--" : root.lengthStr(Players.active?.length ?? -1)
+                text: {
+                    if (!Players.active)
+                        return "--:--";
+                    const total = Players.active.length || 0;
+                    const pos = positionSlider.dragging ? positionSlider.pos * total : Players.active.position;
+                    return root.hasUnknownLength ? "--:--" : "-" + root.lengthStr(Math.max(0, total - pos));
+                }
                 color: Colours.palette.m3onSurfaceVariant
                 font: timeMetrics.font
                 horizontalAlignment: Text.AlignHCenter
             }
         }
 
+        // Transport cluster matching the media island: rounded-square tonal
+        // secondary buttons and a filled rounded-square play/pause as the only
+        // raised control.
         RowLayout {
             Layout.topMargin: Tokens.spacing.small
             Layout.fillWidth: true
@@ -149,18 +184,20 @@ StyledRect {
 
             IconButton {
                 objectName: "dashboardMediaShuffle"
-                type: IconButton.Text
+                type: IconButton.Tonal
                 icon: "shuffle"
                 checked: Players.active?.shuffle ?? false
                 disabled: !Players.active?.shuffleSupported
                 onClicked: Players.active.shuffle = !Players.active.shuffle
             }
 
-            Item { Layout.fillWidth: true }
+            Item {
+                Layout.fillWidth: true
+            }
 
             IconButton {
                 objectName: "dashboardMediaPrevious"
-                type: IconButton.Text
+                type: IconButton.Tonal
                 icon: "skip_previous"
                 disabled: !Players.active?.canGoPrevious
                 onClicked: Players.active?.previous()
@@ -177,21 +214,21 @@ StyledRect {
 
             IconButton {
                 objectName: "dashboardMediaNext"
-                type: IconButton.Text
+                type: IconButton.Tonal
                 icon: "skip_next"
                 disabled: !Players.active?.canGoNext
                 onClicked: Players.active?.next()
             }
 
-            Item { Layout.fillWidth: true }
+            Item {
+                Layout.fillWidth: true
+            }
 
             IconButton {
                 objectName: "dashboardMediaRepeat"
-                type: IconButton.Text
+                type: IconButton.Tonal
                 icon: Players.active?.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
-                isRound: true
                 checked: Players.active?.loopState === MprisLoopState.Track || Players.active?.loopState === MprisLoopState.Playlist
-                font: Tokens.font.icon.builders.medium.weight(Font.Medium).build()
                 disabled: !Players.active?.loopSupported
                 onClicked: {
                     const state = Players.active.loopState;
@@ -202,9 +239,7 @@ StyledRect {
                     else
                         Players.active.loopState = MprisLoopState.None;
                 }
-                implicitWidth: Math.round(implicitHeight * 0.9)
             }
-
         }
     }
 }

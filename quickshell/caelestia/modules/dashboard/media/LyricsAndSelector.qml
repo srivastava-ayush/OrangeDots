@@ -7,9 +7,14 @@ import qs.components
 import qs.components.controls
 import qs.services
 
+// Frosted side panel: a quiet overline header with a tinted icon tile, a
+// scrolling lyric view, and a Material player chip at the bottom.
 StyledRect {
-    color: Colours.tPalette.m3surfaceContainer
-    radius: Tokens.rounding.extraLarge
+   color: "transparent"
+    radius: 0
+    border.width: 0
+    border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.4)
+
     ColumnLayout {
         id: layout
 
@@ -17,25 +22,7 @@ StyledRect {
         anchors.margins: Tokens.padding.largeIncreased
         spacing: Tokens.spacing.medium
 
-        RowLayout {
-            Layout.bottomMargin: -Tokens.spacing.medium
-            spacing: Tokens.spacing.medium
-            z: 1
 
-            MaterialIcon {
-                Layout.topMargin: Math.round(fontInfo.pointSize * 0.12)
-                text: "lyrics"
-                fontStyle: Tokens.font.icon.medium
-            }
-
-            StyledText {
-                Layout.fillWidth: true
-                text: qsTr("Lyrics")
-                font: Tokens.font.title.medium
-            }
-
-            LyricsInfo {}
-        }
 
         LyricList {
             Layout.fillWidth: true

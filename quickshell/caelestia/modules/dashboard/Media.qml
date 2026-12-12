@@ -1,5 +1,6 @@
 import "media"
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Widgets
@@ -88,21 +89,35 @@ Item {
                 sourceComponent: ColumnLayout {
                     spacing: Tokens.spacing.small
 
-                    StyledRect {
+                    // Frosted icon tile with a soft, macOS-like drop shadow.
+                    Item {
                         Layout.bottomMargin: Tokens.spacing.small
                         Layout.alignment: Qt.AlignHCenter
-                        color: Colours.palette.m3secondaryContainer
                         implicitWidth: 96
                         implicitHeight: 96
-                        radius: Tokens.rounding.extraLarge
 
-                        MaterialIcon {
-                            id: icon
+                        layer.enabled: true
+                        layer.effect: MultiEffect {
+                            shadowEnabled: true
+                            shadowColor: Qt.alpha("black", 0.5)
+                            shadowOpacity: 0.5
+                            shadowBlur: 0.8
+                            shadowVerticalOffset: 10
+                        }
 
-                            anchors.centerIn: parent
-                            text: "queue_music"
-                            fontStyle: Tokens.font.icon.builders.large.scale(2).build()
-                            color: Colours.palette.m3onSecondaryContainer
+                        StyledRect {
+                            anchors.fill: parent
+                            radius: Tokens.rounding.extraLarge
+                            color: Colours.palette.m3secondaryContainer
+                            border.width: 1
+                            border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.5)
+
+                            MaterialIcon {
+                                anchors.centerIn: parent
+                                text: "queue_music"
+                                fontStyle: Tokens.font.icon.builders.large.scale(2).build()
+                                color: Colours.palette.m3onSecondaryContainer
+                            }
                         }
                     }
 
@@ -144,8 +159,11 @@ Item {
                 sourceComponent: RowLayout {
                     spacing: Tokens.spacing.extraLarge
 
-                    // An expanded island: artwork, metadata and direct controls.
-                    StyledRect {
+                    // A frosted "now playing" card: translucent tonal surface,
+                    // hairline border and an ambient primary-colour wash.
+                    // StyledClippingRect (not clip: true) clips the wash to the
+                    // rounded corners instead of leaving square edges.
+                    StyledClippingRect {
                         id: mediaCard
 
                         Layout.fillWidth: true
@@ -153,7 +171,39 @@ Item {
 
                         color: Colours.tPalette.m3surfaceContainer
                         radius: Tokens.rounding.extraLarge
-                        clip: true
+                        border.width: 1
+                        border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.45)
+
+                        // Ambient wash — macOS-style vibrancy tinted with the
+                        // live Material 3 primary colour.
+                        Rectangle {
+                            anchors.top: parent.top
+                            anchors.left: parent.left
+                            width: parent.width * 0.65
+                            height: parent.height
+                            gradient: Gradient {
+                                orientation: Gradient.Horizontal
+
+                                GradientStop {
+                                    position: 0
+                                    color: Qt.alpha(Colours.palette.m3primary, 0.14)
+                                }
+                                GradientStop {
+                                    position: 1
+                                    color: "transparent"
+                                }
+                            }
+                        }
+
+                        // Top gloss line, like a frosted glass edge.
+                        Rectangle {
+                            anchors.top: parent.top
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.margins: 1
+                            height: 1
+                            color: Qt.alpha("white", 0.07)
+                        }
 
                         // Behind the content: buttons/seek consume their own clicks,
                         // while artwork, metadata and free space toggle Super+S.
@@ -181,36 +231,91 @@ Item {
                                 Layout.minimumWidth: 0
                                 spacing: Tokens.spacing.small
 
-                                ClippingRectangle {
-                                    objectName: "dashboardMediaArtwork"
+                                // Large album art with a soft drop shadow.
+                                Item {
+                                    id: artworkFrame
+
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: artworkColumn.artworkSize
                                     Layout.minimumHeight: 0
                                     Layout.maximumHeight: artworkColumn.artworkSize
-                                    radius: Tokens.rounding.extraLarge
-                                    color: Colours.palette.m3secondaryContainer
 
-                                    MaterialIcon {
-                                        anchors.centerIn: parent
-                                        text: "music_note"
-                                        fontStyle: Tokens.font.icon.builders.large.scale(2).build()
-                                        color: Colours.palette.m3onSecondaryContainer
+                                    layer.enabled: true
+                                    layer.effect: MultiEffect {
+                                        shadowEnabled: true
+                                        shadowColor: Qt.alpha("black", 0.55)
+                                        shadowOpacity: 0.6
+                                        shadowBlur: 0.8
+                                        shadowHorizontalOffset: 0
+                                        shadowVerticalOffset: 8
                                     }
 
-                                    Image {
+                                    ClippingRectangle {
+                                        id: artwork
+                                        objectName: "dashboardMediaArtwork"
+
                                         anchors.fill: parent
-                                        source: Players.getArtUrl(Players.active)
-                                        fillMode: Image.PreserveAspectCrop
-                                        asynchronous: true
-                                        sourceSize.width: 440
-                                        sourceSize.height: 440
+                                        radius: Tokens.rounding.extraLarge
+                                        color: Colours.palette.m3secondaryContainer
+                                        border.width: 1
+                                        border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.4)
+
+                                        MaterialIcon {
+                                            anchors.centerIn: parent
+                                            text: "music_note"
+                                            fontStyle: Tokens.font.icon.builders.large.scale(2).build()
+                                            color: Colours.palette.m3onSecondaryContainer
+                                        }
+
+                                        Image {
+                                            anchors.fill: parent
+                                            source: Players.getArtUrl(Players.active)
+                                            fillMode: Image.PreserveAspectCrop
+                                            asynchronous: true
+                                            sourceSize.width: 440
+                                            sourceSize.height: 440
+                                        }
+
+                                        // Subtle bottom sheen over the cover.
+                                        Rectangle {
+                                            anchors.left: parent.left
+                                            anchors.right: parent.right
+                                            anchors.bottom: parent.bottom
+                                            height: parent.height * 0.35
+                                            gradient: Gradient {
+                                                orientation: Gradient.Vertical
+
+                                                GradientStop {
+                                                    position: 0
+                                                    color: "transparent"
+                                                }
+                                                GradientStop {
+                                                    position: 1
+                                                    color: Qt.alpha("black", 0.18)
+                                                }
+                                            }
+                                        }
                                     }
                                 }
 
-                                EqBars {
-                                    objectName: "dashboardMediaVisualizer"
+                                // Spectrum tucked into a translucent capsule.
+                                Item {
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 28
+
+                                    StyledRect {
+                                        anchors.fill: parent
+                                        radius: Tokens.rounding.full
+                                         color: "transparent"
+                                    }
+
+                                    EqBars {
+                                        objectName: "dashboardMediaVisualizer"
+                                        anchors.fill: parent
+                        
+                                        barWidth: 4
+                                        barSpacing: 2
+                                    }
                                 }
                             }
 
@@ -219,7 +324,6 @@ Item {
                                 Layout.fillHeight: true
                             }
                         }
-
                     }
 
                     LyricsAndSelector {
