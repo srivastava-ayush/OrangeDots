@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import Quickshell.Widgets
 import Caelestia.Config
+import Caelestia.Services
 import qs.components
 import qs.components.controls
 import qs.components.images
@@ -26,6 +27,8 @@ GlassRect {
     // underneath it, growing the card; clicking again folds it back beside the
     // text.
     property bool expanded: false
+    // Whether the lock view should show its lyrics panel next to this card.
+    property bool showLyrics: false
 
     readonly property bool hasDuration: Number.isFinite(root.player?.length) && (root.player?.length ?? 0) > 0 && root.player.length <= 2147483647
     readonly property real duration: root.hasDuration ? root.player.length : 0
@@ -34,6 +37,16 @@ GlassRect {
     // Exposed so the lock surface can use the same artwork as its background
     // while this card is expanded.
     readonly property string artUrl: Players.getArtUrl(root.player)
+
+    // Keep the shared lyrics service on the active track, so the side panel has
+    // lyrics ready the moment it opens (same binding as the dashboard card).
+    readonly property var lyricsSync: {
+        const p = root.player;
+        if (p)
+            Lyrics.setTrack(p.trackArtist, p.trackTitle, p.trackAlbum, p.length);
+        else
+            Lyrics.clearTrack();
+    }
     readonly property real padding: Math.round(Tokens.padding.large * (0.85 + 0.15 * root.uiScale))
 
     function formatTime(seconds: real): string {
@@ -213,26 +226,12 @@ GlassRect {
             }
         }
 
-        // Transport row: shuffle, previous, play/pause, next, repeat.
+        // Transport row: previous, play/pause, next, and the lyrics toggle on
+        // the right. Shuffle and repeat live in the player app, not here.
         RowLayout {
             Layout.fillWidth: true
             Layout.topMargin: Tokens.spacing.extraSmall
             spacing: Tokens.spacing.small
-
-            IconButton {
-                objectName: "lockMediaShuffle"
-
-                type: IconButton.Text
-                icon: "shuffle"
-                checked: root.player?.shuffle ?? false
-                disabled: !(root.player?.shuffleSupported ?? false)
-                inactiveOnColour: Colours.palette.m3onSurfaceVariant
-                activeOnColour: Colours.palette.m3primary
-                onClicked: {
-                    if (root.player)
-                        root.player.shuffle = !root.player.shuffle;
-                }
-            }
 
             Item {
                 Layout.fillWidth: true
@@ -275,25 +274,21 @@ GlassRect {
                 Layout.fillWidth: true
             }
 
+            // Lyrics live beside the expanded card, so the button only makes
+            // sense there — it opens the card and asks the lock view for the
+            // side panel.
             IconButton {
-                objectName: "lockMediaRepeat"
+                objectName: "lockMediaLyrics"
 
                 type: IconButton.Text
-                icon: root.player?.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
-                checked: root.player?.loopState === MprisLoopState.Track || root.player?.loopState === MprisLoopState.Playlist
-                disabled: !(root.player?.loopSupported ?? false)
+                icon: "lyrics"
+                checked: root.showLyrics
                 inactiveOnColour: Colours.palette.m3onSurfaceVariant
                 activeOnColour: Colours.palette.m3primary
                 onClicked: {
-                    if (!root.player)
-                        return;
-                    const state = root.player.loopState;
-                    if (state === MprisLoopState.None)
-                        root.player.loopState = MprisLoopState.Track;
-                    else if (state === MprisLoopState.Track)
-                        root.player.loopState = MprisLoopState.Playlist;
-                    else
-                        root.player.loopState = MprisLoopState.None;
+                    root.showLyrics = !root.showLyrics;
+                    if (root.showLyrics)
+                        root.expanded = true;
                 }
             }
         }

@@ -38,6 +38,14 @@ FocusScope {
     // Artwork of the playing track, reused by the lock surface as its background
     // while the media card is expanded.
     readonly property string mediaArtUrl: mediaCard.item ? (mediaCard.item.artUrl ?? "") : ""
+    // Lyrics are a side panel of the expanded card, so they never show while it
+    // is collapsed.
+    readonly property bool lyricsShown: root.mediaExpanded && mediaCard.item !== null && mediaCard.item.showLyrics === true
+    // Whatever room is left around the centred column. Reserving the gap and
+    // the screen margins keeps the card + panel pair inside the window.
+    readonly property real lyricsWidth: Math.max(0, Math.min(Math.round(360 * root.uiScale), root.width - column.width - Tokens.spacing.medium - Tokens.padding.large * 2))
+    // Half of what the panel adds, so sliding the card left centres both.
+    readonly property real lyricsShift: root.lyricsShown ? (Tokens.spacing.medium + root.lyricsWidth) / 2 : 0
     property real clockScale: Math.min(1, root.screenHeight / 1440) * (root.mediaExpanded ? 0.55 : 1)
 
     Behavior on clockScale {
@@ -167,6 +175,16 @@ FocusScope {
             active: Players.active !== null
             visible: active
 
+            // Slides left while the lyrics panel is open, so the card and the
+            // panel together sit on the screen's centre line.
+            transform: Translate {
+                x: -root.lyricsShift
+
+                Behavior on x {
+                    Anim { type: Anim.DefaultSpatial }
+                }
+            }
+
             sourceComponent: Media {
                 player: Players.active
                 uiScale: root.uiScale
@@ -188,6 +206,27 @@ FocusScope {
 
             Layout.fillWidth: true
             lock: root
+        }
+    }
+
+    // Sits beside the right edge of the card, matching its height as it grows,
+    // and fades with the rest of the content on entrance and exit.
+    LyricsPanel {
+        id: lyricsPanel
+
+        x: column.x + column.width + Tokens.spacing.medium - root.lyricsShift
+        y: column.y + mediaCard.y
+        width: root.lyricsWidth
+        height: mediaCard.height
+        visible: root.lyricsShown || opacity > 0
+        opacity: (root.lyricsShown ? 1 : 0) * root.contentProgress
+
+        Behavior on opacity {
+            Anim { type: Anim.DefaultEffects }
+        }
+
+        Behavior on x {
+            Anim { type: Anim.DefaultSpatial }
         }
     }
 }
