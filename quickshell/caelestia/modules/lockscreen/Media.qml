@@ -209,6 +209,9 @@ GlassRect {
                 Layout.fillWidth: true
                 value: root.duration > 0 ? root.position / root.duration : 0
                 enabled: root.hasDuration && (root.player?.canSeek ?? false) && (root.player?.positionSupported ?? false)
+                // Thin like an iOS playback timeline: the slider draws its track
+                // at its own height, so a short item gives a hairline bar.
+                Layout.preferredHeight: Math.max(3, Math.round(5 * root.uiScale))
                 wavy: false
                 interactionOnMove: false
                 onInteraction: value => {
@@ -243,7 +246,7 @@ GlassRect {
                 type: IconButton.Text
                 icon: "skip_previous"
                 disabled: !(root.player?.canGoPrevious ?? false)
-                font: Tokens.font.icon.builders.medium.scale(1.5 * root.uiScale).build()
+                font: Tokens.font.icon.builders.medium.scale(1.15 * root.uiScale).build()
                 inactiveOnColour: Colours.palette.m3onSurface
                 onClicked: root.player?.previous()
             }
@@ -254,8 +257,10 @@ GlassRect {
                 type: IconButton.Filled
                 icon: root.player?.isPlaying ? "pause" : "play_arrow"
                 disabled: !(root.player?.canTogglePlaying ?? false)
-                font: Tokens.font.icon.builders.medium.scale(1.7 * root.uiScale).build()
-                padding: Math.round(Tokens.padding.small * root.uiScale)
+                font: Tokens.font.icon.builders.medium.scale(1.3 * root.uiScale).build()
+                // A small filled disc: the padding is what makes it a circle, so
+                // keep it just around the glyph.
+                padding: Math.round(Tokens.padding.extraSmall * root.uiScale)
                 onClicked: root.player?.togglePlaying()
             }
 
@@ -265,7 +270,7 @@ GlassRect {
                 type: IconButton.Text
                 icon: "skip_next"
                 disabled: !(root.player?.canGoNext ?? false)
-                font: Tokens.font.icon.builders.medium.scale(1.5 * root.uiScale).build()
+                font: Tokens.font.icon.builders.medium.scale(1.15 * root.uiScale).build()
                 inactiveOnColour: Colours.palette.m3onSurface
                 onClicked: root.player?.next()
             }
@@ -283,6 +288,7 @@ GlassRect {
                 type: IconButton.Text
                 icon: "lyrics"
                 checked: root.showLyrics
+                font: Tokens.font.icon.builders.medium.scale(1.15 * root.uiScale).build()
                 inactiveOnColour: Colours.palette.m3onSurfaceVariant
                 activeOnColour: Colours.palette.m3primary
                 onClicked: {

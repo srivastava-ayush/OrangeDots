@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Services.Mpris
 import Quickshell.Widgets
 import Caelestia.Config
 import Caelestia.Services
@@ -264,12 +265,55 @@ Item {
 
                             ColumnLayout {
                                 id: artworkColumn
-                                readonly property real artworkSize: Math.max(64, Math.min(mediaCard.height - Tokens.padding.large * 2 - 40, 220))
+                                readonly property real artworkSize: Math.max(64, Math.min(mediaCard.height - Tokens.padding.large * 2 - 40 - playerSelector.implicitHeight - Tokens.spacing.small, 220))
                                 Layout.alignment: Qt.AlignVCenter
                                 Layout.preferredWidth: artworkSize
                                 Layout.maximumWidth: artworkSize
                                 Layout.minimumWidth: 0
                                 spacing: Tokens.spacing.small
+
+                                // Player/source selector, sitting directly above
+                                // the cover so switching MPRIS players is
+                                // reachable straight from the media tab.
+                                SplitButton {
+                                    id: playerSelector
+                                    objectName: "dashboardMediaSourceSelector"
+
+                                    Layout.alignment: Qt.AlignHCenter
+
+                                    // Slim chip: thin padding keeps the selector
+                                    // from eating the cover's vertical budget.
+                                    horizontalPadding: Tokens.padding.small
+                                    verticalPadding: Tokens.padding.extraSmall
+
+                                    type: SplitButton.Tonal
+                                    expandOnHover: true
+                                    disabled: !Players.list.length
+                                    active: menuItems.find(m => m.modelData === Players.active) ?? menuItems[0] ?? null
+                                    menu.onItemSelected: item => Players.manualActive = (item as PlayerItem).modelData
+
+                                    menuItems: playerList.instances
+                                    fallbackIcon: "music_off"
+                                    fallbackText: qsTr("No players")
+                                    // Above the cover: the menu has to drop down,
+                                    // not fly off the top of the screen.
+                                    menuOnTop: false
+                                    stateLayer.disabled: true
+
+                                    // Match the cover's width exactly: the label half
+                                    // absorbs whatever the expand button leaves.
+                                    minLeftWidth: Math.max(0, artworkColumn.artworkSize - expandBtn.implicitWidth - spacing)
+                                    label.Layout.maximumWidth: Math.max(0, artworkColumn.artworkSize - expandBtn.implicitWidth - spacing - horizontalPadding * 2 - iconLabel.implicitWidth - textRow.spacing - Tokens.spacing.small)
+                                    label.elide: Text.ElideRight
+
+                                    Variants {
+                                        id: playerList
+
+                                        model: Players.list
+
+                                        PlayerItem {}
+                                    }
+                                }
 
                                 // Large album art with a soft drop shadow.
                                 Item {
@@ -428,5 +472,14 @@ Item {
                 }
             }
         }
+    }
+
+    // One entry per MPRIS player, used by the cover's source selector.
+    component PlayerItem: MenuItem {
+        required property MprisPlayer modelData
+
+        icon: modelData === Players.active ? "check" : ""
+        text: Players.getIdentity(modelData)
+        activeIcon: "animated_images"
     }
 }

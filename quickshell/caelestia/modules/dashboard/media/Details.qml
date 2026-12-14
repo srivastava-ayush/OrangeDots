@@ -29,12 +29,6 @@ StyledRect {
         return `${mins}:${secs}`;
     }
 
-    function statusText(): string {
-        const identity = Players.getIdentity(Players.active);
-        const state = Players.active?.isPlaying ? qsTr("Now playing") : qsTr("Paused");
-        return identity ? `${state} · ${identity}` : state;
-    }
-
     ColumnLayout {
         anchors.fill: parent
         spacing: Tokens.spacing.small
@@ -45,47 +39,6 @@ StyledRect {
             triggeredOnStart: true
             repeat: true
             onTriggered: Players.active?.positionChanged()
-        }
-
-        // Frosted status pill: a live dot plus the current player.
-        StyledRect {
-            id: statusChip
-
-            implicitWidth: statusRow.implicitWidth + Tokens.padding.medium * 2
-            implicitHeight: statusRow.implicitHeight + Tokens.padding.extraSmall * 2
-            radius: Tokens.rounding.full
-            color: Qt.alpha(Colours.palette.m3primary, 0.12)
-            border.width: 1
-            border.color: Qt.alpha(Colours.palette.m3primary, 0.28)
-
-            RowLayout {
-                id: statusRow
-
-                anchors.centerIn: parent
-                spacing: Tokens.spacing.extraSmall
-
-                Rectangle {
-                    Layout.preferredWidth: 6
-                    Layout.preferredHeight: 6
-                    radius: 3
-                    color: Colours.palette.m3primary
-                    opacity: Players.active?.isPlaying ? 1 : 0.35
-
-                    Behavior on opacity {
-                        Anim {
-                            type: Anim.DefaultEffects
-                        }
-                    }
-                }
-
-                StyledText {
-                    Layout.maximumWidth: 320
-                    text: root.statusText()
-                    color: Colours.palette.m3primary
-                    font: Tokens.font.label.medium
-                    elide: Text.ElideRight
-                }
-            }
         }
 
         StyledText {
@@ -174,9 +127,8 @@ StyledRect {
             }
         }
 
-        // Transport cluster matching the media island: rounded-square tonal
-        // secondary buttons and a filled rounded-square play/pause as the only
-        // raised control.
+        // Transport cluster: bare icon buttons for shuffle/prev/next/repeat,
+        // with the filled play/pause as the only raised control.
         RowLayout {
             Layout.topMargin: Tokens.spacing.small
             Layout.fillWidth: true
@@ -184,7 +136,7 @@ StyledRect {
 
             IconButton {
                 objectName: "dashboardMediaShuffle"
-                type: IconButton.Tonal
+                type: IconButton.Text
                 icon: "shuffle"
                 checked: Players.active?.shuffle ?? false
                 disabled: !Players.active?.shuffleSupported
@@ -197,7 +149,7 @@ StyledRect {
 
             IconButton {
                 objectName: "dashboardMediaPrevious"
-                type: IconButton.Tonal
+                type: IconButton.Text
                 icon: "skip_previous"
                 disabled: !Players.active?.canGoPrevious
                 onClicked: Players.active?.previous()
@@ -214,7 +166,7 @@ StyledRect {
 
             IconButton {
                 objectName: "dashboardMediaNext"
-                type: IconButton.Tonal
+                type: IconButton.Text
                 icon: "skip_next"
                 disabled: !Players.active?.canGoNext
                 onClicked: Players.active?.next()
@@ -226,7 +178,7 @@ StyledRect {
 
             IconButton {
                 objectName: "dashboardMediaRepeat"
-                type: IconButton.Tonal
+                type: IconButton.Text
                 icon: Players.active?.loopState === MprisLoopState.Track ? "repeat_one" : "repeat"
                 checked: Players.active?.loopState === MprisLoopState.Track || Players.active?.loopState === MprisLoopState.Playlist
                 disabled: !Players.active?.loopSupported

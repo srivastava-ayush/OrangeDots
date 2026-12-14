@@ -153,7 +153,7 @@ FocusScope {
                 Layout.fillWidth: true
                 text: Qt.formatDateTime(Time.date, "dddd, d MMMM")
                 color: Colours.palette.m3onSurfaceVariant
-                font: Tokens.font.label.builders.medium.scale(root.uiScale).build()
+                font: Tokens.font.label.builders.medium.scale(1.6 * root.uiScale).build()
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
             }

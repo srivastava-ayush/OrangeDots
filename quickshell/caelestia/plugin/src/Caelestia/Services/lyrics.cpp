@@ -294,13 +294,14 @@ void Lyrics::setLines(QVector<LyricLine> lines, LyricsBackend::Backend source) {
     m_lyrics = std::move(list);
 
     setBackend(source);
-    emit lyricsChanged();
 
-    const auto hasLyrics = !m_lines.isEmpty();
-    if (hasLyrics != m_hasLyrics) {
-        m_hasLyrics = hasLyrics;
+    const auto hasLyricsNow = !m_lines.isEmpty();
+    const bool lyricsBecameAvailable = hasLyricsNow != m_hasLyrics;
+    m_hasLyrics = hasLyricsNow;
+
+    emit lyricsChanged();
+    if (lyricsBecameAvailable)
         emit hasLyricsChanged();
-    }
 }
 
 void Lyrics::clearLines() {
