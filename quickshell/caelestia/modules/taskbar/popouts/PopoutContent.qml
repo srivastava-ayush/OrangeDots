@@ -21,11 +21,11 @@ Item {
     implicitWidth: (currentPopout?.implicitWidth ?? 0) + Tokens.padding.extraLargeIncreased
     implicitHeight: (currentPopout?.implicitHeight ?? 0) + Tokens.padding.extraLargeIncreased
 
-    // Distance the inner card travels on a directional menu switch. Small on
-    // purpose: the shell surface already morphs between anchors, so this is a
-    // hint of travel rather than a page slide, and it stays inside the card's
-    // 16px inner padding.
-    readonly property real switchSlideDistance: 14
+    // Distance the inner card travels on a directional menu switch.
+    // Deliberately larger than the 16px inner padding: the starting edge is
+    // clipped by the popout anchor as the card travels in, so the direction
+    // reads clearly even mid-sweep instead of a hint inside the padding.
+    readonly property real switchSlideDistance: Tokens.padding.extraLarge
 
     Item {
         id: content
@@ -200,10 +200,10 @@ Item {
         anchors.bottom: popout.hangsFromBottom ? parent.bottom : undefined
         anchors.left: parent.left
 
-        // Progress clock for the one switch animation that is kept: the
-        // directional x/y slide. It still springs so a fast sweep retargets a
-        // single timeline instead of restarting; nothing reads it for opacity,
-        // scale or blur.
+        // Progress clock for the switch animations that are kept: the
+        // directional x/y slide and a minor blur. It still springs so a fast
+        // sweep retargets a single timeline instead of restarting; nothing
+        // reads it for opacity or scale.
         property real revealStage: 0
 
         // Direction frozen for this card when it joins a switch. The incoming
@@ -244,8 +244,9 @@ Item {
             }
         }
 
-        // Only the directional slide animates. A switch hard-swaps the card and
-        // lets it travel in from the pointer's side; there is no fade or scale.
+        // Only the directional slide and a minor blur animate. A switch
+        // hard-swaps the card and lets it travel in from the pointer's side;
+        // there is no fade or scale.
         active: popout.warmed || popout.shouldBeActive
         visible: popout.shouldBeActive
 
@@ -257,19 +258,22 @@ Item {
             y: Taskbar.horizontal ? 0 : popout.slideOffset
         }
 
-        // Focus pull: the inner card is soft while the slide is in flight and
-        // sharpens as it lands. Blur rides the same progress clock as the
-        // travel, so it is the only extra treatment on a switch. The layer
-        // exists only while the blur is visible, and it never turns on for a
-        // warmed card that is merely instantiated off-screen.
-        readonly property real contentBlur: (1 - popout.revealStage) * 0.45
-        layer.enabled: popout.shouldBeActive && popout.contentBlur > 0.01
+        // Minor focus pull: the inner card is slightly soft mid-flight and
+        // sharpens as it lands. The blur is sin² of the clamped stage, so it
+        // starts and ends at zero with a flat ramp (no jump on appearance,
+        // no pulse when the spring overshoot settles past a landed stage).
+        // Skipped under software rendering and in game mode, where a
+        // per-frame MultiEffect blur stutters. The layer follows visibility
+        // rather than the blur value, so it never toggles on/off as the card
+        // settles — that toggle popped between direct and layered rendering.
+        readonly property real contentBlur: Math.pow(Math.sin(Math.PI * Math.max(0, Math.min(1, popout.revealStage))), 2) * 0.12
+        readonly property bool canBlur: GraphicsInfo.api !== GraphicsInfo.Software && !GameMode.enabled
+        layer.enabled: popout.shouldBeActive && popout.canBlur
         layer.effect: MultiEffect {
             blurEnabled: true
             blur: popout.contentBlur
-            blurMax: 40
-            blurMultiplier: 2
+            blurMax: 100
+            blurMultiplier: 1
         }
-        
     }
 }

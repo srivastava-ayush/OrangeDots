@@ -34,6 +34,27 @@ MouseArea {
     // open panel (used by hover-opened dropdowns such as the media selector).
     property bool closeOnHoverExit
 
+    // A menu can outlive the panel that hosts its anchor: panels such as the
+    // dashboard keep their content warm while closed, and this item re-parents
+    // itself to the window so its card can paint outside the panel. Leaving it
+    // expanded then keeps the window-wide dismissal MouseArea enabled, which
+    // silently swallows the next click anywhere in the shell (typically on an
+    // open bar popout). Collapse as soon as an ancestor of the anchor is no
+    // longer visible, i.e. its panel was dismissed.
+    readonly property bool anchorVisible: {
+        let node = attachTo;
+        while (node) {
+            if (!node.visible)
+                return false;
+            node = node.parent;
+        }
+        return true;
+    }
+    onAnchorVisibleChanged: {
+        if (!anchorVisible)
+            expanded = false;
+    }
+
     // The Menu fills its parent window, so it can tell whether the pointer is
     // still over the anchor or the panel even while it covers everything else.
     readonly property bool pointerOverAnchor: {
