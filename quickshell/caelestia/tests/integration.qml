@@ -315,10 +315,12 @@ ShellRoot {
         else
             root.check(sample.lift <= 0.001 && sample.lift >= -sample.liftLimit - 0.001, `${sample.phase}: close lift must stay within the offscreen distance (${sample.lift}, limit ${sample.liftLimit})`);
 
-        // A unified top bar is the inverted frame itself. A closing panel that
-        // lifts out through it must not pull the frame's inner wall above the
-        // bar band, which would leave an empty notch behind the returning clock.
-        if (sample.phase === "close" && Taskbar.horizontal && !Taskbar.notched && sample.bgH > 0)
+        // A unified top bar is the inverted frame itself. A panel in flight
+        // in either direction whose bottom sits inside the bar band pulls
+        // the frame's inner wall up with it, leaving an empty notch behind
+        // the returning clock; a fast hover interrupt exposes the opening
+        // side of this too, so the bridge must hold in both phases.
+        if (Taskbar.horizontal && !Taskbar.notched && sample.bgH > 0)
             root.check(sample.bgY + sample.bgH >= sample.barThickness - 0.5, `${sample.phase}: bridged surface must keep the unified bar band filled while the clock returns (bg=${sample.bgY}+${sample.bgH}, bar=${sample.barThickness})`);
     }
 

@@ -267,14 +267,17 @@ StyledWindow {
                     return panel.height;
                 let bottom = panel.y + panels.y + panel.height;
                 // A unified top bar is the inverted frame itself. While a panel
-                // closes and lifts out through it, the frame's inner wall follows
-                // the panel's bottom; once that bottom is inside the bar band the
-                // wall erases the bar behind the clock, leaving an empty notch
-                // until the panel is destroyed. Hold the bridge at the bar's inner
-                // wall while closing so the bar never yields its centre to a
-                // surface that has already left. The extra area is the same
+                // is in flight in either direction its unbridged bottom sits
+                // inside the bar band (early growth on open, the lift out on
+                // close), and the frame's inner wall sinks to follow that
+                // bottom, erasing the bar behind the clock and leaving an
+                // empty notch pocket until the surface passes the wall or the
+                // panel is destroyed — the flash a fast hover on/off exposes.
+                // Hold the bridge at the bar's inner wall at all times so the
+                // bar never yields its centre to a surface that has not
+                // arrived yet or has already left. The extra area is the same
                 // colour as the bar, so it is invisible.
-                if (!panel.revealTarget && bar.horizontal && !bar.notched)
+                if (bar.horizontal && !bar.notched)
                     bottom = Math.max(bottom, panels.y);
                 return bottom > 0 ? bottom - y : 0;
             }
@@ -298,10 +301,10 @@ StyledWindow {
                 if (!bar.notched && !bar.horizontal)
                     return panel.height;
                 let bottom = panel.y + panels.y + panel.height;
-                // Same close-time bridge as dashBg: a unified bar must not sink
-                // its centre away behind the returning clock while the island
-                // lifts out.
-                if (!panel.revealTarget && bar.horizontal && !bar.notched)
+                // Same all-directions bridge as dashBg: a unified bar must not
+                // sink its centre away behind the returning clock while the
+                // island is still growing into or lifting out of the band.
+                if (bar.horizontal && !bar.notched)
                     bottom = Math.max(bottom, panels.y);
                 return bottom > 0 ? bottom - y : 0;
             }
