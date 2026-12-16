@@ -142,6 +142,11 @@ FocusScope {
             id: header
 
             Layout.fillWidth: true
+            // Entrance/exit travel: the date and clock drop in from above the
+            // surface with the rest of the top group.
+            transform: Translate {
+                y: -root.screenHeight * 0.75 * (1 - root.contentProgress)
+            }
             // Negative: the clock is pulled up into the blank leading above its
             // glyphs, so the date sits immediately above the numerals instead of
             // floating a font-height away.
@@ -164,11 +169,6 @@ FocusScope {
 
                 Layout.alignment: Qt.AlignHCenter
                 centerScale: root.clockScale
-                // Entrance/exit travel: the clock settles down from above the
-                // surface with the rest of the column.
-                transform: Translate {
-                    y: -root.screenHeight * 0.75 * (1 - root.contentProgress)
-                }
             }
         }
 
@@ -180,15 +180,20 @@ FocusScope {
             active: Players.active !== null
             visible: active
 
-            // Slides left while the lyrics panel is open, so the card and the
-            // panel together sit on the screen's centre line.
-            transform: Translate {
-                x: -root.lyricsShift
+            transform: [
+                Translate {
+                    x: -root.lyricsShift
 
-                Behavior on x {
-                    Anim { type: Anim.DefaultSpatial }
+                    Behavior on x {
+                        Anim { type: Anim.DefaultSpatial }
+                    }
+                },
+                // Entrance/exit travel: the media card drops in from above the
+                // surface alongside the date and clock.
+                Translate {
+                    y: -root.screenHeight * 0.75 * (1 - root.contentProgress)
                 }
-            }
+            ]
 
             sourceComponent: Media {
                 player: Players.active
@@ -211,6 +216,11 @@ FocusScope {
 
             Layout.fillWidth: true
             lock: root
+            // Entrance/exit travel: the avatar, name, password field and
+            // feedback rise in from below the surface as one group.
+            transform: Translate {
+                y: root.screenHeight * 0.75 * (1 - root.contentProgress)
+            }
         }
     }
 

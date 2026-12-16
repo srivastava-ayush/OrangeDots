@@ -43,9 +43,6 @@ ColumnLayout {
 
         Layout.alignment: Qt.AlignHCenter
         spacing: Tokens.spacing.medium
-        transform: Translate {
-            y: root.lock.screenHeight * 0.75 * (1 - root.lock.contentProgress)
-        }
 
         PasswordInput {
             id: passwordInput

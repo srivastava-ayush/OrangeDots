@@ -170,6 +170,22 @@ def apply_pandora(colours: dict[str, str], mode: str) -> None:
 def apply_spicetify(colours: dict[str, str], mode: str) -> None:
     template = gen_replace(colours, templates_dir / f"spicetify-{mode}.ini")
     atomic_write(config_dir / "spicetify/Themes/caelestia/color.ini", template)
+    if shutil.which("spicetify") is None:
+        return
+    # Make the generated palette the active Spicetify theme; otherwise the
+    # colours are written but Spotify keeps using whatever theme was selected.
+    subprocess.run(
+        ["spicetify", "config", "current_theme", "caelestia", "color_scheme", "caelestia"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+    subprocess.run(
+        ["spicetify", "apply"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
 
 
 @log_exception
@@ -182,6 +198,21 @@ def apply_fuzzel(colours: dict[str, str]) -> None:
 def apply_btop(colours: dict[str, str]) -> None:
     template = gen_replace(colours, templates_dir / "btop.theme", hash=True)
     atomic_write(config_dir / "btop/themes/caelestia.theme", template)
+
+    # Select the generated theme. btop stores the active theme name in
+    # btop.conf, so just dropping the theme file leaves it on "Default".
+    conf_path = config_dir / "btop/btop.conf"
+    if conf_path.is_file():
+        conf = conf_path.read_text()
+        updated, count = re.subn(
+            r'(?m)^(color_theme\s*=\s*).*$',
+            r'\1"caelestia"',
+            conf,
+        )
+        if count == 0:
+            updated = conf.rstrip("\n") + '\ncolor_theme = "caelestia"\n'
+        atomic_write(conf_path, updated)
+
     subprocess.run(["killall", "-USR2", "btop"], stderr=subprocess.DEVNULL)
 
 
@@ -198,25 +229,8 @@ def apply_htop(colours: dict[str, str]) -> None:
     subprocess.run(["killall", "-USR2", "htop"], stderr=subprocess.DEVNULL)
 
 
-def sync_papirus_colors(hex_color: str) -> None:
-    """Sync Papirus folder icon colors using hue/saturation analysis"""
-    try:
-        result = subprocess.run(["which", "papirus-folders"], capture_output=True, check=False)
-        if result.returncode != 0:
-            return
-    except Exception:
-        return
-
-    papirus_paths = [
-        Path("/usr/share/icons/Papirus"),
-        Path("/usr/share/icons/Papirus-Dark"),
-        Path.home() / ".local/share/icons/Papirus",
-        Path.home() / ".icons/Papirus",
-    ]
-
-    if not any(p.exists() for p in papirus_paths):
-        return
-
+def _papirus_color(hex_color: str) -> str:
+    """Map a hex palette colour to the nearest Papirus folder colour name."""
     r = int(hex_color[0:2], 16)
     g = int(hex_color[2:4], 16)
     b = int(hex_color[4:6], 16)
@@ -230,27 +244,86 @@ def sync_papirus_colors(hex_color: str) -> None:
     # Low saturation = grayscale
     if saturation < 20:
         if brightness < 85:
-            color = "black"
-        elif brightness < 170:
-            color = "grey"
-        else:
-            color = "white"
+            return "black"
+        if brightness < 170:
+            return "grey"
+        return "white"
     # Medium-low saturation with high brightness = pale variants
-    elif saturation < 60 and brightness > 180:
-        use_pale = True
-        color = _determine_hue_color(r, g, b, brightness, use_pale)
-    else:
-        color = _determine_hue_color(r, g, b, brightness, False)
+    if saturation < 60 and brightness > 180:
+        return _determine_hue_color(r, g, b, brightness, True)
+    return _determine_hue_color(r, g, b, brightness, False)
+
+
+def sync_papirus_colors(hex_color: str, base_theme: str) -> str | None:
+    """Build a user-local Papirus variant with the folders recoloured.
+
+    papirus-folders edits the system icon theme in place and therefore needs
+    root. Instead we create an overlay theme (e.g. Papirus-Dark-Caelestia)
+    in the user's icon directory that inherits the system theme and overrides
+    only the folder icons. No sudo or papirus-folders binary is required.
+    """
+    base_dir = _icon_theme_dir(base_theme)
+    if base_dir is None:
+        return None
+
+    color = _papirus_color(hex_color)
+    overlay_name = f"{base_theme}-Caelestia"
+    icons_root = data_dir / "icons"
+    overlay_dir = icons_root / overlay_name
+    tmp_dir = icons_root / f".{overlay_name}.tmp"
 
     try:
-        subprocess.Popen(
-            ["sudo", "-n", "papirus-folders", "-C", color, "-u"],
-            stderr=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            start_new_session=True,
-        )
+        if tmp_dir.exists():
+            shutil.rmtree(tmp_dir)
+
+        directories: list[tuple[str, int]] = []
+        for size in ("22x22", "24x24", "32x32", "48x48", "64x64"):
+            src_places = base_dir / size / "places"
+            if not src_places.is_dir():
+                continue
+            dest_places = tmp_dir / size / "places"
+            dest_places.mkdir(parents=True, exist_ok=True)
+            directories.append((f"{size}/places", int(size.split("x", 1)[0])))
+
+            color_token = f"-{color}"
+            for prefix in ("folder", "user"):
+                for src in src_places.glob(f"{prefix}{color_token}*.svg"):
+                    suffix = src.name[len(prefix) + len(color_token) :]
+                    if suffix != ".svg" and not suffix.startswith("-"):
+                        continue
+                    (dest_places / f"{prefix}{suffix}").symlink_to(src)
+
+        if not directories:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+            return None
+
+        index_lines = [
+            "[Icon Theme]",
+            f"Name={overlay_name}",
+            f"Comment={base_theme} with Caelestia folder colours",
+            f"Inherits={base_theme}",
+            "Example=folder",
+            "FollowsColorScheme=true",
+            f"Directories={','.join(d for d, _ in directories)}",
+            "",
+        ]
+        for directory, size_px in directories:
+            index_lines += [
+                f"[{directory}]",
+                f"Size={size_px}",
+                "Type=Fixed",
+                "Context=Places",
+                "",
+            ]
+        (tmp_dir / "index.theme").write_text("\n".join(index_lines))
+
+        if overlay_dir.exists():
+            shutil.rmtree(overlay_dir)
+        tmp_dir.rename(overlay_dir)
+        return overlay_name
     except Exception:
-        pass
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        return None
 
 
 def _determine_hue_color(r: int, g: int, b: int, brightness: int, use_pale: bool) -> str:
@@ -303,6 +376,30 @@ def _determine_hue_color(r: int, g: int, b: int, brightness: int, use_pale: bool
         return "grey"
 
 
+def _icon_theme_dir(name: str) -> Path | None:
+    for base in (Path.home() / ".icons", data_dir / "icons", Path("/usr/local/share/icons"), Path("/usr/share/icons")):
+        candidate = base / name
+        if (candidate / "index.theme").is_file():
+            return candidate
+    return None
+
+
+def _icon_theme_installed(name: str) -> bool:
+    return _icon_theme_dir(name) is not None
+
+
+def resolve_icon_theme(colours: dict[str, str], mode: str, configured: str | None = None) -> str | None:
+    """Pick the icon theme to use, creating the recoloured Papirus overlay."""
+    if configured is not None:
+        return configured
+    base = f"Papirus-{mode.capitalize()}"
+    if _icon_theme_installed(base):
+        return sync_papirus_colors(colours["primary"], base) or base
+    # Don't point apps at an icon theme that isn't installed; fall back to
+    # Adwaita (present with GTK) instead of leaving a dangling name.
+    return "Adwaita" if _icon_theme_installed("Adwaita") else None
+
+
 @log_exception
 def apply_gtk(colours: dict[str, str], mode: str, icon_theme: str | None = None) -> None:
     gtk_template = gen_replace(colours, templates_dir / "gtk.css", hash=True)
@@ -313,12 +410,11 @@ def apply_gtk(colours: dict[str, str], mode: str, icon_theme: str | None = None)
         atomic_write(gtk_config_dir / "gtk.css", gtk_template)
         atomic_write(gtk_config_dir / "thunar.css", thunar_template)
 
-    subprocess.run(["dconf", "write", "/org/gnome/desktop/interface/gtk-theme", "'adw-gtk3-dark'"])
+    gtk_theme = "adw-gtk3-dark" if mode == "dark" else "adw-gtk3"
+    subprocess.run(["dconf", "write", "/org/gnome/desktop/interface/gtk-theme", f"'{gtk_theme}'"])
     subprocess.run(["dconf", "write", "/org/gnome/desktop/interface/color-scheme", f"'prefer-{mode}'"])
-    gtk_icon_theme = icon_theme if icon_theme is not None else f"Papirus-{mode.capitalize()}"
-    subprocess.run(["dconf", "write", "/org/gnome/desktop/interface/icon-theme", f"'{gtk_icon_theme}'"])
-
-    sync_papirus_colors(colours["primary"])
+    if icon_theme is not None:
+        subprocess.run(["dconf", "write", "/org/gnome/desktop/interface/icon-theme", f"'{icon_theme}'"])
 
 
 @log_exception
@@ -440,7 +536,11 @@ def apply_colours(colours: dict[str, str], mode: str) -> None:
                 apply_nvtop(colours)
             if check("enableHtop"):
                 apply_htop(colours)
-            icon_theme = cfg.get(f"iconTheme{mode.capitalize()}") or cfg.get("iconTheme")
+            icon_theme = resolve_icon_theme(
+                colours,
+                mode,
+                cfg.get(f"iconTheme{mode.capitalize()}") or cfg.get("iconTheme"),
+            )
             if check("enableGtk"):
                 apply_gtk(colours, mode, icon_theme)
             if check("enableQt"):

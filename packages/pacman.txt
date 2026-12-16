@@ -33,6 +33,8 @@ grim
 slurp
 swappy
 matugen
+adw-gtk-theme
+papirus-icon-theme
 ttf-cascadia-code-nerd
 ttf-jetbrains-mono-nerd
 noto-fonts-emoji

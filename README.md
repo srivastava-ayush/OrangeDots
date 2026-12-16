@@ -186,6 +186,7 @@ sudo pacman -S --needed \
   networkmanager bluez bluez-utils upower \
   brightnessctl ddcutil fish curl jq libnotify \
   wl-clipboard cliphist playerctl grim slurp swappy matugen \
+  adw-gtk-theme papirus-icon-theme \
   ttf-cascadia-code-nerd ttf-jetbrains-mono-nerd noto-fonts-emoji
 ```
 
@@ -439,6 +440,8 @@ orangeos scheme set -n dynamic -m dark
 ```
 
 The generated scheme lives at `${XDG_STATE_HOME:-$HOME/.local/state}/caelestia/scheme.json`. If you use the bundled Hyprland palette too, keep `hypr/scheme/current.lua` consistent with it. Shell tint is only an overlay and doesn't rewrite that Lua palette.
+
+GTK apps read the generated `gtk.css` at startup, so Thunar keeps its old colours until you restart it (`thunar -q`, then open it again) or add `"postHook": "thunar -q"` under `"theme"` in `~/.config/caelestia/cli.json`. Folder icon colours use `adw-gtk-theme` + `papirus-icon-theme`: the CLI automatically writes a user-local variant (`Papirus-Dark-Caelestia` / `Papirus-Light-Caelestia`) under `~/.local/share/icons` and selects it, so no `papirus-folders` package or sudoers rule is needed.
 
 ### Step 9 · Autostart and shortcuts (your own Hyprland config)
 
