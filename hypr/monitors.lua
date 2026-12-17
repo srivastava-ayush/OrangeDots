@@ -7,11 +7,3 @@ hl.monitor({
     scale = 1.0,
     vrr = 0
 })
-hl.monitor({
-    output = "OpenDisplay-1655",
-    mode = "2048x1536@30.0",
-    position = "5000x312",
-    scale = 2.0,
-    vrr = 0,
-    transform = 5
-})
