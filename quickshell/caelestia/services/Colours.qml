@@ -33,7 +33,7 @@ Singleton {
     // Derive the shell-only palette without rewriting scheme.json, the Hyprland
     // palette, or wallpaper previews. Both opaque and transparent widgets share it.
     Instantiator {
-        model: Object.keys(root.current).filter(key => /^(m3|term[0-9])/.test(key) && !key.endsWith("Changed"))
+        model: Object.keys(root.current).filter(key => /^m3/.test(key) && !key.endsWith("Changed"))
 
         delegate: Binding {
             required property string modelData
@@ -325,21 +325,5 @@ Singleton {
         property color m3tertiaryFixedDim: "#f0bc95"
         property color m3onTertiaryFixed: "#2f1500"
         property color m3onTertiaryFixedVariant: "#623f21"
-        property color term0: "#353434"
-        property color term1: "#ff4c8a"
-        property color term2: "#ffbbb7"
-        property color term3: "#ffdedf"
-        property color term4: "#b3a2d5"
-        property color term5: "#e98fb0"
-        property color term6: "#ffba93"
-        property color term7: "#eed1d2"
-        property color term8: "#b39e9e"
-        property color term9: "#ff80a3"
-        property color term10: "#ffd3d0"
-        property color term11: "#fff1f0"
-        property color term12: "#dcbc93"
-        property color term13: "#f9a8c2"
-        property color term14: "#ffd1c0"
-        property color term15: "#ffffff"
     }
 }

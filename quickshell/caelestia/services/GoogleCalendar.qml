@@ -29,7 +29,6 @@ Singleton {
 
     readonly property bool urlConfigured: _url.length > 0
     readonly property bool saving: credentialProc.running
-    readonly property bool fetching: fetchProc.running
     readonly property string setupHint: qsTr("Add your secret iCal URL in Nexus → Panels → Sidebar → Modules → Calendar & notes.")
     property string settingsError: ""
     property string settingsMessage: ""

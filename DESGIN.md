@@ -407,7 +407,7 @@ These are bespoke on purpose, not drift:
 |---|---|
 | `modules/switcher/SwitcherWindow.qml`, Alt+Tab pinned to 140 ms `Anim.StandardDecel` | The window switcher must feel immediate; it keeps its own fast duration instead of the spatial token's length. |
 | `modules/settings/common/AnimatedLogo.qml` | One-shot brand intro with an explicit storyboard (spin, settle steps, `OutBack` overshoot, staggered stars). |
-| `components/widgets/CoverArt.qml` rotation, `modules/desktop/MediaIslandEq.qml`, `components/controls/LoadingIndicator.qml`, `components/controls/CircularProgress.qml`, `modules/dashboard/media/ClickWheel.qml` | Functional loops: record rotation, audio visualiser, indeterminate progress, 33⅓ RPM platter. The duration *is* the behaviour. |
+| `components/widgets/CoverArt.qml` rotation, `modules/desktop/MediaIslandEq.qml`, `components/controls/LoadingIndicator.qml`, `components/controls/CircularProgress.qml` | Functional loops: record rotation, audio visualiser, indeterminate progress. The duration *is* the behaviour. |
 | `components/controls/TextFieldBase.qml` | Caret travel uses `Anim.FastSpatial` with the 150 ms effects duration so it keeps up with typing instead of taking the spatial token's 300 ms. |
 | `modules/taskbar/popouts/TrayMenu.qml`, `component NoAnim` with `duration: 0` | Explicitly disables a stacking transition; zero is the intent. |
 | `modules/sessionmenu/SessionMenuContent.qml` | Buttons cascade on a factored stagger and pop with `BouncySpatial` (~3%); entrance/exit still use named standard types. The bounce is the one intentional UI flourish. |
@@ -415,7 +415,7 @@ These are bespoke on purpose, not drift:
 
 ### Remaining drift
 
-A scan of all 324 QML files found ~609 animation objects: 415 `Anim`, 36
+A scan of all 318 QML files found ~609 animation objects: 415 `Anim`, 36
 `CAnim`, 36 `SpringAnim`, 5 `AnchorAnim`, 40 `NumberAnimation`, 47
 `SequentialAnimation`, 26 `ParallelAnimation`, one `PropertyAnimation`, and one
 each of the raw `SpringAnimation`/`ColorAnimation`/`AnchorAnimation` wrappers.
@@ -424,10 +424,10 @@ not literally 100% uniform**:
 
 - **53 numeric `duration:` literals in 9 files.** Of these, 34 are the
   `AnimatedLogo` storyboard and 9 are `KbLayout`'s 70/100/140/160/180/220 ms
-  steps. The other ten are functional or intentional: the four
+  steps. The remaining functional or intentional cases are the four
   `MediaIslandEq` visualiser staggers, `CoverArt` rotation,
-  `LoadingIndicator`, `CircularProgress`, the `ClickWheel` platter,
-  `SwitcherWindow` (Alt+Tab, deliberately fast) and `TrayMenu`'s `duration: 0`.
+  `LoadingIndicator`, `CircularProgress`, `SwitcherWindow` (Alt+Tab,
+  deliberately fast) and `TrayMenu`'s `duration: 0`.
 - **46 `Easing.*` references in 12 files.** Thirty are inside `AnimatedLogo` and
   four are the `MediaIslandEq` keyframes; the rest are the bespoke interaction
   curves listed under exceptions.
@@ -574,11 +574,8 @@ declared `ayu*` curve points and every leaf setting directly.
 
 ## Verification note
 
-Earlier audit notes (`AUDIT.md`, `REPORT.md`) claim the active config defines
-`MacOpen`/`MacClose` curves and that a test expects `ShellPanel` curves. Both
-statements are stale: `hypr/modules/animations.lua` defines only the `ayu*`
-family — `ayuOpen`, `ayuClose`, `ayuMove`, `ayuLinear` — and there is no
-`Mac*` curve in the compositor at all. The macOS curve family lives in the
-shell's C++ tokens (`Tokens.anim`), not in Hyprland. The tests assert the
-lower-case `ayu*` names and the exact leaf values listed above, so this document
-follows the current source.
+`hypr/modules/animations.lua` defines only the `ayu*` family — `ayuOpen`,
+`ayuClose`, `ayuMove`, `ayuLinear`. The macOS curve family lives in the shell's
+C++ tokens (`Tokens.anim`), not in Hyprland. The tests assert the lower-case
+`ayu*` names and the exact leaf values listed above, so this document follows
+the current source.

@@ -88,10 +88,6 @@ Singleton {
         dispatch(usingLua ? 'hl.dsp.workspace.toggle_special("misc")' : "togglespecialworkspace misc");
     }
 
-    function monitorNames(): list<string> {
-        return monitors.values.map(e => e.name);
-    }
-
     function monitorFor(screen: ShellScreen): HyprlandMonitor {
         return Hyprland.monitorFor(screen);
     }

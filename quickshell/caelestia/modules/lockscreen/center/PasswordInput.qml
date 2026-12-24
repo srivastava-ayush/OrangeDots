@@ -33,10 +33,6 @@ FocusScope {
             field.forceActiveFocus(Qt.OtherFocusReason);
     }
 
-    function deactivateInput(): void {
-        field.focus = false;
-    }
-
     function submitPassword(): void {
         if (!lock.unlocking && (editable || (field.length === 0 && lock.pam.howdy.canAttempt)))
             lock.pam.submitPassword(field.text);

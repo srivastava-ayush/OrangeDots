@@ -15,14 +15,15 @@ return function(settings)
 
     hl.config({
         scrolling = {
-            fullscreen_on_one_column = true,
+            fullscreen_on_one_column = false, 
+            column_width             = 0.5,
             explicit_column_widths   = "0.33,0.5,0.67,1",
-            -- Center the focused column instead of just fitting it on screen.
-            focus_fit_method         = 1, 
-
-            -- Require full visibility before soft focus (hover) moves the tape,
-            -- so hovering a visible window doesn't trigger recentering.
+            direction                = "right",
+            focus_fit_method         = 1,
+            follow_focus             = 1,
             follow_min_visible       = 1.0,
+            wrap_focus               = true,
+            wrap_swapcol             = true,
         },
     })
 

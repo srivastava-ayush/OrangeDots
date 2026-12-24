@@ -16,7 +16,6 @@ Item {
     required property var occupied
     required property int groupOffset
 
-    readonly property bool isWorkspace: true
     readonly property bool isActive: activeWsId === ws
     readonly property bool isOccupied: occupied[ws] ?? false
 

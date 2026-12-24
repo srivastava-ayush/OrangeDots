@@ -131,14 +131,12 @@ These are intentionally not automated yet:
 | 🧱 **Taskbar** | Left or top orientation. Three styles: **Unified** (default), **Three notches**, **Center notch**. |
 | 🔔 **Notifications** | Bell in the status group with a hover popout. Banners are kept separate from history. |
 | 🎨 **Theming** | Material 3 colours from your wallpaper, adjustable transparency and tint. **VOID** preset = pure black, **DEFAULT** = frosted glass. |
-| 📊 **Dashboard** | Weather, recording controls, utility cards, performance info, phone integration, Calendar tab with notes and optional Google Calendar (iCal). |
+| 📊 **Dashboard** | Weather, recording controls, quick-control cards, performance info, phone integration, with optional Google Calendar (iCal) in the sidebar. |
 | 🎥 **Screen recording** | Native resolution, `ultra` preset, no downscaling. Quality, codec, fps and cursor are configurable. |
 | ⚙️ **Nexus** | One in-shell settings overlay for everything above. |
 | 🪟 **Hyprland dotfiles** | Optional Lua config with scratchpads, gestures and overview-plugin integration. |
 
 Also included: launcher, lock screen, media controls and system tray.
-
-📖 Full inventory: [docs/FEATURES.md](docs/FEATURES.md)
 
 ---
 
@@ -748,7 +746,7 @@ node --test quickshell/caelestia/tests/weather.test.cjs
 | `quickshell/caelestia/plugin/` | Native QML modules (rebuild when native code changes) |
 | `quickshell/caelestia/assets/` | Fallback wallpaper, Google Sans Flex, PAM files, helper assets |
 | `quickshell/caelestia/tests/` | Integration and weather tests |
-| `docs/FEATURES.md`, `docs/STRUCTURE.md` | Feature inventory, module map, compatibility rules |
+| `docs/STRUCTURE.md` | Module map and compatibility rules |
 
 ---
 

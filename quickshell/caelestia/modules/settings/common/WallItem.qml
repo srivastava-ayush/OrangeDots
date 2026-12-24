@@ -14,7 +14,6 @@ Item {
     property alias source: img.source
     property alias text: label.text
     property alias radius: imgWrapper.radius
-    property alias imgHeight: imgWrapper.implicitHeight
     property bool fillLabel: true
 
     signal clicked

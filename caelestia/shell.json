@@ -46,10 +46,6 @@
             {
                 "enabled": true,
                 "id": "statusIcons"
-            },
-            {
-                "enabled": true,
-                "id": "power"
             }
         ],
         "persistent": false,
