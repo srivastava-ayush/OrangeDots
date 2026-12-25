@@ -1,4 +1,3 @@
-clipboard
 emoji
 install
 record

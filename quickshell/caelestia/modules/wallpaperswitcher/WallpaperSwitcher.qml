@@ -30,6 +30,7 @@ Scope {
             screenState.dashboard = false;
             screenState.session = false;
             screenState.emoji = false;
+            screenState.clipboard = false;
         }
 
         targetScreen = screenState?.modelData ?? Quickshell.screens[0];

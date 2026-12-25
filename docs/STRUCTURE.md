@@ -20,6 +20,7 @@
 | Window composition / edge hover / focus / input regions | `quickshell/caelestia/modules/desktop/` |
 | Nexus settings pages | `quickshell/caelestia/modules/settings/` |
 | Emoji/glyph picker (copies on select) | `quickshell/caelestia/modules/emoji/` |
+| Clipboard history picker (pastes on select) | `quickshell/caelestia/modules/clipboard/` |
 | Password / media lock layers / session lock / wake recovery | `quickshell/caelestia/modules/lockscreen/` |
 | New-notification banners vs history shade | `quickshell/caelestia/modules/notifications/banners/` vs `notifications/shade/` |
 | Shared UI widgets | `quickshell/caelestia/components/` |

@@ -1,5 +1,4 @@
 import json
-import subprocess
 from argparse import Namespace
 from urllib.request import urlopen
 
@@ -13,13 +12,7 @@ class Command:
         self.args = args
 
     def run(self) -> None:
-        if self.args.picker:
-            emojis = (cli_data_dir / "emojis.txt").read_text()
-            chosen = subprocess.check_output(
-                ["fuzzel", "--dmenu", "--placeholder=Type to search emojis"], input=emojis, text=True
-            )
-            subprocess.run(["wl-copy"], input=chosen.split()[0], text=True)
-        elif self.args.fetch:
+        if self.args.fetch:
             self.fetch_emojis()
         else:
             print((cli_data_dir / "emojis.txt").read_text(), end="")

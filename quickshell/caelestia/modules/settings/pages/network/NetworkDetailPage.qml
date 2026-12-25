@@ -42,7 +42,6 @@ PageBase {
             if (!cfg)
                 return;
             root.ipMethod = cfg.method; // "auto" | "auto-dns" | "manual"
-            methodSelect.active = cfg.method === "manual" ? manualItem : (cfg.method === "auto-dns" ? autoDnsItem : autoItem);
             addressField.text = cfg.address;
             gatewayField.text = cfg.gateway;
             dnsField.text = cfg.dns;
@@ -270,6 +269,7 @@ PageBase {
             label: qsTr("IP assignment")
             fallbackText: qsTr("Automatic (DHCP)")
             fallbackIcon: "lan"
+            active: root.ipMethod === "manual" ? manualItem : (root.ipMethod === "auto-dns" ? autoDnsItem : autoItem)
 
             onSelected: item => root.ipMethod = item === manualItem ? "manual" : (item === autoDnsItem ? "auto-dns" : "auto")
 

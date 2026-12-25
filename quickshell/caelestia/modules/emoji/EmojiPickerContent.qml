@@ -63,7 +63,7 @@ Item {
         root.loading = false;
     }
 
-    // Same dataset as the CLI picker, so `orangeos emoji -f` refreshes both.
+    // Same dataset as `orangeos emoji`, so `orangeos emoji -f` refreshes it.
     Process {
         id: data
 

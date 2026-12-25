@@ -140,6 +140,14 @@ CustomMouseArea {
                 return;
             }
         }
+        if (screenState.clipboard) {
+            const panel = panels.clipboardPicker;
+            const point = panel.mapFromItem(root, event.x, event.y);
+            if (point.x < 0 || point.y < 0 || point.x > panel.width || point.y > panel.height) {
+                screenState.clipboard = false;
+                return;
+            }
+        }
         if (screenState.session) {
             const panel = panels.session;
             const point = panel.mapFromItem(root, event.x, event.y);

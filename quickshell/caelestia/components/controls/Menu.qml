@@ -202,8 +202,10 @@ MouseArea {
                             color: item.active ? Colours.palette.m3onTertiaryContainer : Colours.palette.m3onSurface
                             disabled: !root.expanded
                             onClicked: {
+                                // The selected item is owned by the caller's binding;
+                                // assigning root.active here would break that binding
+                                // and leave the trigger showing a stale label.
                                 root.itemSelected(item.modelData);
-                                root.active = item.modelData;
                                 item.modelData.clicked();
                                 root.expanded = false;
                             }

@@ -1,7 +1,7 @@
 set -l seen '__fish_seen_subcommand_from'
 set -l has_opt '__fish_contains_opt'
 
-set -l commands shell toggle scheme screenshot record clipboard emoji wallpaper resizer install update
+set -l commands shell toggle scheme screenshot record emoji wallpaper resizer install update
 set -l not_seen "not $seen $commands"
 
 # Disable file completions
@@ -16,7 +16,6 @@ complete -c orangeos -n $not_seen -a 'toggle' -d 'Toggle a special workspace'
 complete -c orangeos -n $not_seen -a 'scheme' -d 'Manage the colour scheme'
 complete -c orangeos -n $not_seen -a 'screenshot' -d 'Take a screenshot'
 complete -c orangeos -n $not_seen -a 'record' -d 'Start a screen recording'
-complete -c orangeos -n $not_seen -a 'clipboard' -d 'Open clipboard history'
 complete -c orangeos -n $not_seen -a 'emoji' -d 'Emoji/glyph utilities'
 complete -c orangeos -n $not_seen -a 'wallpaper' -d 'Manage the wallpaper'
 complete -c orangeos -n $not_seen -a 'resizer' -d 'Window resizer'
@@ -110,9 +109,6 @@ complete -c orangeos -n "$seen record" -s 'r' -l 'region' -d 'Capture region'
 complete -c orangeos -n "$seen record" -s 's' -l 'sound' -d 'Capture sound'
 complete -c orangeos -n "$seen record" -s 'c' -l 'clipboard' -d 'Copy recording path to clipboard'
 
-# Clipboard
-complete -c orangeos -n "$seen clipboard" -s 'd' -l 'delete' -d 'Delete from cliboard history'
-
 # Wallpaper
 complete -c orangeos -n "$seen wallpaper" -s 'p' -l 'print' -d 'Print the scheme for a wallpaper' -rF
 complete -c orangeos -n "$seen wallpaper" -s 'r' -l 'random' -d 'Switch to a random wallpaper' -rF
@@ -122,7 +118,6 @@ complete -c orangeos -n "$seen wallpaper" -s 't' -l 'threshold' -d 'The threshol
 complete -c orangeos -n "$seen wallpaper" -s 'N' -l 'no-smart' -d 'Disable smart mode switching'
 
 # Emoji
-complete -c orangeos -n "$seen emoji" -s 'p' -l 'picker' -d 'Open emoji/glyph picker'
 complete -c orangeos -n "$seen emoji" -s 'f' -l 'fetch' -d 'Fetch emoji/glyph data from remote'
 
 # Resizer

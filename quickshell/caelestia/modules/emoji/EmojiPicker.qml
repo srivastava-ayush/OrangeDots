@@ -7,8 +7,8 @@ import qs.components
 import qs.services
 
 // Material 3 emoji/glyph picker, sharing the shell's surface, typography and
-// motion instead of the old fuzzel dmenu. Selecting an emoji copies it and
-// pastes it back into the window that had focus.
+// motion. Selecting an emoji copies it and pastes it back into the window
+// that had focus.
 Item {
     id: root
 

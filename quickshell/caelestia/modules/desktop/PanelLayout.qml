@@ -11,6 +11,7 @@ import qs.modules.notifications.banners as Notifications
 import qs.modules.onscreendisplay as Osd
 import qs.modules.sessionmenu as Session
 import qs.modules.emoji as Emoji
+import qs.modules.clipboard as Clipboard
 import qs.modules.taskbar.popouts as BarPopouts
 
 Item {
@@ -28,6 +29,7 @@ Item {
     readonly property alias session: session
     readonly property alias sessionWrapper: sessionWrapper
     readonly property alias emojiPicker: emojiPicker
+    readonly property alias clipboardPicker: clipboardPicker
     readonly property alias launcher: launcher
     readonly property alias ai: ai
     readonly property alias sidebar: ai
@@ -199,6 +201,13 @@ Item {
     // Sits above the drawers but below the detached popout overlay.
     Emoji.EmojiPicker {
         id: emojiPicker
+
+        screenState: root.screenState
+        anchors.centerIn: parent
+    }
+
+    Clipboard.ClipboardPicker {
+        id: clipboardPicker
 
         screenState: root.screenState
         anchors.centerIn: parent

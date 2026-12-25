@@ -13,8 +13,8 @@ import qs.modules.settings.common
 PageBase {
     id: root
 
-    // Security model: index 0 = none, 1 = WPA/WPA2/WPA3 personal.
-    readonly property bool secured: securitySelect.active !== noneItem
+    // Security model: index 0 = WPA/WPA2/WPA3 personal, 1 = none.
+    property bool secured: true
     property bool connecting: false
     property bool failed: false
     property bool success: false
@@ -112,9 +112,13 @@ PageBase {
             label: qsTr("Security")
             fallbackText: qsTr("WPA/WPA2/WPA3 Personal")
             fallbackIcon: "lock"
+            active: root.secured ? wpaItem : noneItem
+            onSelected: item => root.secured = item !== noneItem
 
             menuItems: [
                 MenuItem {
+                    id: wpaItem
+
                     icon: "lock"
                     text: qsTr("WPA/WPA2/WPA3 Personal")
                 },

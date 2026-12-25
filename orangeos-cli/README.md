@@ -22,7 +22,6 @@ The main control script for the Orange OS dotfiles.
 - [`gpu-screen-recorder`](https://git.dec05eba.com/gpu-screen-recorder/about) - screen recording
 - `glib2` - closing notifications
 - [`cliphist`](https://github.com/sentriz/cliphist) - clipboard history
-- [`fuzzel`](https://codeberg.org/dnkl/fuzzel) - clipboard history/emoji picker
 - [`ffmpeg`](https://ffmpeg.org) - video wallpaper detection and colour generation
 
 </details>
@@ -123,7 +122,6 @@ subcommands:
     scheme       manage the colour scheme
     screenshot   take a screenshot
     record       start a screen recording
-    clipboard    open clipboard history
     emoji        emoji/glyph utilities
     wallpaper    manage the wallpaper
     resizer      window resizer daemon
@@ -172,7 +170,6 @@ All configuration options are in `~/.config/caelestia/cli.json`.
         "enableDiscord": true,
         "enableSpicetify": true,
         "enablePandora": true,
-        "enableFuzzel": true,
         "enableBtop": true,
         "enableNvtop": true,
         "enableHtop": true,

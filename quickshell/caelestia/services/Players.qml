@@ -12,9 +12,42 @@ import qs.components.misc
 Singleton {
     id: root
 
-    readonly property list<MprisPlayer> list: Mpris.players.values
+    // playerctld is a proxy that re-exports whichever player is active, often
+    // with a stale identity. Showing it makes every source appear twice and can
+    // redirect controls to the wrong player.
+    readonly property list<MprisPlayer> list: Mpris.players.values.filter(p => !isProxyPlayer(p))
     readonly property MprisPlayer active: selectActive()
     property alias manualActive: props.manualActive
+
+    // Resolved friendly names for players that only expose a generic browser
+    // identity (e.g. "chromium" from a Chromium-based browser's MPRIS bus name).
+    property var resolvedIdentities: ({})
+
+    function isProxyPlayer(player: MprisPlayer): bool {
+        if (!player)
+            return true;
+        const bus = player.dbusName ?? "";
+        if (bus === "org.mpris.MediaPlayer2.playerctld" || bus.startsWith("org.mpris.MediaPlayer2.playerctld."))
+            return true;
+        return (player.identity ?? "").toLowerCase() === "playerctld";
+    }
+
+    function isGenericIdentity(identity): bool {
+        const normalized = (identity ?? "").trim().toLowerCase();
+        return normalized === "" || normalized === "chromium" || normalized === "chrome" || normalized === "google-chrome";
+    }
+
+    function rememberResolvedIdentity(busName: string, processName: string): void {
+        const name = (processName ?? "").trim();
+        if (!busName || !name)
+            return;
+        const pretty = name.charAt(0).toUpperCase() + name.slice(1);
+        if (resolvedIdentities[busName] === pretty)
+            return;
+        const next = Object.assign({}, resolvedIdentities);
+        next[busName] = pretty;
+        resolvedIdentities = next;
+    }
 
     function selectActive(): MprisPlayer {
         // Explicit selections and the last playback source stay selected on pause.
@@ -46,14 +79,64 @@ Singleton {
         }
     }
 
+    // Chromium-family browsers expose org.mpris.MediaPlayer2.chromium.instance<pid>
+    // and some report a generic "chromium"/"chrome" identity. Resolve the actual
+    // process name (e.g. Helium) once per such player instead of labelling the
+    // source as a browser that may not even be installed.
+    Instantiator {
+        model: root.list
+
+        delegate: QtObject {
+            id: identityResolver
+
+            required property MprisPlayer modelData
+
+            readonly property bool generic: root.isGenericIdentity(modelData.identity)
+            readonly property string pid: {
+                const match = /\.instance(\d+)$/.exec(modelData.dbusName ?? "");
+                return match ? match[1] : "";
+            }
+            readonly property bool needsResolve: generic && pid.length > 0
+            property bool resolveStarted: false
+
+            function maybeResolve(): void {
+                if (!needsResolve || resolveStarted)
+                    return;
+                resolveStarted = true;
+                resolveProc.running = true;
+            }
+
+            Component.onCompleted: maybeResolve()
+            onNeedsResolveChanged: maybeResolve()
+
+            property Process resolveProc: Process {
+                command: ["cat", `/proc/${identityResolver.pid}/comm`]
+
+                stdout: StdioCollector {
+                    onStreamFinished: {
+                        const name = text.trim();
+                        if (name && identityResolver.modelData)
+                            root.rememberResolvedIdentity(identityResolver.modelData.dbusName, name);
+                    }
+                }
+            }
+        }
+    }
+
     // Dedup key for progressive metadata (e.g. mpv-mpris/yt-dlp player fills title then artist later).
     property string lastNowPlayingKey: ""
 
     function getIdentity(player: MprisPlayer): string {
         if (!player)
             return "";
-        const alias = GlobalConfig.services.playerAliases.find(a => a.from === player.identity);
-        return alias?.to ?? player.identity;
+
+        let identity = (player.identity ?? "").trim();
+        if (isGenericIdentity(identity))
+            identity = resolvedIdentities[player.dbusName] ?? identity;
+
+        const aliases = GlobalConfig.services.playerAliases ?? [];
+        const alias = aliases.find(a => a?.from && (a.from === identity || a.from === player.identity || a.from === player.desktopEntry));
+        return alias?.to ?? (identity || player.desktopEntry || "");
     }
 
     function getArtUrl(player: MprisPlayer): string {

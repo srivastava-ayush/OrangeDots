@@ -213,7 +213,9 @@ return function(settings)
     hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("orangeos shell wallpapers pick"))
 
     -- Clipboard / emoji
-    hl.bind("CTRL + ALT + V",         hl.dsp.exec_cmd("orangeos clipboard"))
+    -- In-shell Material clipboard history; selecting an entry copies it to the
+    -- clipboard and pastes it into the previously focused window.
+    hl.bind("CTRL + ALT + V",         hl.dsp.global("caelestia:clipboard"))
     hl.bind("CTRL + ALT + SHIFT + V", hl.dsp.exec_cmd("cliphist wipe"))
     -- In-shell Material emoji picker; selecting an emoji copies it to the
     -- clipboard and types it into the previously focused window.

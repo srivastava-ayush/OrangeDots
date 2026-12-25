@@ -238,7 +238,7 @@ ln -sf ~/.local/share/orangeos/venv/bin/orangeos ~/.local/bin/orangeos
 
 Avoid `pip install --user ./orangeos-cli`: on current Arch it fails unless you pass `--break-system-packages`, which is not recommended.
 
-It provides the `orangeos` command for wallpaper, schemes, recording, emoji, clipboard and shell control.
+It provides the `orangeos` command for wallpaper, schemes, recording, emoji and shell control.
 
 ### Step 3 · Clone, back up and link the shell
 

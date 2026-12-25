@@ -10,7 +10,6 @@
   xdg-utils,
   dart-sass,
   grim,
-  fuzzel,
   gpu-screen-recorder,
   ffmpeg,
   dconf,
@@ -46,7 +45,6 @@ python3.pkgs.buildPythonApplication {
       xdg-utils
       dart-sass
       grim
-      fuzzel
       gpu-screen-recorder
       ffmpeg
       dconf

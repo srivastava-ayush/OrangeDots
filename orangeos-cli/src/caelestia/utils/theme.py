@@ -189,12 +189,6 @@ def apply_spicetify(colours: dict[str, str], mode: str) -> None:
 
 
 @log_exception
-def apply_fuzzel(colours: dict[str, str]) -> None:
-    template = gen_replace(colours, templates_dir / "fuzzel.ini")
-    atomic_write(config_dir / "fuzzel/fuzzel.ini", template)
-
-
-@log_exception
 def apply_btop(colours: dict[str, str]) -> None:
     template = gen_replace(colours, templates_dir / "btop.theme", hash=True)
     atomic_write(config_dir / "btop/themes/caelestia.theme", template)
@@ -528,8 +522,6 @@ def apply_colours(colours: dict[str, str], mode: str) -> None:
                 apply_spicetify(colours, mode)
             if check("enablePandora"):
                 apply_pandora(colours, mode)
-            if check("enableFuzzel"):
-                apply_fuzzel(colours)
             if check("enableBtop"):
                 apply_btop(colours)
             if check("enableNvtop"):

@@ -13,6 +13,8 @@ PersistentProperties {
     property bool leftSidebar
     // In-shell Material emoji picker (selection copies to the clipboard).
     property bool emoji
+    // In-shell Material clipboard history picker (selection pastes into focus).
+    property bool clipboard
 
     // Notification shade (taskbar bell popout; also exposed through drawer IPC)
     property bool notifShade
