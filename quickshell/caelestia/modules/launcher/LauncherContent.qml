@@ -14,9 +14,20 @@ Item {
     required property ScreenState screenState
     required property var panels
     required property real maxHeight
+    // The wrapper's reversible content stage. Nested elements take delayed
+    // slices of it, so the cascade reverses on close without a separate
+    // timeline or a jump when the spring is retargeted mid-flight.
+    required property real revealStage
 
     readonly property int padding: Tokens.padding.large
     readonly property int rounding: Tokens.rounding.extraLarge
+
+    readonly property real staggerSpan: 0.6
+    function nestedStage(order: int, steps: int): real {
+        const last = Math.max(1, steps);
+        const delay = Math.min(Math.max(order, 0), last) / last * staggerSpan;
+        return Math.min(1, Math.max(0, (root.revealStage - delay) / (1 - staggerSpan)));
+    }
 
     implicitWidth: listWrapper.width + padding * 2
     implicitHeight: search.height + listWrapper.height + padding + search.anchors.bottomMargin
@@ -30,6 +41,12 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: search.top
         anchors.bottomMargin: root.padding
+
+        // The results trail the search field on open and clear first on close.
+        opacity: root.nestedStage(1, 1)
+        transform: Translate {
+            y: (1 - root.nestedStage(1, 1)) * 8
+        }
 
         ContentList {
             id: list
@@ -54,6 +71,12 @@ Item {
         anchors.bottom: parent.bottom
         anchors.margins: root.padding
         anchors.bottomMargin: CUtils.clamp(root.padding - Config.border.thickness, 0, root.padding)
+
+        // The search field leads the cascade, matching the dashboard's tabs.
+        opacity: root.nestedStage(0, 1)
+        transform: Translate {
+            y: (1 - root.nestedStage(0, 1)) * 8
+        }
 
         topPadding: Math.round((Tokens.padding.medium + Tokens.padding.large) / 2)
         bottomPadding: Math.round((Tokens.padding.medium + Tokens.padding.large) / 2)

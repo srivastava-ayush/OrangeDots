@@ -316,9 +316,10 @@ StyledWindow {
             id: launcherBg
 
             panel: panels.launcher
-            // The launcher owns the liquid curve so its background and content
-            // stay on the same reversible spring instead of separate timelines.
-            deformAmount: panel.liquidDeform
+            // Match the dashboard's pill-to-card surface: the shared edge uses
+            // the live morph radius and softens only while the spring runs.
+            radius: panel.surfaceRadius
+            deformAmount: 0.1 + Math.sin(panel.visualProgress * Math.PI) * 0.14
         }
 
         PanelBg {
