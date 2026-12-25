@@ -122,8 +122,12 @@ Item {
         anchors.bottom: parent.bottom
 
         readonly property int cellSize: 48
+        // Spread the columns across the full grid width instead of leaving a
+        // trailing empty strip on the right when the width is not a multiple
+        // of the fixed cell size.
+        readonly property int columnCount: Math.max(1, Math.floor(Math.max(width, cellSize) / cellSize))
 
-        cellWidth: cellSize
+        cellWidth: width > 0 ? width / columnCount : cellSize
         cellHeight: cellSize
         // Keep re-created rows cheap while scrolling through the full set.
         cacheBuffer: cellSize * 6
@@ -145,8 +149,8 @@ Item {
             required property var modelData
             required property int index
 
-            width: grid.cellSize
-            height: grid.cellSize
+            width: grid.cellWidth
+            height: grid.cellHeight
 
             StyledRect {
                 anchors.fill: parent
