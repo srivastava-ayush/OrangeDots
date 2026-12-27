@@ -325,7 +325,11 @@ StyledWindow {
         PanelBg {
             objectName: "sidebarBackground"
             panel: panels.sidebar
-            deformAmount: 0.1
+            radius: panel.surfaceRadius
+            // This surface is pinned to the screen edges. Velocity deformation
+            // compresses it vertically during the horizontal width reveal,
+            // lifting its bottom edge and exposing a gap at the bottom.
+            deformAmount: 0
             // Join the same liquid shell surface all the way to the top edge,
             // including the taskbar inset and any clearance for attached popouts.
             // Follow the panel horizontally so the bridge slides away with it.
@@ -337,7 +341,10 @@ StyledWindow {
         PanelBg {
             objectName: "leftSidebarBackground"
             panel: panels.leftSidebar
-            deformAmount: 0.1
+            radius: panel.surfaceRadius
+            // Same as the right sidebar: keep the edge-pinned surface stable
+            // vertically while its width reveals horizontally.
+            deformAmount: 0
             y: -root.borderRounding
             implicitWidth: panel.visible ? panel.width : 0
             implicitHeight: panel.visible ? Math.max(0, panel.y + panels.y + panel.height - y) : 0
