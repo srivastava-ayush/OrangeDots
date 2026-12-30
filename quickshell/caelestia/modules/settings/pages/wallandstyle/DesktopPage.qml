@@ -26,8 +26,18 @@ PageBase {
         }
 
         WidgetRow {
-            objectName: "desktopVisualiserWidgetRow"
+            objectName: "desktopClockWidgetRow"
             first: true
+            icon: "schedule"
+            text: qsTr("Clock")
+            subtext: qsTr("Large Material 3 clock and date")
+            checked: Config.background.desktopClock.enabled
+            onToggled: checked => GlobalConfig.background.desktopClock.enabled = checked
+            onNavigate: root.nState.openSubPage(6) // Desktop clock page
+        }
+
+        WidgetRow {
+            objectName: "desktopVisualiserWidgetRow"
             icon: "graphic_eq"
             text: qsTr("Audio visualiser")
             subtext: qsTr("Draw music bars over the wallpaper")
@@ -37,14 +47,86 @@ PageBase {
         }
 
         WidgetRow {
-            objectName: "desktopClockWidgetRow"
+            objectName: "desktopWeatherWidgetRow"
+            icon: "partly_cloudy_day"
+            text: qsTr("Weather")
+            subtext: qsTr("Current conditions and today's forecast")
+            checked: DesktopWidgets.weatherEnabled
+            onToggled: checked => DesktopWidgets.weatherEnabled = checked
+            onNavigate: root.nState.openSubPage(8) // Weather widget page
+        }
+
+        WidgetRow {
+            objectName: "desktopMediaWidgetRow"
+            icon: "music_note"
+            text: qsTr("Now playing")
+            subtext: qsTr("Album art, track info and playback progress")
+            checked: DesktopWidgets.mediaEnabled
+            onToggled: checked => DesktopWidgets.mediaEnabled = checked
+            onNavigate: root.nState.openSubPage(9) // Media widget page
+        }
+
+        WidgetRow {
+            objectName: "desktopBatteryWidgetRow"
+            icon: "battery_android_full"
+            text: qsTr("Battery")
+            subtext: qsTr("Charge ring and power status")
+            checked: DesktopWidgets.batteryEnabled
+            onToggled: checked => DesktopWidgets.batteryEnabled = checked
+            onNavigate: root.nState.openSubPage(10) // Battery widget page
+        }
+
+        WidgetRow {
+            objectName: "desktopCalendarWidgetRow"
             last: true
-            icon: "schedule"
-            text: qsTr("Clock")
-            subtext: qsTr("Show a large clock on the wallpaper")
-            checked: Config.background.desktopClock.enabled
-            onToggled: checked => GlobalConfig.background.desktopClock.enabled = checked
-            onNavigate: root.nState.openSubPage(6) // Desktop clock page
+            icon: "calendar_month"
+            text: qsTr("Mini calendar")
+            subtext: qsTr("Compact month overview with today highlighted")
+            checked: DesktopWidgets.calendarEnabled
+            onToggled: checked => DesktopWidgets.calendarEnabled = checked
+            onNavigate: root.nState.openSubPage(11) // Calendar widget page
+        }
+
+        SectionHeader {
+            text: qsTr("Widget cards")
+        }
+
+        ToggleRow {
+            objectName: "desktopWidgetCardBackground"
+            first: true
+            text: qsTr("Show card backgrounds")
+            subtext: qsTr("Use tonal Material 3 cards behind new desktop widgets")
+            checked: DesktopWidgets.cardBackground
+            onToggled: DesktopWidgets.cardBackground = checked
+        }
+
+        SliderRow {
+            objectName: "desktopWidgetCardOpacity"
+            icon: "opacity"
+            label: qsTr("Card opacity")
+            valueLabel: `${Math.round(value * 100)}%`
+            value: DesktopWidgets.cardOpacity
+            enabled: DesktopWidgets.cardBackground
+            opacity: enabled ? 1 : 0.5
+            onMoved: v => DesktopWidgets.cardOpacity = v
+        }
+
+        ToggleRow {
+            objectName: "desktopWidgetCardBlur"
+            text: qsTr("Blur wallpaper behind cards")
+            checked: DesktopWidgets.cardBlur
+            enabled: DesktopWidgets.cardBackground
+            opacity: enabled ? 1 : 0.5
+            onToggled: DesktopWidgets.cardBlur = checked
+        }
+
+        ToggleRow {
+            objectName: "desktopWidgetCardShadow"
+            last: true
+            text: qsTr("Card shadows")
+            subtext: qsTr("Keep cards legible over busy wallpapers")
+            checked: DesktopWidgets.cardShadow
+            onToggled: DesktopWidgets.cardShadow = checked
         }
     }
 

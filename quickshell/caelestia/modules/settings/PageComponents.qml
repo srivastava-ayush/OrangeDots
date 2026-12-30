@@ -27,6 +27,10 @@ QtObject {
                 Component { DesktopPage {} }
                 Component { DesktopClockPage {} }
                 Component { AudioVisualiserPage {} }
+                Component { DesktopWeatherPage {} }
+                Component { DesktopMediaPage {} }
+                Component { DesktopBatteryPage {} }
+                Component { DesktopCalendarPage {} }
             }
         },
 

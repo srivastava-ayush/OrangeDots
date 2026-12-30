@@ -201,7 +201,7 @@ PageBase {
             last: true
             icon: "desktop_windows"
             text: qsTr("Desktop widgets")
-            subtext: qsTr("Clock and audio visualiser widgets")
+            subtext: qsTr("Clock, weather, media, battery and calendar widgets")
             onClicked: root.nState.openSubPage(5) // Desktop widgets page
         }
 

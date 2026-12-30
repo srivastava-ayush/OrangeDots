@@ -7,6 +7,8 @@ import Caelestia.Config
 import qs.components
 import qs.services
 
+// Material 3 style digital clock: a large tonal numeral pair, a compact AM/PM
+// chip, and the date tucked underneath, all sitting on an optional tonal card.
 Item {
     id: root
 
@@ -23,8 +25,16 @@ Item {
     readonly property color safeSecondary: useLightSet ? Colours.palette.m3secondaryContainer : Colours.palette.m3secondary
     readonly property color safeTertiary: useLightSet ? Colours.palette.m3tertiaryContainer : Colours.palette.m3tertiary
 
-    implicitWidth: layout.implicitWidth + (Tokens.padding.large * 4 * root.clockScale)
-    implicitHeight: layout.implicitHeight + (Tokens.padding.extraLargeIncreased * root.clockScale)
+    // Text over the wallpaper needs the shell's contrast-safe accents, while
+    // text on the tonal card uses the Material surface roles directly.
+    readonly property color primaryInk: bgEnabled ? Colours.palette.m3onSurface : safePrimary
+    readonly property color secondaryInk: bgEnabled ? Colours.palette.m3onSurfaceVariant : safeSecondary
+    readonly property color accentInk: bgEnabled ? Colours.palette.m3primary : safeTertiary
+    readonly property color chipBg: bgEnabled ? Colours.palette.m3secondaryContainer : Qt.alpha(Colours.palette.m3surfaceContainer, 0.72)
+    readonly property color chipInk: bgEnabled ? Colours.palette.m3onSecondaryContainer : safeSecondary
+
+    implicitWidth: layout.implicitWidth + (Tokens.padding.extraLarge * 2 * root.clockScale)
+    implicitHeight: layout.implicitHeight + (Tokens.padding.largeIncreased * 2 * root.clockScale)
 
     Item {
         id: clockContainer
@@ -63,87 +73,83 @@ Item {
 
             visible: root.bgEnabled
             anchors.fill: parent
-            radius: Tokens.rounding.extraLarge * root.clockScale
+            radius: Tokens.rounding.extraLargeIncreased * root.clockScale
             opacity: Config.background.desktopClock.background.opacity
-            color: Colours.palette.m3surface
+            color: Colours.palette.m3surfaceContainerHigh
 
             layer.enabled: root.blurEnabled
         }
 
-        RowLayout {
+        ColumnLayout {
             id: layout
 
             anchors.centerIn: parent
-            spacing: Tokens.spacing.large * root.clockScale
+            spacing: Tokens.spacing.extraSmall * root.clockScale
 
             RowLayout {
-                spacing: Tokens.spacing.small
+                Layout.alignment: Qt.AlignHCenter
+                spacing: Tokens.spacing.small * root.clockScale
 
                 StyledText {
                     text: Time.hourStr
-                    font: Tokens.font.clock.size(Tokens.font.headline.medium.pointSize * 3 * root.clockScale).weight(Font.Bold).build()
-                    color: root.safePrimary
+                    font: Tokens.font.clock.size(Tokens.font.headline.medium.pointSize * 2.8 * root.clockScale).weight(Font.Medium).build()
+                    color: root.primaryInk
                 }
 
                 StyledText {
                     text: ":"
-                    font: Tokens.font.clock.size(Tokens.font.headline.medium.pointSize * 3 * root.clockScale).build()
-                    color: root.safeTertiary
-                    opacity: 0.8
-                    Layout.topMargin: -Tokens.padding.large * 1.5 * root.clockScale
+                    font: Tokens.font.clock.size(Tokens.font.headline.medium.pointSize * 2.8 * root.clockScale).weight(Font.Medium).build()
+                    color: root.primaryInk
+                    opacity: 0.55
                 }
 
                 StyledText {
                     text: Time.minuteStr
-                    font: Tokens.font.clock.size(Tokens.font.headline.medium.pointSize * 3 * root.clockScale).weight(Font.Bold).build()
-                    color: root.safeSecondary
+                    font: Tokens.font.clock.size(Tokens.font.headline.medium.pointSize * 2.8 * root.clockScale).weight(Font.Medium).build()
+                    color: root.primaryInk
                 }
 
                 Loader {
                     asynchronous: true
                     Layout.alignment: Qt.AlignTop
-                    Layout.topMargin: Tokens.padding.large * 1.4 * root.clockScale
+                    Layout.topMargin: Tokens.padding.medium * root.clockScale
 
                     active: GlobalConfig.services.useTwelveHourClock
                     visible: active
 
-                    sourceComponent: StyledText {
-                        text: Time.amPmStr
-                        font: Tokens.font.clock.size(Tokens.font.title.medium.pointSize * root.clockScale).build()
-                        color: root.safeSecondary
+                    sourceComponent: StyledRect {
+                        radius: Tokens.rounding.full
+                        color: root.chipBg
+                        implicitWidth: amPm.implicitWidth + Tokens.padding.medium * 1.5 * root.clockScale
+                        implicitHeight: amPm.implicitHeight + Tokens.padding.extraSmall * 2 * root.clockScale
+
+                        StyledText {
+                            id: amPm
+
+                            anchors.centerIn: parent
+                            text: Time.amPmStr
+                            font: Tokens.font.clock.size(Tokens.font.label.medium.pointSize * root.clockScale).weight(Font.DemiBold).build()
+                            color: root.chipInk
+                        }
                     }
                 }
             }
 
-            StyledRect {
-                Layout.fillHeight: true
-                Layout.preferredWidth: 4 * root.clockScale
-                Layout.topMargin: Tokens.spacing.large * root.clockScale
-                Layout.bottomMargin: Tokens.spacing.large * root.clockScale
-                radius: Tokens.rounding.full
-                color: root.safePrimary
-                opacity: 0.8
-            }
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: Tokens.spacing.small * root.clockScale
 
-            ColumnLayout {
-                spacing: 0
-
-                StyledText {
-                    text: Time.format("MMMM").toUpperCase()
-                    font: Tokens.font.clock.size(Tokens.font.title.medium.pointSize * root.clockScale).letterSpacing(4).weight(Font.Bold).build()
-                    color: root.safeSecondary
+                MaterialIcon {
+                    Layout.alignment: Qt.AlignVCenter
+                    text: "calendar_month"
+                    color: root.accentInk
+                    fontStyle: Tokens.font.icon.builders.small.scale(1.1 * root.clockScale).build()
                 }
 
                 StyledText {
-                    text: Time.format("dd")
-                    font: Tokens.font.clock.size(Tokens.font.headline.medium.pointSize * root.clockScale).letterSpacing(2).weight(Font.Medium).build()
-                    color: root.safePrimary
-                }
-
-                StyledText {
-                    text: Time.format("dddd")
-                    font: Tokens.font.clock.size(Tokens.font.body.large.pointSize * root.clockScale).letterSpacing(2).build()
-                    color: root.safeSecondary
+                    text: Time.format("dddd, d MMMM")
+                    font: Tokens.font.clock.size(Tokens.font.title.small.pointSize * 1.15 * root.clockScale).weight(Font.Medium).build()
+                    color: root.secondaryInk
                 }
             }
         }
@@ -154,6 +160,12 @@ Item {
     }
 
     Behavior on implicitWidth {
+        Anim {
+            type: Anim.StandardSmall
+        }
+    }
+
+    Behavior on implicitHeight {
         Anim {
             type: Anim.StandardSmall
         }

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Caelestia.Config
@@ -57,108 +58,150 @@ Variants {
             }
         }
 
-        Loader {
-            id: clockLoader
+        // Clicking empty wallpaper exits arrange mode.
+        MouseArea {
+            anchors.fill: parent
+            z: 1
+            visible: DesktopWidgets.arranging
+            enabled: visible
+            acceptedButtons: Qt.LeftButton
+            onClicked: DesktopWidgets.stopArrange()
+        }
 
+        // Material desktop widgets. Each widget is independently positioned and
+        // scaled; the shared tonal card lives in DesktopWidgetCard.
+        DesktopWidgetSlot {
+            id: clockSlot
+
+            widgetId: "clock"
+            position: Config.background.desktopClock.position
             asynchronous: true
             active: Config.background.desktopClock.enabled
 
-            anchors.margins: Tokens.padding.extraLargeIncreased
-            anchors.leftMargin: Tokens.padding.extraLargeIncreased + Tokens.sizes.bar.innerWidth + Math.max(Tokens.padding.small, Config.border.thickness)
-
-            state: Config.background.desktopClock.position
-            states: [
-                State {
-                    name: "top-left"
-
-                    AnchorChanges {
-                        target: clockLoader
-                        anchors.top: parent.top
-                        anchors.left: parent.left
-                    }
-                },
-                State {
-                    name: "top-center"
-
-                    AnchorChanges {
-                        target: clockLoader
-                        anchors.top: parent.top
-                        anchors.horizontalCenter: parent.horizontalCenter
-                    }
-                },
-                State {
-                    name: "top-right"
-
-                    AnchorChanges {
-                        target: clockLoader
-                        anchors.top: parent.top
-                        anchors.right: parent.right
-                    }
-                },
-                State {
-                    name: "middle-left"
-
-                    AnchorChanges {
-                        target: clockLoader
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: parent.left
-                    }
-                },
-                State {
-                    name: "middle-center"
-
-                    AnchorChanges {
-                        target: clockLoader
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.horizontalCenter: parent.horizontalCenter
-                    }
-                },
-                State {
-                    name: "middle-right"
-
-                    AnchorChanges {
-                        target: clockLoader
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.right: parent.right
-                    }
-                },
-                State {
-                    name: "bottom-left"
-
-                    AnchorChanges {
-                        target: clockLoader
-                        anchors.bottom: parent.bottom
-                        anchors.left: parent.left
-                    }
-                },
-                State {
-                    name: "bottom-center"
-
-                    AnchorChanges {
-                        target: clockLoader
-                        anchors.bottom: parent.bottom
-                        anchors.horizontalCenter: parent.horizontalCenter
-                    }
-                },
-                State {
-                    name: "bottom-right"
-
-                    AnchorChanges {
-                        target: clockLoader
-                        anchors.bottom: parent.bottom
-                        anchors.right: parent.right
-                    }
+            widget: Component {
+                DesktopClock {
+                    wallpaper: behindClock
+                    absX: clockSlot.x
+                    absY: clockSlot.y
                 }
-            ]
-
-            transitions: Transition {
-                AnchorAnim {}
             }
 
-            sourceComponent: DesktopClock {
-                wallpaper: behindClock
-                absX: clockLoader.x
-                absY: clockLoader.y
+            onPositionCommitted: position => GlobalConfig.background.desktopClock.position = position
+        }
+
+        DesktopWidgetSlot {
+            id: weatherSlot
+
+            widgetId: "weather"
+            position: DesktopWidgets.weatherPosition
+            asynchronous: true
+            active: DesktopWidgets.weatherEnabled
+
+            widget: Component {
+                DesktopWeather {
+                    wallpaper: behindClock
+                    absX: weatherSlot.x
+                    absY: weatherSlot.y
+                }
+            }
+
+            onPositionCommitted: position => DesktopWidgets.weatherPosition = position
+        }
+
+        DesktopWidgetSlot {
+            id: mediaSlot
+
+            widgetId: "media"
+            position: DesktopWidgets.mediaPosition
+            asynchronous: true
+            active: DesktopWidgets.mediaEnabled && (!DesktopWidgets.mediaHideWhenIdle || Players.active !== null)
+
+            widget: Component {
+                DesktopMedia {
+                    wallpaper: behindClock
+                    absX: mediaSlot.x
+                    absY: mediaSlot.y
+                }
+            }
+
+            onPositionCommitted: position => DesktopWidgets.mediaPosition = position
+        }
+
+        DesktopWidgetSlot {
+            id: batterySlot
+
+            widgetId: "battery"
+            position: DesktopWidgets.batteryPosition
+            asynchronous: true
+            active: DesktopWidgets.batteryEnabled
+
+            widget: Component {
+                DesktopBattery {
+                    wallpaper: behindClock
+                    absX: batterySlot.x
+                    absY: batterySlot.y
+                }
+            }
+
+            onPositionCommitted: position => DesktopWidgets.batteryPosition = position
+        }
+
+        DesktopWidgetSlot {
+            id: calendarSlot
+
+            widgetId: "calendar"
+            position: DesktopWidgets.calendarPosition
+            asynchronous: true
+            active: DesktopWidgets.calendarEnabled
+
+            widget: Component {
+                DesktopCalendar {
+                    wallpaper: behindClock
+                    absX: calendarSlot.x
+                    absY: calendarSlot.y
+                }
+            }
+
+            onPositionCommitted: position => DesktopWidgets.calendarPosition = position
+        }
+
+        StyledRect {
+            id: arrangeHint
+
+            z: 40
+            visible: DesktopWidgets.arranging
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Tokens.padding.extraLargeIncreased
+            radius: Tokens.rounding.full
+            color: Colours.palette.m3inverseSurface
+            opacity: visible ? 0.96 : 0
+            implicitWidth: hintRow.implicitWidth + Tokens.padding.largeIncreased * 2
+            implicitHeight: hintRow.implicitHeight + Tokens.padding.small * 2
+
+            Behavior on opacity {
+                Anim {
+                    type: Anim.DefaultEffects
+                }
+            }
+
+            RowLayout {
+                id: hintRow
+
+                anchors.centerIn: parent
+                spacing: Tokens.spacing.small
+
+                MaterialIcon {
+                    text: "open_with"
+                    color: Colours.palette.m3inverseOnSurface
+                    fontStyle: Tokens.font.icon.small
+                }
+
+                StyledText {
+                    text: qsTr("Drag to move · double-click again or click outside to finish")
+                    color: Colours.palette.m3inverseOnSurface
+                    font: Tokens.font.label.medium
+                }
             }
         }
     }
