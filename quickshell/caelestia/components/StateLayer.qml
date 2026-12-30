@@ -18,6 +18,8 @@ MouseArea {
     property real pressX: width / 2
     property real pressY: height / 2
     property real circleRadius
+    readonly property real safeCircleRadius: Math.max(circleRadius, 1)
+    readonly property real safeEndRadius: Math.max(endRadius, 1)
 
     property alias color: base.color
     property alias radius: base.radius
@@ -133,12 +135,12 @@ MouseArea {
                     color: Qt.alpha(base.color, 1)
                 }
                 GradientStop {
-                    position: CUtils.clamp(1 - 0.2 * root.endRadius / root.circleRadius, 0.01, 0.99)
+                    position: CUtils.clamp(1 - 0.2 * root.safeEndRadius / root.safeCircleRadius, 0.01, 0.99)
                     color: Qt.alpha(base.color, 1)
                 }
                 GradientStop {
                     position: 1
-                    color: Qt.alpha(base.color, CUtils.clamp((root.circleRadius / root.endRadius - 0.9) / 0.1, 0, 1))
+                    color: Qt.alpha(base.color, CUtils.clamp((root.safeCircleRadius / root.safeEndRadius - 0.9) / 0.1, 0, 1))
                 }
             }
 

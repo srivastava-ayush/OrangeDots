@@ -25,6 +25,8 @@ QtObject {
                 Component { ShellColorsPage {} }
                 Component { InterfacePage {} }
                 Component { DesktopPage {} }
+                Component { DesktopClockPage {} }
+                Component { AudioVisualiserPage {} }
             }
         },
 

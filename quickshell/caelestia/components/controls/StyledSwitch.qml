@@ -159,10 +159,8 @@ Switch {
         }
     }
 
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        enabled: false
+    HoverHandler {
+        cursorShape: root.enabled ? Qt.PointingHandCursor : undefined
     }
 
     component PropAnim: PropertyAnimation {

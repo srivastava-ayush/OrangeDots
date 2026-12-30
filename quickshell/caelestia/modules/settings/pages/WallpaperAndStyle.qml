@@ -200,9 +200,9 @@ PageBase {
             objectName: "desktopSettings"
             last: true
             icon: "desktop_windows"
-            text: qsTr("Desktop")
-            subtext: qsTr("Desktop clock and audio visualiser")
-            onClicked: root.nState.openSubPage(5) // Desktop page
+            text: qsTr("Desktop widgets")
+            subtext: qsTr("Clock and audio visualiser widgets")
+            onClicked: root.nState.openSubPage(5) // Desktop widgets page
         }
 
         SectionHeader {

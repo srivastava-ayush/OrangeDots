@@ -20,6 +20,8 @@ Row {
     // Open the menu by hovering the expand button and close it when the pointer
     // leaves the button or the menu, instead of requiring a click.
     property bool expandOnHover
+    // Clicking the main part toggles the menu instead of activating the active item.
+    property bool mainClickTogglesMenu
     property string fallbackIcon
     property string fallbackText
     property real minLeftWidth
@@ -57,7 +59,12 @@ Row {
             bottomRightRadius: parent.bottomRightRadius
             color: root.textColour
             disabled: root.disabled
-            onClicked: root.active?.clicked()
+            onClicked: {
+                if (root.mainClickTogglesMenu)
+                    root.expanded = !root.expanded;
+                else
+                    root.active?.clicked();
+            }
         }
 
         RowLayout {

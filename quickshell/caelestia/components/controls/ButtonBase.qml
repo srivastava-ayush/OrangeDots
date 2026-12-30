@@ -13,9 +13,12 @@ StyledRect {
     }
 
     property bool checked
-    property alias disabled: stateLayer.disabled
-    property bool isToggle
+    property bool disabled
+    property bool isToggle // Toggle styling; checked is controlled by the caller
     property bool isRound
+
+    enabled: !disabled
+    readonly property bool effectivelyDisabled: disabled || !enabled
 
     property bool radiusMorph: true
     property alias shapeMorph: stateLayer.shapeMorph
@@ -40,9 +43,8 @@ StyledRect {
     property color disabledColour: Qt.alpha(Colours.palette.m3onSurface, 0.1)
     property color disabledOnColour: Qt.alpha(Colours.palette.m3onSurface, 0.38)
 
-    property bool internalChecked
     property real shapeMorphExpansion: shapeMorph && pressed ? 24 : 0 // Apparently it's always 24px no matter the width of the button
-    readonly property color onColour: disabled ? disabledOnColour : internalChecked ? activeOnColour : inactiveOnColour
+    readonly property color onColour: effectivelyDisabled ? disabledOnColour : checked ? activeOnColour : inactiveOnColour
 
     property real pressedRadius: Tokens.rounding.small
     property real checkedRadius: Tokens.rounding.medium
@@ -50,18 +52,16 @@ StyledRect {
 
     signal clicked
 
-    onCheckedChanged: internalChecked = checked
-
     radius: {
         if (radiusMorph && pressed)
             return pressedRadius;
-        if (internalChecked)
+        if (checked)
             return checkedRadius;
         if (isRound)
             return (height || implicitHeight) / 2 * Math.min(1, Tokens.rounding.scale);
         return defaultRadius;
     }
-    color: type === ButtonBase.Text ? "transparent" : disabled ? disabledColour : internalChecked ? activeColour : inactiveColour
+    color: type === ButtonBase.Text ? "transparent" : effectivelyDisabled ? disabledColour : checked ? activeColour : inactiveColour
 
     // Make size required so we don't forget to set it
     required implicitWidth
@@ -70,13 +70,9 @@ StyledRect {
     StateLayer {
         id: stateLayer
 
-        color: root.internalChecked ? root.activeOnColour : root.inactiveOnColour
-        disabled: root.disabled
-        onClicked: {
-            if (root.isToggle)
-                root.internalChecked = !root.internalChecked;
-            root.clicked();
-        }
+        color: root.checked ? root.activeOnColour : root.inactiveOnColour
+        disabled: root.effectivelyDisabled
+        onClicked: root.clicked()
     }
 
     Behavior on radius {

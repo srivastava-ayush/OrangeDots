@@ -41,7 +41,7 @@ ButtonBase {
         anchors.verticalCenterOffset: 1 // AHHHHHHH material symbols whyyyy
         color: root.onColour
         fontStyle: root.font
-        fill: !root.isToggle || root.internalChecked ? 1 : 0
+        fill: !root.isToggle || root.checked ? 1 : 0
 
         Behavior on fill {
             Anim {

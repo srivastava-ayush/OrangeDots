@@ -86,6 +86,11 @@ MouseArea {
     anchors.fill: parent
 
     enabled: expanded
+    // Hide the full-window dismissal layer when collapsed. MouseArea.enabled
+    // only disables this MouseArea's own handlers, so leaving the item visible
+    // at opacity 0 keeps the menu's child input items in the hit-test tree and
+    // lets collapsed menus swallow clicks elsewhere in the shell.
+    visible: expanded || opacity > 0
     hoverEnabled: expanded
     cursorShape: expanded ? Qt.ArrowCursor : undefined
     onClicked: expanded = false

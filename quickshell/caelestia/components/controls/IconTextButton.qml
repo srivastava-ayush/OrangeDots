@@ -50,7 +50,7 @@ ButtonBase {
 
             Layout.alignment: Qt.AlignVCenter
             color: root.onColour
-            fill: root.internalChecked ? 1 : 0
+            fill: !root.isToggle || root.checked ? 1 : 0
             fontStyle: {
                 const f = Qt.font(root.font);
                 f.pointSize = Math.round(root.font.pointSize * 1.2);

@@ -12,9 +12,9 @@ QtObject {
             id: "appearance",
             label: qsTr("Desktop & style"),
             icon: "palette",
-            description: qsTr("Wallpaper, shell colors, interface, desktop"),
+            description: qsTr("Wallpaper, shell colors, interface, desktop widgets"),
             category: "appearance",
-            keywords: ["wallpaper", "background", "theme", "colour", "color", "colors", "scheme", "dark", "light", "tint", "transparency", "interface", "rounding", "spacing", "padding", "font", "animation", "desktop", "clock", "visualiser", "visualizer", "appearance"]
+            keywords: ["wallpaper", "background", "theme", "colour", "color", "colors", "scheme", "dark", "light", "tint", "transparency", "interface", "rounding", "spacing", "padding", "font", "animation", "desktop", "widgets", "clock", "visualiser", "visualizer", "appearance"]
         },
 
         // 2. Panels
@@ -140,13 +140,31 @@ QtObject {
             keywords: ["interface", "rounding", "corner", "spacing", "padding", "font", "text", "animation", "deformation", "border", "smoothing"]
         },
         {
-            label: qsTr("Desktop"),
+            label: qsTr("Desktop widgets"),
             description: qsTr("Desktop clock and audio visualiser"),
             icon: "desktop_windows",
             trail: qsTr("Desktop & style"),
             page: "appearance",
             subPages: [5],
-            keywords: ["desktop", "clock", "visualiser", "visualizer", "audio", "bars", "shadow", "wallpaper", "blur"]
+            keywords: ["desktop", "widgets", "clock", "visualiser", "visualizer", "audio", "bars", "shadow", "wallpaper", "blur"]
+        },
+        {
+            label: qsTr("Desktop clock"),
+            description: qsTr("Show, position and style the desktop clock"),
+            icon: "schedule",
+            trail: qsTr("Desktop & style · Desktop widgets"),
+            page: "appearance",
+            subPages: [5, 6],
+            keywords: ["clock", "desktop", "widget", "time", "date", "shadow", "blur", "position", "size"]
+        },
+        {
+            label: qsTr("Audio visualiser"),
+            description: qsTr("Show and style the wallpaper audio visualiser"),
+            icon: "graphic_eq",
+            trail: qsTr("Desktop & style · Desktop widgets"),
+            page: "appearance",
+            subPages: [5, 7],
+            keywords: ["audio", "visualiser", "visualizer", "bars", "music", "desktop", "widget", "blur", "rounding", "spacing"]
         },
         {
             label: qsTr("Dashboard"),

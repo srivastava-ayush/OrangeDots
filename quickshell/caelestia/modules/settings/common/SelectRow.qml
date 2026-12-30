@@ -59,7 +59,7 @@ ConnectedRect {
             id: splitButton
 
             type: SplitButton.Tonal
-            stateLayer.onClicked: splitButton.expanded = !splitButton.expanded
+            mainClickTogglesMenu: true
             menu.onItemSelected: item => root.selected(item)
         }
     }
