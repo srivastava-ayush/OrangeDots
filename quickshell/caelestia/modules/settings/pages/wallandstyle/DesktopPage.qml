@@ -14,6 +14,19 @@ PageBase {
     title: qsTr("Desktop widgets")
     isSubPage: true
 
+    readonly property var stackAlignmentValues: ["top", "center", "bottom"]
+    readonly property list<MenuItem> stackAlignmentItems: [
+        MenuItem {
+            text: qsTr("Top")
+        },
+        MenuItem {
+            text: qsTr("Center")
+        },
+        MenuItem {
+            text: qsTr("Bottom")
+        }
+    ]
+
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
@@ -67,6 +80,16 @@ PageBase {
         }
 
         WidgetRow {
+            objectName: "desktopVinylWidgetRow"
+            icon: "album"
+            text: qsTr("Now playing vinyl")
+            subtext: qsTr("Spinning album disc with hover playback controls")
+            checked: DesktopWidgets.vinylEnabled
+            onToggled: checked => DesktopWidgets.vinylEnabled = checked
+            onNavigate: root.nState.openSubPage(12) // Vinyl widget page
+        }
+
+        WidgetRow {
             objectName: "desktopBatteryWidgetRow"
             icon: "battery_android_full"
             text: qsTr("Battery")
@@ -85,6 +108,39 @@ PageBase {
             checked: DesktopWidgets.calendarEnabled
             onToggled: checked => DesktopWidgets.calendarEnabled = checked
             onNavigate: root.nState.openSubPage(11) // Calendar widget page
+        }
+
+        SectionHeader {
+            text: qsTr("Stack position")
+        }
+
+        SelectRow {
+            objectName: "desktopLeftStackAlignment"
+            first: true
+            label: qsTr("Left stack")
+            subtext: qsTr("Vertical alignment of the left widget stack")
+            menuItems: root.stackAlignmentItems
+            active: root.stackAlignmentItems[Math.max(0, root.stackAlignmentValues.indexOf(DesktopWidgets.leftStackAlignment))]
+            onSelected: item => DesktopWidgets.leftStackAlignment = root.stackAlignmentValues[root.stackAlignmentItems.indexOf(item)]
+        }
+
+        SelectRow {
+            objectName: "desktopCenterStackAlignment"
+            label: qsTr("Center stack")
+            subtext: qsTr("Vertical alignment of the center widget stack")
+            menuItems: root.stackAlignmentItems
+            active: root.stackAlignmentItems[Math.max(0, root.stackAlignmentValues.indexOf(DesktopWidgets.centerStackAlignment))]
+            onSelected: item => DesktopWidgets.centerStackAlignment = root.stackAlignmentValues[root.stackAlignmentItems.indexOf(item)]
+        }
+
+        SelectRow {
+            objectName: "desktopRightStackAlignment"
+            last: true
+            label: qsTr("Right stack")
+            subtext: qsTr("Vertical alignment of the right widget stack")
+            menuItems: root.stackAlignmentItems
+            active: root.stackAlignmentItems[Math.max(0, root.stackAlignmentValues.indexOf(DesktopWidgets.rightStackAlignment))]
+            onSelected: item => DesktopWidgets.rightStackAlignment = root.stackAlignmentValues[root.stackAlignmentItems.indexOf(item)]
         }
 
         SectionHeader {

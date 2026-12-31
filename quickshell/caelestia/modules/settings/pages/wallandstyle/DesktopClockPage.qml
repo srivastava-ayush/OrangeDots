@@ -13,34 +13,16 @@ PageBase {
     title: qsTr("Desktop clock")
     isSubPage: true
 
-    readonly property var positionValues: ["top-left", "top-center", "top-right", "middle-left", "middle-center", "middle-right", "bottom-left", "bottom-center", "bottom-right"]
-    readonly property list<MenuItem> positionItems: [
+    readonly property var stackValues: ["left", "center", "right"]
+    readonly property list<MenuItem> stackItems: [
         MenuItem {
-            text: qsTr("Top left")
+            text: qsTr("Left stack")
         },
         MenuItem {
-            text: qsTr("Top center")
+            text: qsTr("Center stack")
         },
         MenuItem {
-            text: qsTr("Top right")
-        },
-        MenuItem {
-            text: qsTr("Middle left")
-        },
-        MenuItem {
-            text: qsTr("Middle center")
-        },
-        MenuItem {
-            text: qsTr("Middle right")
-        },
-        MenuItem {
-            text: qsTr("Bottom left")
-        },
-        MenuItem {
-            text: qsTr("Bottom center")
-        },
-        MenuItem {
-            text: qsTr("Bottom right")
+            text: qsTr("Right stack")
         }
     ]
 
@@ -65,12 +47,12 @@ PageBase {
         }
 
         SelectRow {
-            objectName: "desktopClockPosition"
-            label: qsTr("Position")
-            subtext: qsTr("Where the clock sits on the screen")
-            menuItems: root.positionItems
-            active: root.positionItems[Math.max(0, root.positionValues.indexOf(Config.background.desktopClock.position))]
-            onSelected: item => GlobalConfig.background.desktopClock.position = root.positionValues[root.positionItems.indexOf(item)]
+            objectName: "desktopClockStack"
+            label: qsTr("Stack")
+            subtext: qsTr("Which vertical stack holds the clock")
+            menuItems: root.stackItems
+            active: root.stackItems[Math.max(0, root.stackValues.indexOf(DesktopWidgets.clockStack))]
+            onSelected: item => DesktopWidgets.clockStack = root.stackValues[root.stackItems.indexOf(item)]
         }
 
         StepperRow {
@@ -84,6 +66,19 @@ PageBase {
             to: 200
             stepSize: 5
             onMoved: v => GlobalConfig.background.desktopClock.scale = v / 100
+        }
+
+        StepperRow {
+            objectName: "desktopClockWidth"
+            label: qsTr("Widget width (%)")
+            subtext: qsTr("100% matches the calendar card width")
+            enabled: Config.background.desktopClock.enabled
+            opacity: enabled ? 1 : 0.5
+            value: Math.round(DesktopWidgets.clockWidth * 100)
+            from: 50
+            to: 200
+            stepSize: 5
+            onMoved: v => DesktopWidgets.clockWidth = v / 100
         }
 
         ToggleRow {

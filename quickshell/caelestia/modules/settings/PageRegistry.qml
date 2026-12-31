@@ -141,21 +141,21 @@ QtObject {
         },
         {
             label: qsTr("Desktop widgets"),
-            description: qsTr("Material clock, weather, media, battery and calendar widgets"),
+            description: qsTr("Material clock, weather, media, vinyl, battery and calendar widgets"),
             icon: "desktop_windows",
             trail: qsTr("Desktop & style"),
             page: "appearance",
             subPages: [5],
-            keywords: ["desktop", "widgets", "clock", "visualiser", "visualizer", "audio", "bars", "weather", "media", "battery", "calendar", "shadow", "wallpaper", "blur"]
+            keywords: ["desktop", "widgets", "clock", "visualiser", "visualizer", "audio", "bars", "weather", "media", "vinyl", "disc", "record", "player", "battery", "calendar", "shadow", "wallpaper", "blur", "stack", "position", "top", "center", "bottom"]
         },
         {
             label: qsTr("Desktop clock"),
-            description: qsTr("Show, position and style the desktop clock"),
+            description: qsTr("Show, stack and style the desktop clock"),
             icon: "schedule",
             trail: qsTr("Desktop & style · Desktop widgets"),
             page: "appearance",
             subPages: [5, 6],
-            keywords: ["clock", "desktop", "widget", "time", "date", "shadow", "blur", "position", "size"]
+            keywords: ["clock", "desktop", "widget", "time", "date", "shadow", "blur", "position", "stack", "size"]
         },
         {
             label: qsTr("Audio visualiser"),
@@ -168,39 +168,48 @@ QtObject {
         },
         {
             label: qsTr("Weather widget"),
-            description: qsTr("Show and position the desktop weather card"),
+            description: qsTr("Show and stack the desktop weather card"),
             icon: "partly_cloudy_day",
             trail: qsTr("Desktop & style · Desktop widgets"),
             page: "appearance",
             subPages: [5, 8],
-            keywords: ["weather", "temperature", "forecast", "desktop", "widget", "position", "size"]
+            keywords: ["weather", "temperature", "forecast", "desktop", "widget", "position", "stack", "size"]
         },
         {
             label: qsTr("Media widget"),
-            description: qsTr("Show and position the now playing card"),
+            description: qsTr("Show and stack the now playing card"),
             icon: "music_note",
             trail: qsTr("Desktop & style · Desktop widgets"),
             page: "appearance",
             subPages: [5, 9],
-            keywords: ["media", "music", "now playing", "spotify", "desktop", "widget", "position", "size"]
+            keywords: ["media", "music", "now playing", "spotify", "desktop", "widget", "position", "stack", "size"]
+        },
+        {
+            label: qsTr("Vinyl widget"),
+            description: qsTr("Show and stack the spinning now playing vinyl"),
+            icon: "album",
+            trail: qsTr("Desktop & style · Desktop widgets"),
+            page: "appearance",
+            subPages: [5, 12],
+            keywords: ["vinyl", "disc", "record", "media", "music", "now playing", "player", "spotify", "desktop", "widget", "position", "stack", "size"]
         },
         {
             label: qsTr("Battery widget"),
-            description: qsTr("Show and position the desktop battery card"),
+            description: qsTr("Show and stack the desktop battery card"),
             icon: "battery_android_full",
             trail: qsTr("Desktop & style · Desktop widgets"),
             page: "appearance",
             subPages: [5, 10],
-            keywords: ["battery", "charge", "power", "desktop", "widget", "position", "size"]
+            keywords: ["battery", "charge", "power", "desktop", "widget", "position", "stack", "size"]
         },
         {
             label: qsTr("Calendar widget"),
-            description: qsTr("Show and position the desktop mini calendar"),
+            description: qsTr("Show and stack the desktop mini calendar"),
             icon: "calendar_month",
             trail: qsTr("Desktop & style · Desktop widgets"),
             page: "appearance",
             subPages: [5, 11],
-            keywords: ["calendar", "date", "month", "desktop", "widget", "position", "size"]
+            keywords: ["calendar", "date", "month", "desktop", "widget", "position", "stack", "size"]
         },
         {
             label: qsTr("Dashboard"),

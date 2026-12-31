@@ -31,6 +31,7 @@ QtObject {
                 Component { DesktopMediaPage {} }
                 Component { DesktopBatteryPage {} }
                 Component { DesktopCalendarPage {} }
+                Component { DesktopVinylPage {} }
             }
         },
 

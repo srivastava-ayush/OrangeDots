@@ -13,34 +13,16 @@ PageBase {
     title: qsTr("Weather widget")
     isSubPage: true
 
-    readonly property var positionValues: ["top-left", "top-center", "top-right", "middle-left", "middle-center", "middle-right", "bottom-left", "bottom-center", "bottom-right"]
-    readonly property list<MenuItem> positionItems: [
+    readonly property var stackValues: ["left", "center", "right"]
+    readonly property list<MenuItem> stackItems: [
         MenuItem {
-            text: qsTr("Top left")
+            text: qsTr("Left stack")
         },
         MenuItem {
-            text: qsTr("Top center")
+            text: qsTr("Center stack")
         },
         MenuItem {
-            text: qsTr("Top right")
-        },
-        MenuItem {
-            text: qsTr("Middle left")
-        },
-        MenuItem {
-            text: qsTr("Middle center")
-        },
-        MenuItem {
-            text: qsTr("Middle right")
-        },
-        MenuItem {
-            text: qsTr("Bottom left")
-        },
-        MenuItem {
-            text: qsTr("Bottom center")
-        },
-        MenuItem {
-            text: qsTr("Bottom right")
+            text: qsTr("Right stack")
         }
     ]
 
@@ -65,14 +47,27 @@ PageBase {
         }
 
         SelectRow {
-            objectName: "desktopWeatherPosition"
-            label: qsTr("Position")
-            subtext: qsTr("Where the weather card sits on the screen")
+            objectName: "desktopWeatherStack"
+            label: qsTr("Stack")
+            subtext: qsTr("Which vertical stack holds the weather card")
             enabled: DesktopWidgets.weatherEnabled
             opacity: enabled ? 1 : 0.5
-            menuItems: root.positionItems
-            active: root.positionItems[Math.max(0, root.positionValues.indexOf(DesktopWidgets.weatherPosition))]
-            onSelected: item => DesktopWidgets.weatherPosition = root.positionValues[root.positionItems.indexOf(item)]
+            menuItems: root.stackItems
+            active: root.stackItems[Math.max(0, root.stackValues.indexOf(DesktopWidgets.weatherStack))]
+            onSelected: item => DesktopWidgets.weatherStack = root.stackValues[root.stackItems.indexOf(item)]
+        }
+
+        StepperRow {
+            objectName: "desktopWeatherWidth"
+            label: qsTr("Widget width (%)")
+            subtext: qsTr("100% matches the calendar card width")
+            enabled: DesktopWidgets.weatherEnabled
+            opacity: enabled ? 1 : 0.5
+            value: Math.round(DesktopWidgets.weatherWidth * 100)
+            from: 50
+            to: 200
+            stepSize: 5
+            onMoved: v => DesktopWidgets.weatherWidth = v / 100
         }
 
         StepperRow {

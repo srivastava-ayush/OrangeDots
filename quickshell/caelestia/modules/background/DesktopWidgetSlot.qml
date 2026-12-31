@@ -5,86 +5,32 @@ import Caelestia.Config
 import qs.components
 import qs.services
 
-// Positions a desktop widget in one of nine snap slots and hosts the shared
-// double-click arrange interaction. While arrange mode is active the widget
-// can be dragged freely, then snaps to the nearest slot and commits its new
-// position through positionCommitted.
+// Hosts one desktop widget inside a vertical stack. The stack layout passes in
+// targetX/targetY; while arrange mode is active the widget can be dragged
+// freely and asks the background to resolve the drop into a stack and index.
 Item {
     id: root
 
     property string widgetId: ""
-    property string position: "bottom-right"
+    property string stack: "center"
+    property real targetX: 0
+    property real targetY: 0
     property Component widget
     property bool active: true
     property bool asynchronous: true
+    // Widgets with their own pointer interaction (hover controls) keep the
+    // arrange/drag overlay out of the way until arrange mode starts.
+    property bool interactive: false
 
     readonly property bool arrangeMode: DesktopWidgets.arrangingWidget === root.widgetId
     readonly property real widgetWidth: loader.item ? loader.item.implicitWidth : 0
     readonly property real widgetHeight: loader.item ? loader.item.implicitHeight : 0
-    readonly property real margin: Tokens.padding.extraLargeIncreased
-    readonly property real leftMargin: Tokens.padding.extraLargeIncreased + Tokens.sizes.bar.innerWidth + Math.max(Tokens.padding.small, Config.border.thickness)
-    readonly property real targetX: root.computeTargetX(root.position)
-    readonly property real targetY: root.computeTargetY(root.position)
-    readonly property list<string> slotNames: [
-        "top-left", "top-center", "top-right",
-        "middle-left", "middle-center", "middle-right",
-        "bottom-left", "bottom-center", "bottom-right"
-    ]
 
     property bool dragging: false
     property real dragX: 0
     property real dragY: 0
 
-    signal positionCommitted(position: string)
-
-    function computeTargetX(pos: string): real {
-        const parentWidth = root.parent ? root.parent.width : 0;
-        switch (pos) {
-        case "top-left":
-        case "middle-left":
-        case "bottom-left":
-            return root.leftMargin;
-        case "top-center":
-        case "middle-center":
-        case "bottom-center":
-            return Math.round((parentWidth - root.width) / 2);
-        default:
-            return parentWidth - root.width - root.margin;
-        }
-    }
-
-    function computeTargetY(pos: string): real {
-        const parentHeight = root.parent ? root.parent.height : 0;
-        switch (pos) {
-        case "top-left":
-        case "top-center":
-        case "top-right":
-            return root.margin;
-        case "middle-left":
-        case "middle-center":
-        case "middle-right":
-            return Math.round((parentHeight - root.height) / 2);
-        default:
-            return parentHeight - root.height - root.margin;
-        }
-    }
-
-    function nearestPosition(centerX: real, centerY: real): string {
-        let best = root.position;
-        let bestDistance = Infinity;
-        for (const name of root.slotNames) {
-            const x = root.computeTargetX(name) + root.width / 2;
-            const y = root.computeTargetY(name) + root.height / 2;
-            const dx = x - centerX;
-            const dy = y - centerY;
-            const distance = dx * dx + dy * dy;
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                best = name;
-            }
-        }
-        return best;
-    }
+    signal dropRequested(real centerX, real centerY)
 
     visible: loader.item !== null
     width: widgetWidth
@@ -146,7 +92,8 @@ Item {
         anchors.fill: parent
         z: 20
         acceptedButtons: Qt.LeftButton
-        hoverEnabled: true
+        enabled: root.arrangeMode || !root.interactive
+        hoverEnabled: root.arrangeMode || !root.interactive
         cursorShape: root.dragging ? Qt.ClosedHandCursor : (root.arrangeMode ? Qt.OpenHandCursor : Qt.ArrowCursor)
 
         property real pressX: 0
@@ -202,11 +149,8 @@ Item {
             const centerY = root.dragY + root.height / 2;
             root.dragging = false;
 
-            if (moved) {
-                const next = root.nearestPosition(centerX, centerY);
-                if (next !== root.position)
-                    root.positionCommitted(next);
-            }
+            if (moved)
+                root.dropRequested(centerX, centerY);
         }
 
         onCanceled: {

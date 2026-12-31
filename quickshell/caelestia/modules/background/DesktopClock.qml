@@ -17,6 +17,7 @@ Item {
     required property real absY
 
     property real clockScale: Config.background.desktopClock.scale
+    property real widgetWidth: DesktopWidgets.clockWidth
     readonly property bool bgEnabled: Config.background.desktopClock.background.enabled
     readonly property bool blurEnabled: bgEnabled && Config.background.desktopClock.background.blur && !GameMode.enabled
     readonly property bool invertColors: Config.background.desktopClock.invertColors
@@ -33,7 +34,7 @@ Item {
     readonly property color chipBg: bgEnabled ? Colours.palette.m3secondaryContainer : Qt.alpha(Colours.palette.m3surfaceContainer, 0.72)
     readonly property color chipInk: bgEnabled ? Colours.palette.m3onSecondaryContainer : safeSecondary
 
-    implicitWidth: layout.implicitWidth + (Tokens.padding.extraLarge * 2 * root.clockScale)
+    implicitWidth: DesktopWidgets.baseWidgetWidth * root.widgetWidth
     implicitHeight: layout.implicitHeight + (Tokens.padding.largeIncreased * 2 * root.clockScale)
 
     Item {

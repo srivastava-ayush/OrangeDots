@@ -17,6 +17,7 @@ Item {
     required property real absY
 
     property real widgetScale: DesktopWidgets.calendarScale
+    property real widgetWidth: DesktopWidgets.calendarWidth
     readonly property bool hasCard: DesktopWidgets.cardBackground
     readonly property date today: Time.date
     readonly property int todayMonth: root.today.getMonth()
@@ -28,7 +29,17 @@ Item {
     readonly property color todayBg: root.hasCard ? Colours.palette.m3primary : Colours.palette.m3primaryContainer
     readonly property color todayInk: root.hasCard ? Colours.palette.m3onPrimary : Colours.palette.m3onPrimaryContainer
 
-    implicitWidth: content.width * root.widgetScale
+    // Fixed grid metrics keep the MonthGrid from collapsing its rows when the
+    // column layout measures it before its delegates are created.
+    readonly property int gridColumns: 7
+    readonly property int gridRows: 6
+    readonly property real gridSpacing: Tokens.spacing.extraSmall / 2
+    readonly property real innerWidth: DesktopWidgets.baseContentWidth * root.widgetWidth
+    readonly property real layoutWidth: root.innerWidth / root.widgetScale
+    readonly property real gridCellWidth: Math.max(4, (root.layoutWidth - root.gridSpacing * (root.gridColumns - 1)) / root.gridColumns)
+    readonly property real gridCellHeight: 32
+
+    implicitWidth: content.width
     implicitHeight: content.height * root.widgetScale
 
     DesktopWidgetCard {
@@ -43,7 +54,7 @@ Item {
         id: content
 
         anchors.centerIn: parent
-        width: 268 + Tokens.padding.extraLarge * 2
+        width: DesktopWidgets.baseWidgetWidth * root.widgetWidth
         height: layout.implicitHeight + Tokens.padding.extraLarge * 2
 
         transform: Scale {
@@ -58,7 +69,7 @@ Item {
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
-            width: 268
+            width: root.layoutWidth
             spacing: Tokens.spacing.small
 
             RowLayout {
@@ -89,6 +100,7 @@ Item {
             }
 
             DayOfWeekRow {
+                objectName: "desktopCalendarWeekdays"
                 Layout.fillWidth: true
                 locale: grid.locale
 
@@ -105,10 +117,13 @@ Item {
             MonthGrid {
                 id: grid
 
+                objectName: "desktopCalendarGrid"
                 Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: root.layoutWidth
+                Layout.preferredHeight: root.gridCellHeight * root.gridRows + root.gridSpacing * (root.gridRows - 1)
                 month: root.todayMonth
                 year: root.todayYear
-                spacing: Tokens.spacing.extraSmall / 2
+                spacing: root.gridSpacing
                 locale: Qt.locale()
 
                 delegate: Item {
@@ -116,8 +131,8 @@ Item {
 
                     required property var model
 
-                    implicitWidth: 36
-                    implicitHeight: 32
+                    implicitWidth: root.gridCellWidth
+                    implicitHeight: root.gridCellHeight
 
                     StyledRect {
                         anchors.centerIn: parent

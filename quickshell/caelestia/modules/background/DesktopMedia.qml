@@ -18,6 +18,7 @@ Item {
     required property real absY
 
     property real widgetScale: DesktopWidgets.mediaScale
+    property real widgetWidth: DesktopWidgets.mediaWidth
     readonly property bool hasCard: DesktopWidgets.cardBackground
     readonly property var player: Players.active
     readonly property bool hasPlayer: root.player !== null
@@ -34,7 +35,7 @@ Item {
     readonly property color artColor: root.hasCard ? Colours.palette.m3secondaryContainer : Qt.alpha(Colours.palette.m3surfaceContainer, 0.72)
     readonly property color artInk: root.hasCard ? Colours.palette.m3onSecondaryContainer : Colours.palette.m3primary
 
-    implicitWidth: content.width * root.widgetScale
+    implicitWidth: content.width
     implicitHeight: content.height * root.widgetScale
 
     Timer {
@@ -56,7 +57,7 @@ Item {
         id: content
 
         anchors.centerIn: parent
-        width: 300 + Tokens.padding.extraLarge * 2
+        width: DesktopWidgets.baseWidgetWidth * root.widgetWidth
         height: layout.implicitHeight + Tokens.padding.extraLarge * 2
 
         transform: Scale {
@@ -71,7 +72,7 @@ Item {
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
-            width: 300
+            width: DesktopWidgets.baseContentWidth * root.widgetWidth / root.widgetScale
             spacing: Tokens.spacing.medium
 
             RowLayout {

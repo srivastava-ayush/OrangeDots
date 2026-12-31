@@ -20,6 +20,7 @@ Item {
     required property real absY
 
     property real widgetScale: DesktopWidgets.batteryScale
+    property real widgetWidth: DesktopWidgets.batteryWidth
     readonly property bool hasCard: DesktopWidgets.cardBackground
     readonly property var device: UPower.displayDevice
     readonly property bool isLaptop: root.device.isLaptopBattery
@@ -67,7 +68,7 @@ Item {
         return `${mins}m`;
     }
 
-    implicitWidth: content.width * root.widgetScale
+    implicitWidth: content.width
     implicitHeight: content.height * root.widgetScale
 
     DesktopWidgetCard {
@@ -82,7 +83,7 @@ Item {
         id: content
 
         anchors.centerIn: parent
-        width: 260 + Tokens.padding.extraLarge * 2
+        width: DesktopWidgets.baseWidgetWidth * root.widgetWidth
         height: layout.implicitHeight + Tokens.padding.extraLarge * 2
 
         transform: Scale {
@@ -97,7 +98,7 @@ Item {
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
-            width: 260
+            width: DesktopWidgets.baseContentWidth * root.widgetWidth / root.widgetScale
             spacing: Tokens.spacing.medium
 
             RowLayout {

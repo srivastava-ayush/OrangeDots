@@ -68,101 +68,244 @@ Variants {
             onClicked: DesktopWidgets.stopArrange()
         }
 
-        // Material desktop widgets. Each widget is independently positioned and
-        // scaled; the shared tonal card lives in DesktopWidgetCard.
-        DesktopWidgetSlot {
-            id: clockSlot
+        // Material desktop widgets live in three vertical stacks (left, center
+        // and right). Each stack lays its widgets out top-to-bottom so cards
+        // never overlap; the shared tonal card lives in DesktopWidgetCard.
+        Item {
+            id: widgetLayer
 
-            widgetId: "clock"
-            position: Config.background.desktopClock.position
-            asynchronous: true
-            active: Config.background.desktopClock.enabled
+            anchors.fill: parent
+            z: 2
 
-            widget: Component {
-                DesktopClock {
-                    wallpaper: behindClock
-                    absX: clockSlot.x
-                    absY: clockSlot.y
+            // Match the taskbar's outer thickness and use it as the inset on all
+            // four screen edges so widget padding is consistent everywhere.
+            readonly property real edgeMargin: Tokens.sizes.bar.innerWidth + Math.max(Tokens.padding.small, Config.border.thickness) * 2
+            readonly property real stackGap: Tokens.spacing.large
+
+            function slotFor(id: string): var {
+                switch (id) {
+                case "clock":
+                    return clockSlot;
+                case "weather":
+                    return weatherSlot;
+                case "media":
+                    return mediaSlot;
+                case "vinyl":
+                    return vinylSlot;
+                case "battery":
+                    return batterySlot;
+                case "calendar":
+                    return calendarSlot;
+                default:
+                    return null;
                 }
             }
 
-            onPositionCommitted: position => GlobalConfig.background.desktopClock.position = position
-        }
-
-        DesktopWidgetSlot {
-            id: weatherSlot
-
-            widgetId: "weather"
-            position: DesktopWidgets.weatherPosition
-            asynchronous: true
-            active: DesktopWidgets.weatherEnabled
-
-            widget: Component {
-                DesktopWeather {
-                    wallpaper: behindClock
-                    absX: weatherSlot.x
-                    absY: weatherSlot.y
+            function slotTargetX(slot: var): real {
+                switch (slot.stack) {
+                case "left":
+                    return widgetLayer.edgeMargin;
+                case "right":
+                    return widgetLayer.width - slot.width - widgetLayer.edgeMargin;
+                default:
+                    return Math.round((widgetLayer.width - slot.width) / 2);
                 }
             }
 
-            onPositionCommitted: position => DesktopWidgets.weatherPosition = position
-        }
+            function stackHeight(stack: string): real {
+                let total = 0;
+                let count = 0;
+                for (const id of DesktopWidgets.order) {
+                    const slot = widgetLayer.slotFor(id);
+                    if (!slot || !slot.active || slot.stack !== stack)
+                        continue;
+                    total += slot.height;
+                    count++;
+                }
+                if (count > 1)
+                    total += widgetLayer.stackGap * (count - 1);
+                return total;
+            }
 
-        DesktopWidgetSlot {
-            id: mediaSlot
-
-            widgetId: "media"
-            position: DesktopWidgets.mediaPosition
-            asynchronous: true
-            active: DesktopWidgets.mediaEnabled && (!DesktopWidgets.mediaHideWhenIdle || Players.active !== null)
-
-            widget: Component {
-                DesktopMedia {
-                    wallpaper: behindClock
-                    absX: mediaSlot.x
-                    absY: mediaSlot.y
+            function stackTop(stack: string): real {
+                const total = widgetLayer.stackHeight(stack);
+                const bottomTop = widgetLayer.height - widgetLayer.edgeMargin - total;
+                switch (DesktopWidgets.stackAlignmentFor(stack)) {
+                case "top":
+                    return widgetLayer.edgeMargin;
+                case "center": {
+                    const centered = Math.round((widgetLayer.height - total) / 2);
+                    return Math.max(widgetLayer.edgeMargin, Math.min(Math.max(widgetLayer.edgeMargin, bottomTop), centered));
+                }
+                default:
+                    return Math.max(widgetLayer.edgeMargin, bottomTop);
                 }
             }
 
-            onPositionCommitted: position => DesktopWidgets.mediaPosition = position
-        }
-
-        DesktopWidgetSlot {
-            id: batterySlot
-
-            widgetId: "battery"
-            position: DesktopWidgets.batteryPosition
-            asynchronous: true
-            active: DesktopWidgets.batteryEnabled
-
-            widget: Component {
-                DesktopBattery {
-                    wallpaper: behindClock
-                    absX: batterySlot.x
-                    absY: batterySlot.y
+            function slotTargetY(slot: var): real {
+                let y = widgetLayer.stackTop(slot.stack);
+                for (const id of DesktopWidgets.order) {
+                    const other = widgetLayer.slotFor(id);
+                    if (!other || !other.active || other.stack !== slot.stack)
+                        continue;
+                    if (other === slot)
+                        break;
+                    y += other.height + widgetLayer.stackGap;
                 }
+                return y;
             }
 
-            onPositionCommitted: position => DesktopWidgets.batteryPosition = position
-        }
-
-        DesktopWidgetSlot {
-            id: calendarSlot
-
-            widgetId: "calendar"
-            position: DesktopWidgets.calendarPosition
-            asynchronous: true
-            active: DesktopWidgets.calendarEnabled
-
-            widget: Component {
-                DesktopCalendar {
-                    wallpaper: behindClock
-                    absX: calendarSlot.x
-                    absY: calendarSlot.y
-                }
+            function nearestStack(centerX: real): string {
+                if (centerX < widgetLayer.width / 3)
+                    return "left";
+                if (centerX > widgetLayer.width * 2 / 3)
+                    return "right";
+                return "center";
             }
 
-            onPositionCommitted: position => DesktopWidgets.calendarPosition = position
+            function handleDrop(slot: var, centerX: real, centerY: real): void {
+                const stack = widgetLayer.nearestStack(centerX);
+                let beforeId = "";
+                for (const id of DesktopWidgets.order) {
+                    if (id === slot.widgetId)
+                        continue;
+                    const other = widgetLayer.slotFor(id);
+                    if (!other || !other.active || other.stack !== stack)
+                        continue;
+                    if (centerY < other.y + other.height / 2) {
+                        beforeId = id;
+                        break;
+                    }
+                }
+                DesktopWidgets.moveWidget(slot.widgetId, stack, beforeId);
+            }
+
+            DesktopWidgetSlot {
+                id: clockSlot
+
+                widgetId: "clock"
+                stack: DesktopWidgets.clockStack
+                targetX: widgetLayer.slotTargetX(clockSlot)
+                targetY: widgetLayer.slotTargetY(clockSlot)
+                asynchronous: true
+                active: Config.background.desktopClock.enabled
+
+                widget: Component {
+                    DesktopClock {
+                        wallpaper: behindClock
+                        absX: clockSlot.x
+                        absY: clockSlot.y
+                    }
+                }
+
+                onDropRequested: (centerX, centerY) => widgetLayer.handleDrop(clockSlot, centerX, centerY)
+            }
+
+            DesktopWidgetSlot {
+                id: weatherSlot
+
+                widgetId: "weather"
+                stack: DesktopWidgets.weatherStack
+                targetX: widgetLayer.slotTargetX(weatherSlot)
+                targetY: widgetLayer.slotTargetY(weatherSlot)
+                asynchronous: true
+                active: DesktopWidgets.weatherEnabled
+
+                widget: Component {
+                    DesktopWeather {
+                        wallpaper: behindClock
+                        absX: weatherSlot.x
+                        absY: weatherSlot.y
+                    }
+                }
+
+                onDropRequested: (centerX, centerY) => widgetLayer.handleDrop(weatherSlot, centerX, centerY)
+            }
+
+            DesktopWidgetSlot {
+                id: mediaSlot
+
+                widgetId: "media"
+                stack: DesktopWidgets.mediaStack
+                targetX: widgetLayer.slotTargetX(mediaSlot)
+                targetY: widgetLayer.slotTargetY(mediaSlot)
+                asynchronous: true
+                active: DesktopWidgets.mediaEnabled && (!DesktopWidgets.mediaHideWhenIdle || Players.active !== null)
+
+                widget: Component {
+                    DesktopMedia {
+                        wallpaper: behindClock
+                        absX: mediaSlot.x
+                        absY: mediaSlot.y
+                    }
+                }
+
+                onDropRequested: (centerX, centerY) => widgetLayer.handleDrop(mediaSlot, centerX, centerY)
+            }
+
+            DesktopWidgetSlot {
+                id: vinylSlot
+
+                widgetId: "vinyl"
+                stack: DesktopWidgets.vinylStack
+                targetX: widgetLayer.slotTargetX(vinylSlot)
+                targetY: widgetLayer.slotTargetY(vinylSlot)
+                asynchronous: true
+                interactive: true
+                active: DesktopWidgets.vinylEnabled && (!DesktopWidgets.vinylHideWhenIdle || Players.active !== null)
+
+                widget: Component {
+                    DesktopVinyl {
+                        wallpaper: behindClock
+                        absX: vinylSlot.x
+                        absY: vinylSlot.y
+                    }
+                }
+
+                onDropRequested: (centerX, centerY) => widgetLayer.handleDrop(vinylSlot, centerX, centerY)
+            }
+
+            DesktopWidgetSlot {
+                id: batterySlot
+
+                widgetId: "battery"
+                stack: DesktopWidgets.batteryStack
+                targetX: widgetLayer.slotTargetX(batterySlot)
+                targetY: widgetLayer.slotTargetY(batterySlot)
+                asynchronous: true
+                active: DesktopWidgets.batteryEnabled
+
+                widget: Component {
+                    DesktopBattery {
+                        wallpaper: behindClock
+                        absX: batterySlot.x
+                        absY: batterySlot.y
+                    }
+                }
+
+                onDropRequested: (centerX, centerY) => widgetLayer.handleDrop(batterySlot, centerX, centerY)
+            }
+
+            DesktopWidgetSlot {
+                id: calendarSlot
+
+                widgetId: "calendar"
+                stack: DesktopWidgets.calendarStack
+                targetX: widgetLayer.slotTargetX(calendarSlot)
+                targetY: widgetLayer.slotTargetY(calendarSlot)
+                asynchronous: true
+                active: DesktopWidgets.calendarEnabled
+
+                widget: Component {
+                    DesktopCalendar {
+                        wallpaper: behindClock
+                        absX: calendarSlot.x
+                        absY: calendarSlot.y
+                    }
+                }
+
+                onDropRequested: (centerX, centerY) => widgetLayer.handleDrop(calendarSlot, centerX, centerY)
+            }
         }
 
         StyledRect {
@@ -198,7 +341,7 @@ Variants {
                 }
 
                 StyledText {
-                    text: qsTr("Drag to move · double-click again or click outside to finish")
+                    text: qsTr("Drag into the left, center or right stack · double-click again or click outside to finish")
                     color: Colours.palette.m3inverseOnSurface
                     font: Tokens.font.label.medium
                 }

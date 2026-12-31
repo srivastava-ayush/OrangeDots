@@ -13,34 +13,16 @@ PageBase {
     title: qsTr("Battery widget")
     isSubPage: true
 
-    readonly property var positionValues: ["top-left", "top-center", "top-right", "middle-left", "middle-center", "middle-right", "bottom-left", "bottom-center", "bottom-right"]
-    readonly property list<MenuItem> positionItems: [
+    readonly property var stackValues: ["left", "center", "right"]
+    readonly property list<MenuItem> stackItems: [
         MenuItem {
-            text: qsTr("Top left")
+            text: qsTr("Left stack")
         },
         MenuItem {
-            text: qsTr("Top center")
+            text: qsTr("Center stack")
         },
         MenuItem {
-            text: qsTr("Top right")
-        },
-        MenuItem {
-            text: qsTr("Middle left")
-        },
-        MenuItem {
-            text: qsTr("Middle center")
-        },
-        MenuItem {
-            text: qsTr("Middle right")
-        },
-        MenuItem {
-            text: qsTr("Bottom left")
-        },
-        MenuItem {
-            text: qsTr("Bottom center")
-        },
-        MenuItem {
-            text: qsTr("Bottom right")
+            text: qsTr("Right stack")
         }
     ]
 
@@ -65,14 +47,27 @@ PageBase {
         }
 
         SelectRow {
-            objectName: "desktopBatteryPosition"
-            label: qsTr("Position")
-            subtext: qsTr("Where the battery card sits on the screen")
+            objectName: "desktopBatteryStack"
+            label: qsTr("Stack")
+            subtext: qsTr("Which vertical stack holds the battery card")
             enabled: DesktopWidgets.batteryEnabled
             opacity: enabled ? 1 : 0.5
-            menuItems: root.positionItems
-            active: root.positionItems[Math.max(0, root.positionValues.indexOf(DesktopWidgets.batteryPosition))]
-            onSelected: item => DesktopWidgets.batteryPosition = root.positionValues[root.positionItems.indexOf(item)]
+            menuItems: root.stackItems
+            active: root.stackItems[Math.max(0, root.stackValues.indexOf(DesktopWidgets.batteryStack))]
+            onSelected: item => DesktopWidgets.batteryStack = root.stackValues[root.stackItems.indexOf(item)]
+        }
+
+        StepperRow {
+            objectName: "desktopBatteryWidth"
+            label: qsTr("Widget width (%)")
+            subtext: qsTr("100% matches the calendar card width")
+            enabled: DesktopWidgets.batteryEnabled
+            opacity: enabled ? 1 : 0.5
+            value: Math.round(DesktopWidgets.batteryWidth * 100)
+            from: 50
+            to: 200
+            stepSize: 5
+            onMoved: v => DesktopWidgets.batteryWidth = v / 100
         }
 
         StepperRow {

@@ -18,6 +18,7 @@ Item {
     required property real absY
 
     property real widgetScale: DesktopWidgets.weatherScale
+    property real widgetWidth: DesktopWidgets.weatherWidth
     readonly property bool hasCard: DesktopWidgets.cardBackground
     readonly property bool hasData: Weather.hasData
     readonly property bool hasLocation: Weather.locationQuery.length > 0
@@ -32,7 +33,7 @@ Item {
     readonly property color shapeColour: root.hasCard ? Colours.palette.m3primaryContainer : Qt.alpha(Colours.palette.m3surfaceContainer, 0.72)
     readonly property color shapeInk: root.hasCard ? Colours.palette.m3onPrimaryContainer : Colours.palette.m3primary
 
-    implicitWidth: content.width * root.widgetScale
+    implicitWidth: content.width
     implicitHeight: content.height * root.widgetScale
 
     Ref {
@@ -51,7 +52,7 @@ Item {
         id: content
 
         anchors.centerIn: parent
-        width: 264 + Tokens.padding.extraLarge * 2
+        width: DesktopWidgets.baseWidgetWidth * root.widgetWidth
         height: layout.implicitHeight + Tokens.padding.extraLarge * 2
 
         transform: Scale {
@@ -66,7 +67,7 @@ Item {
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
-            width: 264
+            width: DesktopWidgets.baseContentWidth * root.widgetWidth / root.widgetScale
             spacing: Tokens.spacing.medium
 
             RowLayout {
