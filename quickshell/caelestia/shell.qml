@@ -26,6 +26,12 @@ ShellRoot {
         value: root
     }
 
+    Binding {
+        target: ShellState
+        property: "wallpaperSwitcher"
+        value: wallpaperSwitcher
+    }
+
     GSFLoader {}
     ServiceLoader {}
 
@@ -53,6 +59,7 @@ ShellRoot {
         blocked: lock.lock.locked
     }
     WallpaperSwitcher {
+        id: wallpaperSwitcher
         blocked: lock.lock.locked
     }
     BatteryMonitor {}

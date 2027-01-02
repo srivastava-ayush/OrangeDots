@@ -8,6 +8,7 @@ import qs.services
 
 Singleton {
     property ShellRoot shellRoot
+    property var wallpaperSwitcher
 
     function forScreen(screen: ShellScreen): ScreenState {
         for (const s of states.instances)

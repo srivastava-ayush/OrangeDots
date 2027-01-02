@@ -72,8 +72,8 @@ void VisualiserBars::drawSide(QPainter* painter, bool rightSide) {
         return;
 
     const qreal sideWidth = w * 0.4;
-    const qreal slotWidth = sideWidth / static_cast<qreal>(count);
-    const qreal barWidth = slotWidth - m_spacing;
+    const qreal totalSpacing = m_spacing * static_cast<qreal>(count - 1);
+    const qreal barWidth = (sideWidth - totalSpacing) / static_cast<qreal>(count);
 
     if (barWidth <= 0)
         return;
@@ -89,7 +89,9 @@ void VisualiserBars::drawSide(QPainter* painter, bool rightSide) {
         if (barHeight <= 0)
             continue;
 
-        const qreal x = static_cast<qreal>(i) * slotWidth + sideOffset;
+        // Spacing lives only between bars so the outer edges stay flush with
+        // the screen boundary.
+        const qreal x = sideOffset + static_cast<qreal>(i) * (barWidth + m_spacing);
         const qreal y = h - barHeight;
         const qreal r = std::min({ m_rounding, barWidth / 2.0, barHeight });
 

@@ -58,10 +58,10 @@ Item {
         onTriggered: root.player?.positionChanged()
     }
 
-    // Slow, continuous vinyl rotation that pauses with playback.
+    // Slow, continuous vinyl rotation (45°/s) that pauses with playback.
     FrameAnimation {
         running: root.playing
-        onTriggered: root.spinAngle = (root.spinAngle + frameTime * 0.018) % 360
+        onTriggered: root.spinAngle = (root.spinAngle + frameTime * 45) % 360
     }
 
     HoverHandler {

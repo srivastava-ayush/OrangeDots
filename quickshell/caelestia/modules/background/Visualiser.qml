@@ -59,8 +59,12 @@ Item {
                     id: bars
 
                     anchors.fill: parent
-                    anchors.margins: Config.border.thickness
-                    anchors.leftMargin: (ShellState.componentsFor(root.screen)?.bar?.exclusiveZone ?? 0) + Tokens.spacing.small * Config.background.visualiser.spacing
+                    // Keep the bars flush with the screen edges. Only clear the
+                    // left edge when the taskbar is docked vertically there.
+                    anchors.leftMargin: {
+                        const bar = ShellState.componentsFor(root.screen)?.bar;
+                        return bar && !bar.horizontal ? bar.exclusiveZone : 0;
+                    }
 
                     values: Audio.cava.values
                     primaryColor: Qt.alpha(Colours.palette.m3primary, 0.7)

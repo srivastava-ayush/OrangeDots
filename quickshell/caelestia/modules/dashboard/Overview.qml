@@ -119,6 +119,7 @@ Item {
 
                 RowLayout {
                     objectName: "overviewQuickControls"
+                    z: 1
                     Layout.fillWidth: true
                     spacing: Tokens.spacing.medium
 
@@ -181,17 +182,33 @@ Item {
                         }
                     }
 
-                    Loader {
-                        id: weatherCard
-                        objectName: "overviewWeather"
+                    ColumnLayout {
+                        id: weatherColumn
 
                         Layout.fillWidth: !recorderCard.active
                         Layout.fillHeight: true
                         Layout.preferredWidth: root.weatherCardWidth
-                        active: Config.dashboard.showWeather
-                        visible: active
+                        Layout.alignment: Qt.AlignTop
+                        spacing: Tokens.spacing.medium
+                        visible: weatherCard.active
 
-                        sourceComponent: WeatherCard {}
+                        Loader {
+                            id: weatherCard
+                            objectName: "overviewWeather"
+
+                            Layout.fillWidth: true
+                            active: Config.dashboard.showWeather
+                            visible: active
+
+                            sourceComponent: WeatherCard {}
+                        }
+
+                        QuickActions {
+                            objectName: "overviewQuickActions"
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            screenState: root.screenState
+                        }
                     }
                 }
             }
