@@ -23,10 +23,16 @@ StyledRect {
     // clock notch. The overlay grows out of this same centre, so the clock
     // fades in place while its width collapses instead of sliding out of the bar.
     property real hideProgress: horizontal && (mediaIslandExpanded || dashboardOpen) ? 1 : 0
+    // Stable width used by the taskbar layout. The visual clock still collapses
+    // with hideProgress, but the bar must reserve its slot so the side groups
+    // (especially the status icons) never shift when the overlay opens.
+    readonly property real layoutWidth: horizontal ? horizontalLayout.implicitWidth + padding * 2 : Tokens.sizes.bar.innerWidth
 
     signal clicked
 
-    implicitWidth: horizontal ? Math.max(0, (horizontalLayout.implicitWidth + padding * 2) * (1 - hideProgress)) : Tokens.sizes.bar.innerWidth
+    anchors.centerIn: parent
+
+    implicitWidth: horizontal ? Math.max(0, layoutWidth * (1 - hideProgress)) : layoutWidth
     implicitHeight: (horizontal ? horizontalLayout.implicitHeight : layout.implicitHeight) + padding * 2
 
     color: Qt.alpha(Colours.tPalette.m3surfaceContainer, Config.bar.clock.background ? Colours.tPalette.m3surfaceContainer.a : 0)

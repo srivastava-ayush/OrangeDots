@@ -44,7 +44,7 @@ GridLayout {
                 const group = entryGroup(entry.entryId);
                 if (group < 0)
                     continue;
-                lengths[group] += horizontal ? entry.item.implicitWidth : entry.item.implicitHeight;
+                lengths[group] += horizontal ? entry.implicitWidth : entry.implicitHeight;
                 counts[group]++;
             }
             for (let i = 0; i < lengths.length; i++)
@@ -71,22 +71,23 @@ GridLayout {
             return ranges;
         const starts = [Infinity, Infinity, Infinity];
         const ends = [-Infinity, -Infinity, -Infinity];
-        for (const entry of entryItems) {
-            const group = entryGroup(entry.entryId);
-            if (group < 0)
-                continue;
-            const start = horizontal ? (group === 1 ? (width - entry.width) / 2 : entry.x) : entry.y;
-            const length = horizontal ? entry.width : entry.height;
-            starts[group] = Math.min(starts[group], start);
-            ends[group] = Math.max(ends[group], start + length);
-        }
         // The clock yields the centre to the dashboard/media island and fades
         // out. Keep the centre notch tied to that reveal instead of holding a
         // full-size empty notch behind the overlay: otherwise closing the
         // overlay uncovers the empty notch for a frame before the clock fades
-        // back in.
+        // back in. The clock's layout slot stays reserved, so scale its range
+        // around the screen centre instead of measuring the collapsed glyph.
         const clock = entryItems.find(entry => entry.entryId === "clock")?.item;
         const clockReveal = clock ? 1 - (clock.hideProgress ?? 0) : 1;
+        for (const entry of entryItems) {
+            const group = entryGroup(entry.entryId);
+            if (group < 0)
+                continue;
+            const length = horizontal ? entry.width * (group === 1 ? clockReveal : 1) : entry.height;
+            const start = horizontal ? (group === 1 ? (width - length) / 2 : entry.x) : entry.y;
+            starts[group] = Math.min(starts[group], start);
+            ends[group] = Math.max(ends[group], start + length);
+        }
         const limit = horizontal ? width : height;
         for (let i = 0; i < ranges.length; i++) {
             if (!Number.isFinite(starts[i]))
@@ -520,7 +521,7 @@ GridLayout {
         Layout.rightMargin: root.horizontal && index === repeater.count - 1 ? root.vPadding : 0
         Layout.alignment: Qt.AlignCenter
 
-        implicitWidth: item?.implicitWidth ?? 0
+        implicitWidth: entryId === "clock" ? (item?.layoutWidth ?? 0) : (item?.implicitWidth ?? 0)
         implicitHeight: item?.implicitHeight ?? 0
 
         children: item
@@ -529,7 +530,7 @@ GridLayout {
             target: entryWrapper.item
             property: "anchors.centerIn"
             value: entryWrapper
-            when: Taskbar.centerOnly && entryWrapper.item !== null
+            when: Taskbar.centerOnly && entryWrapper.item !== null && entryWrapper.entryId !== "clock"
         }
     }
 }

@@ -34,7 +34,9 @@ Canvas {
         const ctx = getContext("2d");
         ctx.reset();
         // Begin flush with the edge and diffuse inward without a hard border.
-        for (let inset = 26; inset >= 0; inset--) {
+        // Stop the centreline one pixel in so the 2px stroke stays inside the
+        // item's rounded outline instead of bleeding past the shell surface.
+        for (let inset = 26; inset >= 1; inset--) {
             const shadowAlpha = (light ? 0.035 : 0.055) * Math.exp(-Math.pow((inset - 16) / 9, 2));
             const shade = ctx.createLinearGradient(0, 0, 0, height);
             shade.addColorStop(0, "transparent");

@@ -195,6 +195,7 @@ Item {
     InsetGloss {
         objectName: "mediaIslandGloss"
         anchors.fill: parent
+        radius: root.surfaceRadius
     }
 
     Item {

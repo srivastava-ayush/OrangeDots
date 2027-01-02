@@ -23,6 +23,14 @@ Item {
     property var lyricsOverride: null
     readonly property bool lyricsAvailable: Players.active !== null && Lyrics.hasLyrics
     readonly property bool lyricsVisible: root.lyricsOverride === null ? root.lyricsAvailable : root.lyricsOverride
+    readonly property bool useSourceTabs: DashboardOptions.mediaSourceStyle === "tabs"
+    readonly property real equalizerHeight: 28
+    property string currentArtUrl: Players.getArtUrl(Players.active)
+    property string displayedArtUrl: ""
+    property string previousArtUrl: ""
+
+    Component.onCompleted: root.displayedArtUrl = root.currentArtUrl
+    onCurrentArtUrlChanged: root.queueArtSwitch()
 
     // Drops the manual choice on a new track so the panel follows that track's
     // own lyrics availability again.
@@ -30,8 +38,8 @@ Item {
     onTrackKeyChanged: root.lyricsOverride = null
 
     // Keep the shared lyrics service pointed at the active track. This lives
-    // here (not in LyricList) because the lyric view is not instantiated while
-    // the panel is hidden, and availability has to keep updating regardless.
+    // here (not in LyricList) so availability and synced lines keep updating
+    // even while the lyrics panel is tucked away.
     readonly property var lyricsSync: {
         const p = Players.active;
         if (p)
@@ -48,6 +56,15 @@ Item {
         const configHome = Quickshell.env("XDG_CONFIG_HOME") || `${Quickshell.env("HOME")}/.config`;
         screenState.dashboard = false;
         Quickshell.execDetached(["bash", `${configHome}/hypr/scripts/toggle-spotify.sh`]);
+    }
+
+    // Publish the old artwork before the new one so the cover component can
+    // crossfade the two layers whenever the active source changes.
+    function queueArtSwitch(): void {
+        if (root.currentArtUrl === root.displayedArtUrl)
+            return;
+        root.previousArtUrl = root.displayedArtUrl;
+        root.displayedArtUrl = root.currentArtUrl;
     }
 
     implicitWidth: Tokens.sizes.dashboard.mediaTabWidth
@@ -188,16 +205,10 @@ Item {
                 active: opacity > 0
 
                 sourceComponent: RowLayout {
-                    // The gap collapses with the panel so the card really gets
-                    // the whole width when the lyrics are hidden, and eases in
-                    // step with the panel's own animation.
-                    spacing: root.lyricsVisible ? Tokens.spacing.extraLarge : 0
-
-                    Behavior on spacing {
-                        Anim {
-                            type: Anim.DefaultSpatial
-                        }
-                    }
+                    // The lyrics panel owns the gap as part of its animated
+                    // width, so the card gets the whole space when it is hidden
+                    // without animating two layout properties at once.
+                    spacing: 0
 
                     // A frosted "now playing" card: translucent tonal surface,
                     // hairline border and an ambient primary-colour wash.
@@ -255,158 +266,239 @@ Item {
                             onClicked: root.toggleSpotifyScratchpad()
                         }
 
-                        RowLayout {
+                        ColumnLayout {
                             anchors.fill: parent
                             anchors.leftMargin: Tokens.padding.large
                             anchors.rightMargin: Tokens.padding.large
                             anchors.topMargin: Tokens.padding.large
-                            anchors.bottomMargin: Tokens.padding.large
-                            spacing: Tokens.spacing.extraLarge
+                            anchors.bottomMargin: Tokens.padding.large + root.equalizerHeight
+                            spacing: Tokens.spacing.medium
 
-                            ColumnLayout {
-                                id: artworkColumn
-                                readonly property real artworkSize: Math.max(64, Math.min(mediaCard.height - Tokens.padding.large * 2 - 40 - playerSelector.implicitHeight - Tokens.spacing.small, 220))
-                                Layout.alignment: Qt.AlignVCenter
-                                Layout.preferredWidth: artworkSize
-                                Layout.maximumWidth: artworkSize
-                                Layout.minimumWidth: 0
-                                spacing: Tokens.spacing.small
+                            // Chrome-style source tabs across the top of the card;
+                            // leave room for the lyrics toggle in the corner.
+                            SourceTabs {
+                                id: playerTabs
 
-                                // Player/source selector, sitting directly above
-                                // the cover so switching MPRIS players is
-                                // reachable straight from the media tab.
-                                SplitButton {
-                                    id: playerSelector
-                                    objectName: "dashboardMediaSourceSelector"
+                                visible: root.useSourceTabs
+                                Layout.fillWidth: true
+                                Layout.rightMargin: lyricsToggle.width + Tokens.spacing.small
+                            }
 
-                                    Layout.alignment: Qt.AlignHCenter
+                            RowLayout {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                spacing: Tokens.spacing.extraLarge
 
-                                    // Slim chip: thin padding keeps the selector
-                                    // from eating the cover's vertical budget.
-                                    horizontalPadding: Tokens.padding.small
-                                    verticalPadding: Tokens.padding.extraSmall
+                                ColumnLayout {
+                                    id: artworkColumn
+                                    readonly property real artworkSize: Math.max(64, Math.min(mediaCard.height - Tokens.padding.large * 2
+                                        - (root.useSourceTabs ? playerTabs.implicitHeight + Tokens.spacing.medium : 0)
+                                        - root.equalizerHeight - Tokens.spacing.medium
+                                        - (root.useSourceTabs ? 0 : playerSelector.implicitHeight + Tokens.spacing.small), 220))
+                                    Layout.alignment: Qt.AlignVCenter
+                                    Layout.preferredWidth: artworkSize
+                                    Layout.maximumWidth: artworkSize
+                                    Layout.minimumWidth: 0
+                                    spacing: Tokens.spacing.small
 
-                                    type: SplitButton.Tonal
-                                    expandOnHover: true
-                                    disabled: !Players.list.length
-                                    active: menuItems.find(m => m.modelData === Players.active) ?? menuItems[0] ?? null
-                                    menu.onItemSelected: item => Players.manualActive = (item as PlayerItem).modelData
+                                    SplitButton {
+                                        id: playerSelector
+                                        objectName: "dashboardMediaSourceDropdown"
 
-                                    menuItems: playerList.instances
-                                    fallbackIcon: "music_off"
-                                    fallbackText: qsTr("No players")
-                                    // Above the cover: the menu has to drop down,
-                                    // not fly off the top of the screen.
-                                    menuOnTop: false
-                                    stateLayer.disabled: true
+                                        visible: !root.useSourceTabs
+                                        Layout.alignment: Qt.AlignHCenter
+                                        horizontalPadding: Tokens.padding.small
+                                        verticalPadding: Tokens.padding.extraSmall
+                                        type: SplitButton.Tonal
+                                        expandOnHover: true
+                                        disabled: !Players.list.length
+                                        active: menuItems.find(m => m.modelData === Players.active) ?? menuItems[0] ?? null
+                                        menu.onItemSelected: item => Players.manualActive = (item as PlayerItem).modelData
 
-                                    // Match the cover's width exactly: the label half
-                                    // absorbs whatever the expand button leaves.
-                                    minLeftWidth: Math.max(0, artworkColumn.artworkSize - expandBtn.implicitWidth - spacing)
-                                    label.Layout.maximumWidth: Math.max(0, artworkColumn.artworkSize - expandBtn.implicitWidth - spacing - horizontalPadding * 2 - iconLabel.implicitWidth - textRow.spacing - Tokens.spacing.small)
-                                    label.elide: Text.ElideRight
+                                        menuItems: playerList.instances
+                                        fallbackIcon: "music_off"
+                                        fallbackText: qsTr("No players")
+                                        menuOnTop: false
+                                        stateLayer.disabled: true
 
-                                    Variants {
-                                        id: playerList
+                                        minLeftWidth: Math.max(0, artworkColumn.artworkSize - expandBtn.implicitWidth - spacing)
+                                        label.Layout.maximumWidth: Math.max(0, artworkColumn.artworkSize - expandBtn.implicitWidth - spacing - horizontalPadding * 2 - iconLabel.implicitWidth - textRow.spacing - Tokens.spacing.small)
+                                        label.elide: Text.ElideRight
 
-                                        model: Players.list
+                                        Variants {
+                                            id: playerList
 
-                                        PlayerItem {}
-                                    }
-                                }
+                                            model: Players.list
 
-                                // Large album art with a soft drop shadow.
-                                Item {
-                                    id: artworkFrame
-
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: artworkColumn.artworkSize
-                                    Layout.minimumHeight: 0
-                                    Layout.maximumHeight: artworkColumn.artworkSize
-
-                                    layer.enabled: true
-                                    layer.effect: MultiEffect {
-                                        shadowEnabled: true
-                                        shadowColor: Qt.alpha("black", 0.55)
-                                        shadowOpacity: 0.6
-                                        shadowBlur: 0.8
-                                        shadowHorizontalOffset: 0
-                                        shadowVerticalOffset: 8
+                                            PlayerItem {}
+                                        }
                                     }
 
-                                    ClippingRectangle {
-                                        id: artwork
-                                        objectName: "dashboardMediaArtwork"
+                                    // Large album art with a soft drop shadow.
+                                    Item {
+                                        id: artworkFrame
 
-                                        anchors.fill: parent
-                                        radius: Tokens.rounding.extraLarge
-                                        color: Colours.palette.m3secondaryContainer
-                                        border.width: 1
-                                        border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.4)
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: artworkColumn.artworkSize
+                                        Layout.minimumHeight: 0
+                                        Layout.maximumHeight: artworkColumn.artworkSize
 
-                                        MaterialIcon {
-                                            anchors.centerIn: parent
-                                            text: "music_note"
-                                            fontStyle: Tokens.font.icon.builders.large.scale(2).build()
-                                            color: Colours.palette.m3onSecondaryContainer
+                                        layer.enabled: true
+                                        layer.effect: MultiEffect {
+                                            shadowEnabled: true
+                                            shadowColor: Qt.alpha("black", 0.55)
+                                            shadowOpacity: 0.6
+                                            shadowBlur: 0.8
+                                            shadowHorizontalOffset: 0
+                                            shadowVerticalOffset: 8
                                         }
 
-                                        Image {
+                                        ClippingRectangle {
+                                            id: artwork
+                                            objectName: "dashboardMediaArtwork"
+
+                                            property bool pendingFade: false
+
+                                            function prepareCoverFade(): void {
+                                                coverSwitchAnim.stop();
+                                                previousCover.opacity = root.previousArtUrl.length > 0 ? 1 : 0;
+                                                currentCover.opacity = 0;
+                                                currentCover.scale = 0.94;
+                                                pendingFade = true;
+                                                Qt.callLater(artwork.tryStartCoverFade);
+                                            }
+
+                                            function tryStartCoverFade(): void {
+                                                if (!pendingFade)
+                                                    return;
+                                                if (root.displayedArtUrl.length > 0 && currentCover.status !== Image.Ready && currentCover.status !== Image.Error)
+                                                    return;
+                                                pendingFade = false;
+                                                coverSwitchAnim.restart();
+                                            }
+
                                             anchors.fill: parent
-                                            source: Players.getArtUrl(Players.active)
-                                            fillMode: Image.PreserveAspectCrop
-                                            asynchronous: true
-                                            sourceSize.width: 440
-                                            sourceSize.height: 440
-                                        }
+                                            radius: Tokens.rounding.extraLarge
+                                            color: Colours.palette.m3secondaryContainer
+                                            border.width: 1
+                                            border.color: Qt.alpha(Colours.palette.m3outlineVariant, 0.4)
 
-                                        // Subtle bottom sheen over the cover.
-                                        Rectangle {
-                                            anchors.left: parent.left
-                                            anchors.right: parent.right
-                                            anchors.bottom: parent.bottom
-                                            height: parent.height * 0.35
-                                            gradient: Gradient {
-                                                orientation: Gradient.Vertical
+                                            Connections {
+                                                target: root
 
-                                                GradientStop {
-                                                    position: 0
-                                                    color: "transparent"
+                                                function onDisplayedArtUrlChanged(): void {
+                                                    artwork.prepareCoverFade();
                                                 }
-                                                GradientStop {
-                                                    position: 1
-                                                    color: Qt.alpha("black", 0.18)
+                                            }
+
+                                            MaterialIcon {
+                                                anchors.centerIn: parent
+                                                text: "music_note"
+                                                fontStyle: Tokens.font.icon.builders.large.scale(2).build()
+                                                color: Colours.palette.m3onSecondaryContainer
+                                            }
+
+                                            Image {
+                                                id: previousCover
+
+                                                anchors.fill: parent
+                                                source: root.previousArtUrl
+                                                fillMode: Image.PreserveAspectCrop
+                                                asynchronous: true
+                                                sourceSize.width: 440
+                                                sourceSize.height: 440
+                                                opacity: 0
+                                                visible: opacity > 0
+                                            }
+
+                                            Image {
+                                                id: currentCover
+
+                                                anchors.fill: parent
+                                                source: root.displayedArtUrl
+                                                fillMode: Image.PreserveAspectCrop
+                                                asynchronous: true
+                                                sourceSize.width: 440
+                                                sourceSize.height: 440
+
+                                                onStatusChanged: {
+                                                    if (artwork.pendingFade && (status === Image.Ready || status === Image.Error))
+                                                        artwork.tryStartCoverFade();
+                                                }
+                                            }
+
+                                            ParallelAnimation {
+                                                id: coverSwitchAnim
+
+                                                Anim {
+                                                    target: currentCover
+                                                    property: "opacity"
+                                                    from: 0
+                                                    to: 1
+                                                    type: Anim.FastEffects
+                                                }
+
+                                                Anim {
+                                                    target: currentCover
+                                                    property: "scale"
+                                                    from: 0.94
+                                                    to: 1
+                                                    type: Anim.DefaultSpatial
+                                                }
+
+                                                Anim {
+                                                    target: previousCover
+                                                    property: "opacity"
+                                                    from: 1
+                                                    to: 0
+                                                    type: Anim.FastEffects
+                                                }
+
+                                                onFinished: previousCover.opacity = 0
+                                            }
+
+                                            // Subtle bottom sheen over the cover.
+                                            Rectangle {
+                                                anchors.left: parent.left
+                                                anchors.right: parent.right
+                                                anchors.bottom: parent.bottom
+                                                height: parent.height * 0.35
+                                                gradient: Gradient {
+                                                    orientation: Gradient.Vertical
+
+                                                    GradientStop {
+                                                        position: 0
+                                                        color: "transparent"
+                                                    }
+                                                    GradientStop {
+                                                        position: 1
+                                                        color: Qt.alpha("black", 0.18)
+                                                    }
                                                 }
                                             }
                                         }
                                     }
                                 }
 
-                                // Spectrum tucked into a translucent capsule.
-                                Item {
+                                Details {
                                     Layout.fillWidth: true
-                                    Layout.preferredHeight: 28
-
-                                    StyledRect {
-                                        anchors.fill: parent
-                                        radius: Tokens.rounding.full
-                                         color: "transparent"
-                                    }
-
-                                    EqBars {
-                                        objectName: "dashboardMediaVisualizer"
-                                        anchors.fill: parent
-                        
-                                        barWidth: 4
-                                        barSpacing: 2
-                                    }
+                                    Layout.fillHeight: true
                                 }
                             }
+                        }
 
-                            Details {
-                                Layout.fillWidth: true
-                                Layout.fillHeight: true
-                            }
+                        // Full-width equaliser pinned flush to the bottom edge of
+                        // the media card; StyledClippingRect handles the corners.
+                        EqBars {
+                            objectName: "dashboardMediaVisualizer"
+
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.bottom: parent.bottom
+                            height: root.equalizerHeight
+                            barWidth: 4
+                            barSpacing: 2
+                            fixedBarCount: 120
                         }
 
                         // Toggle for the lyrics panel, pinned to the card's
@@ -414,6 +506,7 @@ Item {
                         // track has lyrics, so the panel can be forced open
                         // (showing "No lyrics found") or tucked away.
                         IconButton {
+                            id: lyricsToggle
                             objectName: "dashboardMediaLyricsToggle"
 
                             anchors.top: parent.top
@@ -436,7 +529,7 @@ Item {
                         id: lyricsPanel
                         objectName: "dashboardMediaLyricsPanel"
 
-                        readonly property real openWidth: Tokens.sizes.dashboard.mediaSectionWidth
+                        readonly property real openWidth: Tokens.sizes.dashboard.mediaSectionWidth + Tokens.spacing.extraLarge
                         readonly property bool shown: root.lyricsVisible
 
                         Layout.fillHeight: true
@@ -450,9 +543,10 @@ Item {
                             id: lyricsContent
 
                             anchors.right: parent.right
-                            width: lyricsPanel.openWidth
+                            width: Tokens.sizes.dashboard.mediaSectionWidth
                             height: parent.height
-                            active: lyricsPanel.shown || lyricsPanel.width > 0.5
+                            active: true
+                            asynchronous: true
 
                             sourceComponent: LyricsAndSelector {}
                         }
@@ -474,7 +568,7 @@ Item {
         }
     }
 
-    // One entry per MPRIS player, used by the cover's source selector.
+    // One entry per MPRIS player, used by the dropdown source selector.
     component PlayerItem: MenuItem {
         required property MprisPlayer modelData
 

@@ -20,6 +20,11 @@ PageBase {
         MenuItem { text: qsTr("Fahrenheit (°F)") }
     ]
 
+    readonly property list<MenuItem> mediaSourceStyles: [
+        MenuItem { text: qsTr("Tabs") },
+        MenuItem { text: qsTr("Dropdown") }
+    ]
+
     ColumnLayout {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
@@ -137,6 +142,21 @@ PageBase {
             text: qsTr("Performance")
             checked: Config.dashboard.showPerformance
             onToggled: GlobalConfig.dashboard.showPerformance = checked
+        }
+
+        SectionHeader {
+            text: qsTr("Media source")
+        }
+
+        SelectRow {
+            objectName: "dashboardMediaSourceStyle"
+            first: true
+            last: true
+            label: qsTr("Source selector")
+            subtext: qsTr("Switch audio sources on the Media tab with tabs or a dropdown")
+            menuItems: root.mediaSourceStyles
+            active: root.mediaSourceStyles[Math.max(0, DashboardOptions.mediaSourceStyles.indexOf(DashboardOptions.mediaSourceStyle))]
+            onSelected: item => DashboardOptions.mediaSourceStyle = DashboardOptions.mediaSourceStyles[root.mediaSourceStyles.indexOf(item)]
         }
 
         SectionHeader {

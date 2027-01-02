@@ -196,6 +196,7 @@ Item {
     InsetGloss {
         objectName: "dashboardGloss"
         anchors.fill: parent
+        radius: root.surfaceRadius
     }
 
     Item {

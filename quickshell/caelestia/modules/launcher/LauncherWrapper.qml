@@ -138,6 +138,7 @@ Item {
     InsetGloss {
         objectName: "launcherGloss"
         anchors.fill: parent
+        radius: root.surfaceRadius
         z: 1 // Keep the sheen above app rows/search backgrounds, without taking input.
         // The launcher joins the bottom shell edge, opposite to the dashboard.
         rotation: 180
